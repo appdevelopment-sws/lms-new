@@ -108,14 +108,14 @@ useEffect(() => {
     <div className="max-w-7xl mx-auto px-6">
       <div className="max-w-2xl text-[#FEFAE0]">
 
-        <h1 className="text-5xl  text-black md:text-6xl font-bold leading-tight mb-6">
-          Learn New Skills Online With{" "}
+        <h1 className="text-5xl  text-black md:text-5xl font-bold leading-tight mb-6">
+          Build a strong foundation for Students with holistic development and smart learning at {" "}
           <span className="text-cyan-500">{brandName}</span>
         </h1>
 
         <p className="text-xl text-gray-800 mb-8">
-          Access 5,000+ courses from top instructors around the globe.
-          Grow your skills today.
+          Engaged in academics for 25 years
+Empowering students with strong fundamentals to become Doctors, Engineers, and Officials .
         </p>
 
         <div className="flex flex-wrap gap-4">
@@ -159,7 +159,7 @@ useEffect(() => {
 
       <p className="text-lg text-white max-w-2xl mx-auto leading-relaxed">
         Secure your seat at <span className="text-cyan-300 font-semibold">{brandName}</span><p> </p>  
-        and begin your journey toward career-focused classroom excellence.
+        and	Move ahead with smart learning and a strong grasp of concepts.
       </p>
     </motion.div>
 
@@ -178,7 +178,7 @@ useEffect(() => {
 
       <div className="flex items-center gap-2">
         <Check className="h-5 w-5 text-green-300" />
-        Industry-Focused Curriculum
+       Academic & Competitive Edge 
       </div>
     </motion.div>
 
@@ -227,7 +227,7 @@ useEffect(() => {
         viewport={{ once: true }}
         className="absolute -bottom-6 -right-6 bg-[#0F6F7C] text-white p-6 rounded-2xl shadow-xl"
       >
-        <h3 className="text-3xl font-bold text-cyan-300">10+ Years</h3>
+        <h3 className="text-3xl font-bold text-cyan-300">25+ Years</h3>
         <p className="text-sm">Of Excellence</p>
       </motion.div>
     </motion.div>
@@ -240,14 +240,11 @@ useEffect(() => {
       viewport={{ once: true }}
     >
       <h2 className="text-4xl md:text-5xl text-gray-700 font-bold mb-6">
-        About <span className="text-cyan-500">{brandName} Institute</span>
+        About <span className="text-cyan-500">{brandName}</span>
       </h2>
 
       <p className="text-[#283618]/85 text-lg mb-6 leading-relaxed">
-        {brandName} is a premier offline learning center dedicated to 
-        providing high-quality classroom education. We focus on practical training, 
-        real-time interaction, and hands-on learning experiences that help students 
-        build strong foundations and industry-ready skills.
+        {brandName} is a premier offline learning center offering high-quality classroom education through specialized faculties and audio-visual learning. We offer regular doubt-solving classes for past and current syllabus, ensuring strong conceptual clarity of student. With a disciplined learning environment and holistic approach, we strengthen every student’s academic foundation.We focus on delivering individual attention, well-planned learning, and expert guidance to achieve student growth and success.
       </p>
 
       <p className="text-[#606C38] mb-8">
@@ -272,10 +269,10 @@ useEffect(() => {
         className="grid grid-cols-2 gap-6 mb-8"
       >
         {[
-          "Expert Instructors",
-          "Lifetime Access",
-          "Certified Courses",
-          "Career Support"
+          "Expert Faculties ",
+          "Continuous Doubt Assistance",
+          "Structured Study Materials",
+          "Career Guidance & Mentorship"
         ].map((item, i) => (
           <motion.div
             key={i}
@@ -348,9 +345,11 @@ useEffect(() => {
       }}
         className="grid grid-cols-4 gap-4 text-center"    >
       {[
-        { icon: Users, number: "50K+", label: "Active Students" },
-        { icon: BookOpen, number: "5K+", label: "Courses Available" },
-        { icon: Award, number: "300+", label: "Expert Instructors" },
+        { icon: Users, number: "25K+", label: "Successful Students" },
+        { icon: BookOpen, number: "8K+", label: "Classroom Courses\n(Physics, Chemistry, Biology, Environment, Mathematics, Social Science, English)" },
+        { icon: Award, number: "100+", label: "Free Online Courses" },
+        { icon: Award, number: "50+", label: "Expert Faculty (Offline & Online)" },
+        { icon: Award, number: "Programs Offered", label: "6th–8th | 9th–10th | 11th–12th" },
         { icon: Clock, number: "24/7", label: "Learning Access" }
       ].map((item, i) => (
         <motion.div
@@ -393,11 +392,11 @@ useEffect(() => {
       className="text-center mb-20"
     >
       <h2 className="text-3xl md:text-5xl font-bold mb-4">
-        Why Choose {brandName} Institute
+        Why Choose {brandName}
       </h2>
       <p className="text-base md:text-xl text-gray-600 max-w-2xl mx-auto">
-        Experience classroom excellence with expert mentorship,
-        practical training, and career-focused learning.
+       INDIAS FIRST ACADEMIC INSTITUTION WHICH NURTURES AND SUPPORT STUDENTS WITH 
+       OFFLINE 7+ CORE SUBJESTS AND ONLINE FREE 100+VALUE ADDED COURSES
       </p>
     </motion.div>
 
@@ -414,11 +413,17 @@ useEffect(() => {
     >
       {[
         { icon: MonitorPlay, title: "Smart Classrooms", desc: "Modern digital classroom infrastructure." },
-        { icon: Users, title: "Small Batch Size", desc: "Personalized learning experience." },
-        { icon: Award, title: "Certified Programs", desc: "Industry-recognized certifications." },
+        { icon: Users, title: "Small Batch Size", desc: "Personal attention for every student." },
+        { icon: Award, title: "Academic-Focused Programs", desc: "Strong foundation for CBSE & State Boards." },
+         { icon: LayoutDashboard, title: "Regular Test & Practice", desc: "Continuous assessment and improvement." },
         { icon: LayoutDashboard, title: "Lab Sessions", desc: "Hands-on real-world training." },
-        { icon: MessageSquare, title: "Mentorship", desc: "Direct expert guidance." },
-        { icon: Rocket, title: "Placement Support", desc: "Career & interview preparation." }
+        { icon: MessageSquare, title: "Expert Mentorship", desc: "Guidance by experienced faculties & subject specialists." },
+        { icon: Rocket, title: "Doubt Support", desc: "Regular doubt-solving for complete clarity." },
+        { icon: Rocket, title: "Hostel Facilities", desc: "AC accommodation with personal study/library space ." },
+        { icon: Rocket, title: "Safe Transportation", desc: "Reliable and secure transport facilities ." },
+        { icon: Rocket, title: "Psychometric Assessment (Career Kundali)", desc: "Understanding student strengths & learning style ." },
+        { icon: Rocket, title: "Safety, Security & Hygiene", desc: "Safe, secure, and clean environment for students." }
+        
       ].map((feature, index) => (
         <motion.div
           key={index}

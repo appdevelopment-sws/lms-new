@@ -21,7 +21,7 @@ app.use(
 );
 app.use(express.json());
 app.use(cookieParser());
-const mongoURI = process.env.MONGO_URI;
+const mongoURI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/lms";
 
 mongoose
   .connect(mongoURI)

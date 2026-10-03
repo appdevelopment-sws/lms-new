@@ -21,9 +21,10 @@ import {
   ChevronDown,
   Coins,
   PersonStanding,
- HeartHandshake,
+  HeartHandshake,
   User,
   Settings,
+  Briefcase,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -59,6 +60,7 @@ const menuItems = [
   },
 
   { name: "Student Details", icon: HeartHandshake, href: "/admin/dashboard/students_details" },
+  { name: "Careers", icon: Briefcase, href: "/admin/dashboard/careers" },
   { name: "Support", icon: HeartHandshake, href: "/admin/dashboard/support" },
   { name: "Categories", icon: Coins, href: "/admin/dashboard/categories" },
   { name: "Settings", icon: Settings, href: "/admin/dashboard/settings" },
