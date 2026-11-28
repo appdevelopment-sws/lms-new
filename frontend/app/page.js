@@ -1,1050 +1,1033 @@
 "use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
-  BookOpen,
-  GraduationCap,
+  ArrowRight,
+  ArrowUpRight,
+  Plus,
+  Minus,
+  Laptop,
   Users,
-  Award,
-  Clock,
-  BarChart2,
-  MonitorPlay,
-  Globe,
-  MessageSquare,
-  ShieldCheck,
-  LayoutDashboard,
-  Rocket,
+  HelpCircle,
+  Brain,
+  BarChart3,
+  Building,
+  MapPin,
+  Phone,
+  ChevronLeft,
   ChevronRight,
-  Star,
-  Check, ChevronLeft 
 } from "lucide-react";
 import { brandName } from "./contants";
-import Link from "next/link";
-import { useSelector } from "react-redux";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import Nav from './sections/Nav'
+import Nav from "./sections/Nav";
 import Footer from "./sections/Footer";
 
+const fadeUp = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-60px" },
+  transition: { duration: 0.75, ease: [0.16, 1, 0.3, 1] },
+};
 
+export default function Home() {
+  const heroSlides = [
+    {
+      src: "/images/class.png",
+      caption: "01 — Interactive Audio-Visual Classrooms",
+    },
+    {
+      src: "/images/modernLab.png",
+      caption: "02 — Applied Science & CBT Laboratories",
+    },
+    {
+      src: "/images/smartLearning.png",
+      caption: "03 — Personalized Doubt & Mentorship Clinics",
+    },
+  ];
 
-const Home = () => {
-  
-  const { settings } = useSelector((state) => state.appSettings);
-  
-  const [index, setIndex] = useState(0);
-const images = [
-  "/images/banner1.png", 
-  "/images/banner2.png",
-];
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [selectedWing, setSelectedWing] = useState("all");
+  const [selectedCampusState, setSelectedCampusState] = useState("bihar");
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [openFaq, setOpenFaq] = useState(0);
 
-const courses = [
-  {
-    id: 1,
-    title: "UI/UX Design Masterclass",
-    category: "Design",
-    img: '/images/uiux.jpg',
-    lessons: 12,
-    duration: "8h 30m",
-    rating: 4.9,
-    price: 89.99,
-  },
-  {
-    id: 2,
-    title: "Full Stack Web Development",
-    category: "Development",
-    img:'/images/dev.jpg',
-    lessons: 24,
-    duration: "32h 15m",
-    rating: 4.8,
-    price: 129.99,
-  },
-  {
-    id: 3,
-    title: "Digital Marketing Fundamentals",
-    category: "Business",
-    img:"/images/digmar.jpg",
-    lessons: 8,
-    duration: "6h 20m",
-    rating: 4.7,
-    price: 69.99,
-  }
-];
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
 
-useEffect(() => {
-  const interval = setInterval(() => {
-    setIndex((prev) => (prev + 1) % images.length);
-  }, 5000);
-  return () => clearInterval(interval);
-}, []);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
 
-  
+  const programWings = [
+    { id: "all", label: "All Pathways" },
+    { id: "foundation", label: "Foundation (6th–8th)" },
+    { id: "secondary", label: "Boards (9th–10th)" },
+    { id: "medical", label: "NEET" },
+    { id: "engineering", label: "JEE" },
+    { id: "digital", label: "Digital LMS" },
+  ];
+
+  const courses = [
+    {
+      id: 1,
+      wing: "medical",
+      code: "PRE-MEDICAL · 11TH, 12TH & DROPPERS",
+      title: "NEET Elite Target",
+      description:
+        "Line-by-line NCERT mastery, deep conceptual Biology, and high-frequency numerical drills with weekly OMR simulation.",
+      duration: "1–2 Years",
+      batch: "Max 28 Students",
+      image: "/images/class.png",
+    },
+    {
+      id: 2,
+      wing: "engineering",
+      code: "PRE-ENGINEERING · 11TH, 12TH & DROPPERS",
+      title: "JEE Main & Advanced",
+      description:
+        "Analytical problem solving in Physics, Calculus, and Chemistry guided by senior Ex-IITian faculty mentors.",
+      duration: "1–2 Years",
+      batch: "CBT Labs Included",
+      image: "/images/dev.jpg",
+    },
+    {
+      id: 3,
+      wing: "secondary",
+      code: "SECONDARY · CLASSES 9TH & 10TH",
+      title: "Board & Olympiad Honours",
+      description:
+        "Structured CBSE & State Board excellence paired with early preparation for NSEJS, PRMO, and national Olympiads.",
+      duration: "Academic Year",
+      batch: "Subjective Mastery",
+      image: "/images/smartLearning.png",
+    },
+    {
+      id: 4,
+      wing: "foundation",
+      code: "JUNIOR WING · CLASSES 6TH – 8TH",
+      title: "Junior Science & Logic",
+      description:
+        "Cultivating curiosity, mental mathematics, and visual scientific reasoning during the formative academic years.",
+      duration: "1 Year Foundation",
+      batch: "Max 25 Students",
+      image: "/images/banner2.png",
+    },
+    {
+      id: 5,
+      wing: "digital",
+      code: "VALUE-ADDED · ALL STUDENTS",
+      title: "Digital Tech & Coding",
+      description:
+        "Complimentary access to 100+ digital modules covering Python, Web Engineering, and modern computational thinking.",
+      duration: "Self-Paced + Labs",
+      batch: "Included Free",
+      image: "/images/coding.jpg",
+    },
+    {
+      id: 6,
+      wing: "secondary",
+      code: "ACCELERATED · CLASS 10TH",
+      title: "Board Sprint Intensive",
+      description:
+        "Targeted 4-month revision architecture featuring 10-year paper diagnostics and examiner-style answer evaluations.",
+      duration: "4 Months",
+      batch: "Daily Mocks",
+      image: "/images/modernLab.png",
+    },
+  ];
+
+  const filteredCourses =
+    selectedWing === "all"
+      ? courses
+      : courses.filter((c) => c.wing === selectedWing);
+
+  const ecosystem = [
+    {
+      icon: Laptop,
+      title: "4K Audio-Visual Classrooms",
+      desc: "Interactive digital boards and 3D concept visualizations paired with recorded lecture archives for effortless revision.",
+      span: "lg:col-span-2",
+    },
+    {
+      icon: HelpCircle,
+      title: "3-Tier Doubt Architecture",
+      desc: "In-lecture resolution, daily evening faculty clinics, and 24/7 digital LMS doubt desks.",
+      span: "lg:col-span-1",
+    },
+    {
+      icon: Brain,
+      title: "Career Kundali Profiling",
+      desc: "Scientific psychometric assessment mapping each student’s cognitive strengths and aptitude.",
+      span: "lg:col-span-1",
+    },
+    {
+      icon: BarChart3,
+      title: "Diagnostic OMR & CBT Engine",
+      desc: "Weekly timed evaluations with granular accuracy heatmaps and automated parent scorecards.",
+      span: "lg:col-span-1",
+    },
+    {
+      icon: Users,
+      title: "1:15 Mentorship Ratio",
+      desc: "Intentionally capped batch sizes ensuring every learner is personally known and guided.",
+      span: "lg:col-span-1",
+    },
+    {
+      icon: Building,
+      title: "Residential Hostels & Safe Transit",
+      desc: "Air-conditioned hostels with 24/7 silent study libraries alongside GPS-tracked city transport fleets.",
+      span: "lg:col-span-2",
+    },
+  ];
+
+  const methodology = [
+    {
+      num: "01",
+      title: "Concept Inception",
+      detail: "Visual analogies & live demonstrations replace rote memorization.",
+    },
+    {
+      num: "02",
+      title: "Graded Practice",
+      detail: "Daily Practice Papers scaling from foundational to Olympiad rigor.",
+    },
+    {
+      num: "03",
+      title: "Diagnostic Testing",
+      detail: "Weekly CBT & OMR simulations exposing weak topics early.",
+    },
+    {
+      num: "04",
+      title: "Remedial Clinics",
+      detail: "One-on-one faculty interventions closing every conceptual gap.",
+    },
+  ];
+
+  const achievers = [
+    {
+      name: "Aryan Raj",
+      rank: "AIR 241 — NEET UG",
+      detail: "705 / 720 · AIIMS New Delhi",
+      image:
+        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      name: "Sneha Prakash",
+      rank: "AIR 382 — JEE Advanced",
+      detail: "99.86%ile · IIT Bombay",
+      image:
+        "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      name: "Rohan Kulkarni",
+      rank: "99.2% — CBSE 12th",
+      detail: "100/100 Mathematics · Merit Scholar",
+      image:
+        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80",
+    },
+    {
+      name: "Ananya Mishra",
+      rank: "AIR 589 — NEET UG",
+      detail: "695 / 720 · MAMC New Delhi",
+      image:
+        "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80",
+    },
+  ];
+
+  const campuses = {
+    bihar: [
+      {
+        name: "Patna — Boring Road",
+        address: "Boring Road Crossing, Near Kidwaipuri, Patna 800001",
+        phone: "+91 98765 11111",
+        meta: "Smart AV · Library · Hostel",
+      },
+      {
+        name: "Gaya — City Center",
+        address: "Station Road, Near Gandhi Maidan, Gaya 823001",
+        phone: "+91 98765 22222",
+        meta: "NEET/JEE Wing · Transport",
+      },
+      {
+        name: "Muzaffarpur — Main Hub",
+        address: "Main Market Complex, Muzaffarpur 842001",
+        phone: "+91 98765 33333",
+        meta: "CBT Labs · Doubt Clinics",
+      },
+      {
+        name: "Bhagalpur — Tilka Manjhi",
+        address: "Tilka Manjhi Chowk, Bhagalpur 812001",
+        phone: "+91 98765 44444",
+        meta: "Olympiad · Digital Hub",
+      },
+    ],
+    delhi: [
+      {
+        name: "Laxmi Nagar — East Delhi",
+        address: "Opp. Metro Pillar 45, Vikas Marg, Delhi 110092",
+        phone: "+91 91234 11111",
+        meta: "Metro Linked · Senior Faculty",
+      },
+      {
+        name: "Rohini — Sector 10",
+        address: "Institutional Area, Sector 10, Rohini, Delhi 110085",
+        phone: "+91 91234 22222",
+        meta: "CBT Lab · Study Lounge",
+      },
+      {
+        name: "Dwarka — Sector 12",
+        address: "Central Market, Sector 12, Dwarka, Delhi 110078",
+        phone: "+91 91234 33333",
+        meta: "Pre-Medical · Doubt Wing",
+      },
+      {
+        name: "Karol Bagh — Central Delhi",
+        address: "Ajmal Khan Road, Near Metro, Delhi 110005",
+        phone: "+91 91234 44444",
+        meta: "Library · AC Classrooms",
+      },
+    ],
+  };
+
+  const testimonials = [
+    {
+      quote:
+        "Vigyan Academy’s faculty teach with clinical precision rather than rote memorization. My son secured his MBBS seat on his very first attempt.",
+      author: "Dr. Alok Verma",
+      role: "Physician & Parent · Patna",
+    },
+    {
+      quote:
+        "The weekly OMR diagnostics and personal doubt clinics turned my daughter’s fear of mathematics into her highest-scoring board subject at 98.4%.",
+      author: "Suman & Ramesh Jha",
+      role: "Parents · Gaya",
+    },
+    {
+      quote:
+        "More than an institute, it is a disciplined intellectual home. The computer-based test labs mirrored the exact pressure of JEE Main.",
+      author: "Vikramjit Singh",
+      role: "JEE Main 99.4%ile · Delhi NCR",
+    },
+  ];
+
+  const faqs = [
+    {
+      q: "What distinguishes Vigyan Academy from conventional coaching institutes?",
+      a: "We pair 25+ years of offline classroom discipline with intentionally small batches (25–30 students), 4K audio-visual classrooms, 3-tier doubt clinics, and complimentary access to 100+ digital skill modules.",
+    },
+    {
+      q: "How can students qualify for the VSAT 2026 Scholarship?",
+      a: "Students may register online or at any of our 8 campuses across Bihar and Delhi. Meritorious performers receive up to a 100% tuition waiver along with a detailed Career Kundali diagnostic report.",
+    },
+    {
+      q: "Are residential hostels and transport available?",
+      a: "Yes. Separate, supervised air-conditioned hostels for boys and girls feature 24/7 silent study libraries and hygienic dining, complemented by a GPS-tracked city transport fleet.",
+    },
+    {
+      q: "Can prospective students attend trial classes before enrolling?",
+      a: "Yes. We offer two complimentary classroom sessions so students and parents can experience our teaching clarity and meet our faculty before making a commitment.",
+    },
+  ];
+
   return (
-<div className="font-sans   min-h-screen overflow-x-hidden">
-        {/* Navigation */}
-      <Nav/>
+    <div className="min-h-screen bg-[#FAF9F6] text-neutral-950 font-sans selection:bg-[#0F6F7C] selection:text-white antialiased overflow-x-hidden">
+      <Nav />
 
-      {/* Hero Section */}
-   
-     <section className="relative pt-35 pb-10 w-full overflow-hidden">
-
-  {/* Background Images Fade */}
-  <div className="absolute inset-0 ">
-    {images.map((img, i) => (
-      <motion.div
-        key={i}
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${img})` }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: i === index ? 1 : 0 }}
-        transition={{ duration: 1.2, ease: "easeInOut" }}
-      />
-    ))}
-  </div>
-  
-  {/* Olive Overlay Instead of Black */}
-  <div className="absolute inset-0 bg-[white]/80" />
-  
-  {/* Content */}
-  <div className="relative z-10 h-full flex items-center">
-    <div className="max-w-7xl mx-auto px-6">
-      <div className="max-w-2xl text-[#FEFAE0]">
-
-        <h1 className="text-5xl  text-black md:text-5xl font-bold leading-tight mb-6">
-          Build a strong foundation for Students with holistic development and smart learning at {" "}
-          <span className="text-cyan-500">{brandName}</span>
-        </h1>
-
-        <p className="text-xl text-gray-800 mb-8">
-          Engaged in academics for 25 years
-Empowering students with strong fundamentals to become Doctors, Engineers, and Officials .
-        </p>
-
-        <div className="flex flex-wrap gap-4">
-
-          <Link 
-            href="/user/login"
-            className="bg-[#178F9E] text-[#FEFAE0] px-8 py-3 rounded-full font-medium hover:bg-[#0F6F7C] transition-all"
-          >
-            Get Started
-          </Link>
-
-          <Link 
-            href="/admission"
-            className="bg-[#178F9E] text-[#FEFAE0] px-8 py-3 rounded-full font-medium hover:bg-[#0F6F7C] hover:text-[#FEFAE0] transition-all"
-          >
-            GET ADMISSION
-          </Link>
-
-        </div>
-      </div>
-    </div>
-  </div>
-  
-</section>
-
-{/* Admission Section*/}
-<section className="py-10 bg-gradient-to-br from-[#0F6F7C] via-[#178F9E] to-[#46B7C3] text-white overflow-hidden">
-  <div className="max-w-6xl mx-auto px-6 text-center">
-
-    {/* Heading */}
-    <motion.div
-      initial={{ opacity: 0, y: 60 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="mb-14"
-    >
-      <h2 className="text-4xl md:text-5xl font-bold mb-6">
-        Admissions Open 2026
-      </h2>
-
-      <p className="text-lg text-white max-w-2xl mx-auto leading-relaxed">
-        Secure your seat at <span className="text-cyan-300 font-semibold">{brandName}</span><p> </p>  
-        and	Move ahead with smart learning and a strong grasp of concepts.
-      </p>
-    </motion.div>
-
-    {/* Features Line */}
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.2 }}
-      viewport={{ once: true }}
-      className="flex flex-wrap justify-center gap-8 mb-14 text-sm md:text-base"
-    >
-      <div className="flex items-center gap-2">
-        <Check className="h-5 w-5 text-green-300" />
-        Limited Seats Available
-      </div>
-
-      <div className="flex items-center gap-2">
-        <Check className="h-5 w-5 text-green-300" />
-       Academic & Competitive Edge 
-      </div>
-    </motion.div>
-
-    {/*Button */}
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, delay: 0.3 }}
-      viewport={{ once: true }}
-    >
-      <Link
-        href="/admission"
-        className="border-2 border-white inline-block px-10 py-4 bg-[#178F9E] text-white font-semibold rounded-full hover:bg-[#0F6F7C] transition-all duration-300"
-      >
-        Apply for Admission →
-      </Link>
-    </motion.div>
-
-  </div>
-</section>
-
-{/* About Us Section */}
-<section className="py-24 bg-white text-gray-900 overflow-hidden">
-  <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
-
-    {/* Left Image */}
-    <motion.div
-      initial={{ opacity: 0, y: 60, filter: "blur(10px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="relative"
-    >
-      <motion.img
-        src="/images/class.png"
-        alt="About Vigyan Academy"
-        className="rounded-2xl shadow-2xl w-full h-[450px] object-cover"
-        whileHover={{ scale: 1.04 }}
-        transition={{ duration: 0.6 }}
-      />
-
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.4, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        viewport={{ once: true }}
-        className="absolute -bottom-6 -right-6 bg-[#0F6F7C] text-white p-6 rounded-2xl shadow-xl"
-      >
-        <h3 className="text-3xl font-bold text-cyan-300">25+ Years</h3>
-        <p className="text-sm">Of Excellence</p>
-      </motion.div>
-    </motion.div>
-
-    {/* Right Content */}
-    <motion.div
-      initial={{ opacity: 0, x: 60, filter: "blur(10px)" }}
-      whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-    >
-      <h2 className="text-4xl md:text-5xl text-gray-700 font-bold mb-6">
-        About <span className="text-cyan-500">{brandName}</span>
-      </h2>
-
-      <p className="text-[#283618]/85 text-lg mb-6 leading-relaxed">
-        {brandName} is a premier offline learning center offering high-quality classroom education through specialized faculties and audio-visual learning. We offer regular doubt-solving classes for past and current syllabus, ensuring strong conceptual clarity of student. With a disciplined learning environment and holistic approach, we strengthen every student’s academic foundation.We focus on delivering individual attention, well-planned learning, and expert guidance to achieve student growth and success.
-      </p>
-
-      <p className="text-[#606C38] mb-8">
-        Our mission is to deliver personalized attention, structured courses, 
-        and expert mentorship in a supportive classroom environment that 
-        encourages growth and success.
-      </p>
-
-      {/* Feature List - Staggered Premium Reveal */}
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={{
-          hidden: {},
-          visible: {
-            transition: {
-              staggerChildren: 0.12
-            }
-          }
-        }}
-        className="grid grid-cols-2 gap-6 mb-8"
-      >
-        {[
-          "Expert Faculties ",
-          "Continuous Doubt Assistance",
-          "Structured Study Materials",
-          "Career Guidance & Mentorship"
-        ].map((item, i) => (
+      {/* ===================================================================== */}
+      {/* 1. EDITORIAL HERO SECTION                                             */}
+      {/* ===================================================================== */}
+      <section ref={heroRef} className="relative pt-32 md:pt-40 pb-16 md:pb-24 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Minimalist Eyebrow */}
           <motion.div
-            key={i}
-            variants={{
-              hidden: { opacity: 0, y: 20 },
-              visible: { opacity: 1, y: 0 }
-            }}
-            transition={{ duration: 0.6 }}
-            className="flex items-center gap-3"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-center justify-center gap-3 mb-8"
           >
-            <Check className="h-6 w-6 text-[#178F9E]" />
-            <span>{item}</span>
+            <span className="h-[1px] w-8 bg-neutral-300" />
+            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-neutral-500">
+              Est. 1999 · Academic &amp; Competitive Excellence
+            </span>
+            <span className="h-[1px] w-8 bg-neutral-300" />
           </motion.div>
-        ))}
-      </motion.div>
 
-      <motion.div
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.96 }}
-        transition={{ duration: 0.5 }}
-      >
-        <Link
-          href="/about"
-          className="inline-flex items-center bg-cyan-600 hover:bg-cyan-800 text-[#FEFAE0] px-8 py-3 rounded-full font-medium transition-all"
-        >
-          Learn More <ChevronRight className="ml-2 h-5 w-5" />
-        </Link>
-      </motion.div>
-    </motion.div>
+          {/* Oversized Editorial Headline */}
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="text-center text-5xl sm:text-7xl lg:text-[5.5rem] font-medium tracking-[-0.04em] leading-[0.98] text-neutral-950 max-w-5xl mx-auto mb-8"
+          >
+            Cultivating{" "}
+            <span className="font-serif italic font-normal text-[#0F6F7C]">
+              clarity,
+            </span>{" "}
+            discipline, and top ranks.
+          </motion.h1>
 
-  </div>
-</section>
+          {/* Whisper-clean 1-line Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="text-center text-base sm:text-lg text-neutral-500 max-w-xl mx-auto leading-relaxed mb-10"
+          >
+            Foundational schooling, Board mastery, NEET &amp; JEE mentorship across eight smart campuses in Bihar and Delhi.
+          </motion.p>
 
-
-      {/* Stats Section */}
-<section className="relative py-28 overflow-hidden bg-white">
-
-  {/* Soft Ambient Glow */}
-  <div className="absolute w-[600px] h-[600px] bg-[#46B7C3]/20 blur-3xl rounded-full top-[-150px] left-[-150px]" />
-  <div className="absolute w-[500px] h-[500px] bg-[#178F9E]/20 blur-3xl rounded-full bottom-[-150px] right-[-150px]" />
-
-  <div className="relative max-w-7xl mx-auto px-6">
-
-    {/* Heading */}
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="text-center mb-20"
-    >
-      <h2 className="text-4xl md:text-5xl font-bold mb-4 text-[#283618]">
-        Our Impact in Numbers
-      </h2>
-      <p className="text-[#606C38] text-lg">
-        Empowering learners worldwide with measurable success.
-      </p>
-    </motion.div>
-
-    {/* Elegant Stats Layout */}
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: { staggerChildren: 0.15 }
-        }
-      }}
-        className="grid grid-cols-4 gap-4 text-center"    >
-      {[
-        { icon: Users, number: "25K+", label: "Successful Students" },
-        { icon: BookOpen, number: "8K+", label: "Classroom Courses\n(Physics, Chemistry, Biology, Environment, Mathematics, Social Science, English)" },
-        { icon: Award, number: "100+", label: "Free Online Courses" },
-        { icon: Award, number: "50+", label: "Expert Faculty (Offline & Online)" },
-        { icon: Award, number: "Programs Offered", label: "6th–8th | 9th–10th | 11th–12th" },
-        { icon: Clock, number: "24/7", label: "Learning Access" }
-      ].map((item, i) => (
-        <motion.div
-  key={i}
-  variants={{
-    hidden: { opacity: 0, y: 40 },
-    visible: { opacity: 1, y: 0 }
-  }}
-  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-  className="group"
->
-  <item.icon className="h-6 w-6 md:h-8 md:w-8 text-[#178F9E] mx-auto mb-3 transition-transform duration-500 group-hover:scale-110" />
-
-  <h3 className="text-2xl md:text-5xl font-extrabold text-cyan-600 mb-2">
-    {item.number}
-  </h3>
-
-  <p className="text-cyan-900 text-[11px] md:text-base leading-tight">
-    {item.label}
-  </p>
-</motion.div>
-      ))}
-    </motion.div>
-
-  </div>
-</section>
-
-
-{/* Why Choose Us */}
-
-<section className="py-24 bg-gray-100 text-cyan-700 overflow-hidden">
-  <div className="max-w-7xl mx-auto px-6">
-
-    {/* Heading */}
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="text-center mb-20"
-    >
-      <h2 className="text-3xl md:text-5xl font-bold mb-4">
-        Why Choose {brandName}
-      </h2>
-      <p className="text-base md:text-xl text-gray-600 max-w-2xl mx-auto">
-       INDIAS FIRST ACADEMIC INSTITUTION WHICH NURTURES AND SUPPORT STUDENTS WITH 
-       OFFLINE 7+ CORE SUBJESTS AND ONLINE FREE 100+VALUE ADDED COURSES
-      </p>
-    </motion.div>
-
-    {/* Clean Feature Layout */}
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.12 } }
-      }}
-      className="grid grid-cols-2 md:grid-cols-3 gap-y-16 gap-x-10"
-    >
-      {[
-        { icon: MonitorPlay, title: "Smart Classrooms", desc: "Modern digital classroom infrastructure." },
-        { icon: Users, title: "Small Batch Size", desc: "Personal attention for every student." },
-        { icon: Award, title: "Academic-Focused Programs", desc: "Strong foundation for CBSE & State Boards." },
-         { icon: LayoutDashboard, title: "Regular Test & Practice", desc: "Continuous assessment and improvement." },
-        { icon: LayoutDashboard, title: "Lab Sessions", desc: "Hands-on real-world training." },
-        { icon: MessageSquare, title: "Expert Mentorship", desc: "Guidance by experienced faculties & subject specialists." },
-        { icon: Rocket, title: "Doubt Support", desc: "Regular doubt-solving for complete clarity." },
-        { icon: Rocket, title: "Hostel Facilities", desc: "AC accommodation with personal study/library space ." },
-        { icon: Rocket, title: "Safe Transportation", desc: "Reliable and secure transport facilities ." },
-        { icon: Rocket, title: "Psychometric Assessment (Career Kundali)", desc: "Understanding student strengths & learning style ." },
-        { icon: Rocket, title: "Safety, Security & Hygiene", desc: "Safe, secure, and clean environment for students." }
-        
-      ].map((feature, index) => (
-        <motion.div
-          key={index}
-          variants={{
-            hidden: { opacity: 0, y: 60 },
-            visible: { opacity: 1, y: 0 }
-          }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="group"
-        >
-          <feature.icon className="h-8 w-8 text-cyan-600 mb-6 transition-transform duration-500 group-hover:scale-110" />
-
-          <h3 className="text-lg md:text-xl text-black font-semibold mb-3">
-            {feature.title}
-          </h3>
-
-          <div className="w-10 h-[2px] bg-cyan-500 mb-4 transition-all duration-500 group-hover:w-16" />
-
-          <p className="text-gray-600 text-sm md:text-base leading-relaxed">
-            {feature.desc}
-          </p>
-        </motion.div>
-      ))}
-    </motion.div>
-  </div>
-</section>
-
-      {/* Popular Courses */}
-<section className="py-24 bg-[#F4FDFE] overflow-hidden">
-  <div className="max-w-7xl mx-auto px-4 md:px-6">
-
-    {/* Heading */}
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="text-center mb-20"
-    >
-      <h2 className="text-3xl md:text-5xl text-[#283618] font-bold mb-4">
-        Popular Courses
-      </h2>
-      <p className="text-base md:text-xl text-[#606C38] max-w-2xl mx-auto">
-        Start learning with our most popular courses
-      </p>
-    </motion.div>
-
-    {/* Premium Course Grid */}
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.15 } }
-      }}
-      className="grid grid-cols-3 gap-4 md:gap-10"
-    >
-      {courses.map((item) => (
-        <motion.div
-          key={item.id}
-          variants={{
-            hidden: { opacity: 0, y: 60, filter: "blur(8px)" },
-            visible: { opacity: 1, y: 0, filter: "blur(0px)" }
-          }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="group"
-        >
-          {/* Image */}
-          <div className="relative overflow-hidden rounded-xl mb-6">
-            <motion.img
-              src={item.img}
-              alt={item.title}
-              className="w-full h-28 md:h-56 object-cover"
-              whileHover={{ scale: 1.08 }}
-              transition={{ duration: 0.6 }}
-            />
-          </div>
-
-          {/* Category & Rating */}
-          <div className="flex justify-between items-center mb-3 text-[10px] md:text-sm">
-            <span className="text-teal-500 font-medium uppercase tracking-wide">
-              {item.category}
-            </span>
-
-            <div className="flex items-center text-teal-500">
-              <Star className="h-3 w-3 md:h-4 md:w-4 fill-current" />
-              <span className="ml-1 text-teal-600">{item.rating}</span>
-            </div>
-          </div>
-
-          {/* Title */}
-          <h3 className="text-sm md:text-xl font-bold text-cyan-700 mb-3 leading-snug">
-            {item.title}
-          </h3>
-
-          {/* Divider */}
-          <div className="w-8 h-[2px] bg-cyan-500 mb-4 transition-all duration-500 group-hover:w-16" />
-
-          {/* Meta */}
-          <div className="flex justify-between text-[10px] md:text-sm text-[#606C38] mb-4">
-            <span className="flex items-center">
-              <BookOpen className="h-3 w-3 md:h-4 md:w-4 mr-1 text-teal-500" />
-              {item.lessons}
-            </span>
-
-            <span className="flex items-center">
-              <Clock className="h-3 w-3 md:h-4 md:w-4 mr-1 text-teal-500" />
-              {item.duration}
-            </span>
-          </div>
-
-          {/* Bottom */}
-          <div className="flex justify-between items-center text-xs md:text-base">
-            <span className="text-[#283618] font-bold">
-              ${item.price}
-            </span>
-
-            <motion.button
-              whileHover={{ x: 5 }}
-              transition={{ duration: 0.3 }}
-              className="text-cyan-600 flex items-center font-medium"
+          {/* Sculptural Actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-wrap items-center justify-center gap-4 mb-16 md:mb-20"
+          >
+            <Link
+              href="/admission"
+              className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-neutral-950 hover:bg-[#0F6F7C] text-white text-sm font-medium transition-all duration-300"
             >
-              Enroll <ChevronRight className="h-3 w-3 md:h-4 md:w-4 ml-1" />
-            </motion.button>
+              <span>Apply for 2026</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-neutral-300 hover:border-neutral-950 text-neutral-900 text-sm font-medium transition-all duration-300"
+            >
+              <span>Explore Programs</span>
+            </Link>
+          </motion.div>
+
+          {/* Architectural Widescreen Cinema Frame */}
+          <motion.div
+            initial={{ opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="relative rounded-3xl sm:rounded-[2.25rem] overflow-hidden bg-neutral-200 aspect-[16/10] sm:aspect-[16/8] max-h-[600px] w-full shadow-2xl shadow-neutral-900/10"
+          >
+            <motion.div style={{ scale: imageScale }} className="w-full h-full">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeSlide}
+                  src={heroSlides[activeSlide].src}
+                  alt={heroSlides[activeSlide].caption}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.9 }}
+                  className="w-full h-full object-cover"
+                />
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Subtle Bottom Vignette */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+
+            {/* Minimal Bottom Bar */}
+            <div className="absolute bottom-5 left-6 right-6 flex items-center justify-between text-white">
+              <span className="text-xs sm:text-sm font-mono tracking-wider text-white/90">
+                {heroSlides[activeSlide].caption}
+              </span>
+
+              <div className="flex items-center gap-2">
+                {heroSlides.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActiveSlide(idx)}
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-500 ${
+                      idx === activeSlide ? "w-8 bg-white" : "w-2 bg-white/40 hover:bg-white/70"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 2. ARCHITECTURAL METRICS STRIP                                        */}
+      {/* ===================================================================== */}
+      <section className="border-y border-neutral-200/80 bg-white">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200/80">
+            {[
+              { value: "25+", label: "Years of Pedagogy" },
+              { value: "25k+", label: "Alumni Mentored" },
+              { value: "2,500+", label: "NEET & JEE Selections" },
+              { value: "08", label: "Campuses in Bihar & Delhi" },
+            ].map((stat, idx) => (
+              <motion.div
+                key={idx}
+                {...fadeUp}
+                transition={{ duration: 0.7, delay: idx * 0.08 }}
+                className="py-10 sm:py-12 px-4 sm:px-8 first:pl-0"
+              >
+                <div className="text-4xl sm:text-5xl lg:text-6xl font-light tracking-tight text-neutral-950 mb-2">
+                  {stat.value}
+                </div>
+                <div className="text-xs font-mono uppercase tracking-widest text-neutral-500">
+                  {stat.label}
+                </div>
+              </motion.div>
+            ))}
           </div>
+        </div>
+      </section>
 
-        </motion.div>
-      ))}
-    </motion.div>
-
-    {/* CTA */}
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-      viewport={{ once: true }}
-      className="text-center mt-20"
-    >
-      <Link
-        href="/"
-        className="inline-block px-6 md:px-8 py-2 md:py-3 text-sm md:text-base border border-[#178F9E] text-[#178F9E] rounded-full hover:bg-cyan-800 hover:text-white transition-all duration-500"
-      >
-        View All Courses
-      </Link>
-    </motion.div>
-
-  </div>
-</section>
-
-
-{/* Proud Moments - Collage Design */}
-<section className="py-28 bg-gradient-to-br from-[#0F6F7C] via-[#178F9E] to-[#46B7C3] text-[#FEFAE0] overflow-hidden">
-  <div className="max-w-7xl mx-auto px-6">
-
-    {/* Heading */}
-    <motion.div
-      initial={{ opacity: 0, y: 60 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="text-center mb-24"
-    >
-      <h2 className="text-4xl text-white md:text-5xl font-bold mb-6">
-        Our Proud Moments
-      </h2>
-      <p className="text-white text-lg max-w-2xl mx-auto">
-        Celebrating our journey, achievements, and student success stories.
-      </p>
-    </motion.div>
-
-    {/* ROW 1 */}
-    <div className="grid md:grid-cols-2 gap-16 items-center mb-28">
-
-      <motion.div
-        initial={{ opacity: 0, x: -80, filter: "blur(10px)" }}
-        whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        viewport={{ once: true }}
-        className="relative group overflow-hidden rounded-3xl"
-      >
-        <motion.img
-          src="/images/pic1.png"
-          className="w-full h-[400px] object-cover"
-          whileHover={{ scale: 1.07 }}
-          transition={{ duration: 0.8 }}
-          alt="Annual Event"
-        />
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, x: 80 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        viewport={{ once: true }}
-      >
-        <h3 className="text-2xl md:text-3xl font-bold mb-6 text-white">
-          Grand Annual Tech Fest
-        </h3>
-        <p className="text-gray-100 leading-relaxed text-lg">
-          Our institute hosts large-scale technical festivals every year
-          where students showcase projects, innovations, and creativity.
-          Industry experts participate and guide students for future growth.
-        </p>
-      </motion.div>
-
-    </div>
-
-    {/* ROW 2 */}
-    <div className="grid md:grid-cols-2 gap-16 items-center mb-28">
-
-      <motion.div
-        initial={{ opacity: 0, x: -80 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        viewport={{ once: true }}
-        className="order-2 md:order-1"
-      >
-        <h3 className="text-2xl md:text-3xl font-bold mb-6 text-white">
-          Placement Success Stories
-        </h3>
-        <p className="text-gray-100 leading-relaxed text-lg">
-          Our students consistently secure placements in reputed companies.
-          Through continuous mentorship, mock interviews, and skill-building
-          programs, we ensure every student is industry-ready.
-        </p>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, x: 80, filter: "blur(10px)" }}
-        whileInView={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        viewport={{ once: true }}
-        className="order-1 md:order-2 relative group overflow-hidden rounded-3xl"
-      >
-        <motion.img
-          src="/images/pic2.jpg"
-          className="w-full h-[400px] object-cover"
-          whileHover={{ scale: 1.07 }}
-          transition={{ duration: 0.8 }}
-          alt="Successful Students"
-        />
-      </motion.div>
-
-    </div>
-
-    {/* ROW 3 */}
-    <motion.div
-      initial={{ opacity: 0, y: 80 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="max-w-4xl mx-auto text-center"
-    >
-      <div className="overflow-hidden rounded-3xl mb-10">
-        <motion.img
-          src="/images/pic4.jpg"
-          className="w-full h-[450px] object-cover"
-          whileHover={{ scale: 1.07 }}
-          transition={{ duration: 0.8 }}
-          alt="Certification Ceremony"
-        />
-      </div>
-
-      <h3 className="text-2xl md:text-3xl font-bold mb-6 text-white">
-        Certification & Achievement Ceremony
-      </h3>
-
-      <p className="text-gray-100 text-lg leading-relaxed">
-        We proudly celebrate our students' accomplishments through
-        grand certification ceremonies. Recognizing hard work and
-        dedication motivates students to aim higher and achieve more.
-      </p>
-    </motion.div>
-
-  </div>
-</section>
-
-
-      {/* Testimonials */}
-<section className="py-24 bg-[#F4FDFE] overflow-hidden">
-  <div className="max-w-7xl mx-auto px-4 md:px-6">
-
-    {/* Heading */}
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="text-center mb-20"
-    >
-      <h2 className="text-3xl md:text-5xl text-[#283618] font-bold mb-4">
-        What Our Students Say
-      </h2>
-      <p className="text-base md:text-xl text-[#606C38] max-w-2xl mx-auto">
-        Hear from our students about their learning experience
-      </p>
-    </motion.div>
-
-    {/* Testimonials */}
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.15 } }
-      }}
-      className="grid grid-cols-3 gap-6 md:gap-12"
-    >
-      {[1, 2, 3].map((item) => (
-        <motion.div
-          key={item}
-          variants={{
-            hidden: { opacity: 0, y: 60, filter: "blur(8px)" },
-            visible: { opacity: 1, y: 0, filter: "blur(0px)" }
-          }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="group"
-        >
-          {/* Profile */}
-          <div className="flex items-center mb-6">
-            <div className="h-10 w-10 md:h-14 md:w-14 rounded-full overflow-hidden mr-4 border border-[#178F9E]">
+      {/* ===================================================================== */}
+      {/* 3. EDITORIAL PHILOSOPHY (ABOUT)                                       */}
+      {/* ===================================================================== */}
+      <section className="py-24 md:py-32 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <motion.div {...fadeUp} className="lg:col-span-5">
+            <div className="relative rounded-3xl overflow-hidden aspect-[4/5] bg-neutral-200">
               <img
-                src={`https://randomuser.me/api/portraits/${
-                  item === 1 ? "women" : item === 2 ? "men" : "women"
-                }/${item}2.jpg`}
-                alt="Student"
+                src="/images/class.png"
+                alt={brandName}
                 className="w-full h-full object-cover"
               />
             </div>
+          </motion.div>
+
+          <motion.div {...fadeUp} className="lg:col-span-7">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0F6F7C] block mb-6">
+              Our Philosophy
+            </span>
+
+            <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.08] text-neutral-950 mb-8">
+              We don’t teach to{" "}
+              <span className="font-serif italic font-normal text-[#0F6F7C]">
+                memorize.
+              </span>{" "}
+              We mentor to understand.
+            </h2>
+
+            <p className="text-base sm:text-lg text-neutral-600 leading-relaxed mb-6 max-w-2xl">
+              Since 1999, {brandName} has rejected crowded assembly-line coaching in favor of intimate, rigorous academic mentorship. Every batch is intentionally capped so faculty know how each student thinks, solves, and grows.
+            </p>
+
+            <p className="text-base text-neutral-500 leading-relaxed mb-10 max-w-2xl">
+              By pairing 7+ offline core subjects with audio-visual laboratories, daily doubt clinics, and 100+ complimentary digital skill courses, we prepare students for both examination halls and lifelong leadership.
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-y-4 gap-x-8 py-6 border-y border-neutral-200 mb-10 text-sm text-neutral-800 font-medium">
+              <div>01. Capped 1:15 Faculty Attention</div>
+              <div>02. 3-Tier Daily Doubt Resolution</div>
+              <div>03. Psychometric Career Kundali</div>
+              <div>04. Weekly OMR &amp; CBT Analytics</div>
+            </div>
+
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-950 hover:text-[#0F6F7C] transition-colors group"
+            >
+              <span>Read our story</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 4. ACADEMIC PATHWAYS (ANIMATED TAB FILTER)                            */}
+      {/* ===================================================================== */}
+      <section className="py-24 md:py-32 px-5 sm:px-8 bg-white border-t border-neutral-200/80">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
             <div>
-              <h4 className="font-semibold text-sm md:text-lg text-[#283618]">
-                {item === 1
-                  ? "Sarah Johnson"
-                  : item === 2
-                  ? "Michael Chen"
-                  : "Emma Rodriguez"}
-              </h4>
-              <p className="text-[11px] md:text-sm text-[#606C38]">
-                {item === 1
-                  ? "UI Designer"
-                  : item === 2
-                  ? "Web Developer"
-                  : "Marketing Specialist"}
-              </p>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0F6F7C] block mb-4">
+                Curriculum
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-neutral-950">
+                Academic{" "}
+                <span className="font-serif italic font-normal text-[#0F6F7C]">
+                  Pathways
+                </span>
+              </h2>
+            </div>
+
+            {/* Animated Pill Tabs */}
+            <div className="flex flex-wrap gap-1.5 p-1.5 rounded-full bg-neutral-100 border border-neutral-200/70">
+              {programWings.map((wing) => {
+                const active = selectedWing === wing.id;
+                return (
+                  <button
+                    key={wing.id}
+                    onClick={() => setSelectedWing(wing.id)}
+                    className={`relative px-4 py-2 rounded-full text-xs font-medium transition-colors duration-300 ${
+                      active ? "text-white" : "text-neutral-600 hover:text-neutral-950"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="activeWingPill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 bg-neutral-950 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{wing.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Text */}
-          <p className="text-xs md:text-base text-[#283618]/90 mb-6 leading-relaxed">
-            {item === 1
-              ? "The courses transformed my design skills. The instructors are knowledgeable and the platform is easy to use."
-              : item === 2
-              ? "I landed my dream job after completing the Full Stack Development course. The hands-on projects were incredibly valuable."
-              : "The digital marketing course gave me practical skills I could apply immediately to grow my business."}
-          </p>
+          {/* Minimalist Program Cards */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredCourses.map((course) => (
+              <motion.div
+                layout
+                key={course.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+                className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-[#FAF9F6]/60 hover:bg-white hover:border-neutral-300 transition-all duration-300 overflow-hidden"
+              >
+                <div>
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-200">
+                    <img
+                      src={course.image}
+                      alt={course.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
 
-          {/* Divider */}
-          <div className="w-8 h-[2px] bg-cyan-500 mb-4 transition-all duration-500 group-hover:w-16" />
+                  <div className="p-7">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#0F6F7C] block mb-2">
+                      {course.code}
+                    </span>
 
-          {/* Rating */}
-          <div className="flex text-[#DDA15E]">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <Star key={star} className="h-3 w-3 text-teal-500 md:h-5 md:w-5 fill-current" />
+                    <h3 className="text-xl font-medium tracking-tight text-neutral-950 mb-3">
+                      {course.title}
+                    </h3>
+
+                    <p className="text-sm text-neutral-500 leading-relaxed mb-6">
+                      {course.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-7 pb-7 pt-4 border-t border-neutral-200/70 flex items-center justify-between text-xs">
+                  <span className="font-mono text-neutral-500">
+                    {course.duration} · {course.batch}
+                  </span>
+                  <Link
+                    href="/admission"
+                    className="inline-flex items-center gap-1 font-semibold text-neutral-950 group-hover:text-[#0F6F7C] transition-colors"
+                  >
+                    <span>Enroll</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 5. DARK OBSIDIAN BENTO — THE 360° ECOSYSTEM                           */}
+      {/* ===================================================================== */}
+      <section className="py-24 md:py-32 px-5 sm:px-8 bg-[#090B0C] text-white">
+        <div className="max-w-7xl mx-auto">
+          <motion.div {...fadeUp} className="max-w-2xl mb-16">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#46B7C3] block mb-4">
+              The Infrastructure
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.08] mb-5">
+              An ecosystem engineered for{" "}
+              <span className="font-serif italic font-normal text-[#46B7C3]">
+                deep focus.
+              </span>
+            </h2>
+            <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
+              Every detail—from acoustic smart classrooms to residential libraries and diagnostic testing—is designed to remove friction from learning.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {ecosystem.map((item, idx) => (
+              <motion.div
+                key={idx}
+                {...fadeUp}
+                transition={{ duration: 0.6, delay: idx * 0.06 }}
+                className={`${item.span} group p-8 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/20 transition-all duration-300 flex flex-col justify-between min-h-[220px]`}
+              >
+                <div className="w-10 h-10 rounded-xl border border-white/15 flex items-center justify-center text-[#46B7C3] mb-8 group-hover:border-[#46B7C3]/50 transition-colors">
+                  <item.icon className="w-5 h-5 stroke-[1.5]" />
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-medium tracking-tight text-white mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-neutral-400 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 6. THE 4-PILLAR METHODOLOGY (EDITORIAL ROWS)                          */}
+      {/* ===================================================================== */}
+      <section className="py-24 md:py-32 px-5 sm:px-8 bg-[#FAF9F6]">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-4">
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0F6F7C] block mb-4">
+                Methodology
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-neutral-950 mb-4">
+                Four stages to{" "}
+                <span className="font-serif italic font-normal text-[#0F6F7C]">
+                  mastery.
+                </span>
+              </h2>
+              <p className="text-sm text-neutral-500 leading-relaxed">
+                A repeatable, scientific cadence followed across every subject and grade.
+              </p>
+            </div>
+
+            <div className="lg:col-span-8 divide-y divide-neutral-200 border-y border-neutral-200">
+              {methodology.map((step, idx) => (
+                <motion.div
+                  key={idx}
+                  {...fadeUp}
+                  className="py-7 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:px-3 transition-all duration-300"
+                >
+                  <div className="flex items-baseline gap-6">
+                    <span className="text-xs font-mono text-neutral-400 group-hover:text-[#0F6F7C] transition-colors">
+                      {step.num}
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-950">
+                      {step.title}
+                    </h3>
+                  </div>
+                  <p className="text-sm text-neutral-500 max-w-sm">
+                    {step.detail}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 7. HALL OF FAME (PORTRAIT GALLERY)                                    */}
+      {/* ===================================================================== */}
+      <section className="py-24 md:py-32 px-5 sm:px-8 bg-white border-t border-neutral-200/80">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0F6F7C] block mb-4">
+                Results
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-neutral-950">
+                Wall of{" "}
+                <span className="font-serif italic font-normal text-[#0F6F7C]">
+                  Excellence
+                </span>
+              </h2>
+            </div>
+            <p className="text-sm text-neutral-500 max-w-sm">
+              Our alumni studying at AIIMS, IITs, and leading national universities.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {achievers.map((student, idx) => (
+              <motion.div
+                key={idx}
+                {...fadeUp}
+                transition={{ duration: 0.6, delay: idx * 0.07 }}
+                className="group"
+              >
+                <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-neutral-100 mb-4">
+                  <img
+                    src={student.image}
+                    alt={student.name}
+                    className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                  />
+                </div>
+                <div className="text-xs font-mono uppercase tracking-wider text-[#0F6F7C] mb-1">
+                  {student.rank}
+                </div>
+                <h3 className="text-lg font-medium text-neutral-950">
+                  {student.name}
+                </h3>
+                <p className="text-xs text-neutral-500">{student.detail}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 8. EDITORIAL TESTIMONIAL SHOWCASE                                     */}
+      {/* ===================================================================== */}
+      <section className="py-24 md:py-32 px-5 sm:px-8 bg-[#FAF9F6] border-t border-neutral-200/80">
+        <div className="max-w-4xl mx-auto text-center">
+          <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0F6F7C] block mb-10">
+            Voices of Trust
+          </span>
+
+          <div className="min-h-[180px] flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTestimonial}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45 }}
+              >
+                <blockquote className="font-serif italic text-2xl sm:text-4xl leading-snug text-neutral-900 mb-8">
+                  &ldquo;{testimonials[activeTestimonial].quote}&rdquo;
+                </blockquote>
+                <div className="text-sm font-semibold text-neutral-950">
+                  {testimonials[activeTestimonial].author}
+                </div>
+                <div className="text-xs font-mono uppercase tracking-widest text-neutral-500 mt-1">
+                  {testimonials[activeTestimonial].role}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="flex items-center justify-center gap-3 mt-10">
+            <button
+              onClick={() =>
+                setActiveTestimonial(
+                  (prev) => (prev - 1 + testimonials.length) % testimonials.length
+                )
+              }
+              className="w-10 h-10 rounded-full border border-neutral-300 hover:border-neutral-950 flex items-center justify-center transition-colors"
+              aria-label="Previous testimonial"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() =>
+                setActiveTestimonial((prev) => (prev + 1) % testimonials.length)
+              }
+              className="w-10 h-10 rounded-full border border-neutral-300 hover:border-neutral-950 flex items-center justify-center transition-colors"
+              aria-label="Next testimonial"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* 9. CAMPUSES & VSAT SCHOLARSHIP                                        */}
+      {/* ===================================================================== */}
+      <section className="py-24 md:py-32 px-5 sm:px-8 bg-white border-t border-neutral-200/80">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0F6F7C] block mb-4">
+                Campuses
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-neutral-950">
+                Bihar &amp; Delhi NCR
+              </h2>
+            </div>
+
+            <div className="inline-flex p-1 rounded-full bg-neutral-100 border border-neutral-200/80 self-start">
+              {[
+                { id: "bihar", label: "Bihar (4)" },
+                { id: "delhi", label: "Delhi NCR (4)" },
+              ].map((tab) => {
+                const active = selectedCampusState === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setSelectedCampusState(tab.id)}
+                    className={`relative px-5 py-2 rounded-full text-xs font-medium transition-colors ${
+                      active ? "text-white" : "text-neutral-600 hover:text-neutral-950"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="campusPill"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 bg-neutral-950 rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+            {campuses[selectedCampusState].map((branch, i) => (
+              <div
+                key={i}
+                className="p-6 rounded-2xl border border-neutral-200/90 bg-[#FAF9F6]/60 hover:bg-white hover:border-neutral-300 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#0F6F7C] block mb-3">
+                    {branch.meta}
+                  </span>
+                  <h3 className="text-base font-semibold text-neutral-950 mb-3">
+                    {branch.name}
+                  </h3>
+                  <p className="text-xs text-neutral-500 leading-relaxed flex items-start gap-2 mb-4">
+                    <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-neutral-400" />
+                    <span>{branch.address}</span>
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-neutral-200/70 flex items-center justify-between text-xs">
+                  <a
+                    href={`tel:${branch.phone.replace(/[^0-9+]/g, "")}`}
+                    className="inline-flex items-center gap-1.5 font-mono text-neutral-700 hover:text-[#0F6F7C]"
+                  >
+                    <Phone className="w-3 h-3" />
+                    <span>{branch.phone}</span>
+                  </a>
+                  <Link
+                    href="/contact"
+                    className="font-medium text-neutral-950 hover:text-[#0F6F7C]"
+                  >
+                    Visit →
+                  </Link>
+                </div>
+              </div>
             ))}
           </div>
 
-        </motion.div>
-      ))}
-    </motion.div>
+          {/* Minimalist VSAT Scholarship Banner */}
+          <div className="rounded-3xl bg-[#0B3C43] text-white p-8 sm:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-2xl">
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#46B7C3] block mb-3">
+                VSAT 2026 Scholarship
+              </span>
+              <h3 className="text-2xl sm:text-4xl font-medium tracking-tight mb-3">
+                Earn up to a{" "}
+                <span className="font-serif italic font-normal text-[#46B7C3]">
+                  100% tuition waiver
+                </span>{" "}
+                through merit.
+              </h3>
+              <p className="text-sm text-white/75 leading-relaxed">
+                Appear for the Vigyan Scholarship Admission Test and receive a complimentary Career Kundali diagnostic profile.
+              </p>
+            </div>
+            <Link
+              href="/admission"
+              className="shrink-0 inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white text-neutral-950 hover:bg-[#46B7C3] hover:text-neutral-950 text-sm font-semibold transition-all"
+            >
+              <span>Register for VSAT</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
-  </div>
-</section>
-
-{/* Top Students Section */}
-<section className="py-28 bg-[#F4FDFE] text-black overflow-hidden">
-  <div className="max-w-7xl mx-auto px-6">
-
-    {/* Heading */}
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-      viewport={{ once: true }}
-      className="text-center mb-24"
-    >
-      <h2 className="text-4xl md:text-5xl font-bold mb-4">
-        Our Top Students
-      </h2>
-      <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-        Recognizing excellence and celebrating outstanding achievements.
-      </p>
-    </motion.div>
-
-    {/* Students Grid */}
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.15 } }
-      }}
-      className="grid grid-cols-2 md:grid-cols-4 gap-14 text-center"
-    >
-      {[
-        {
-          name: "Rahul Kumar",
-          course: "Full Stack Development",
-          company: "Placed at TCS",
-          img: "https://randomuser.me/api/portraits/men/32.jpg"
-        },
-        {
-          name: "Priya Sharma",
-          course: "UI/UX Design",
-          company: "Infosys",
-          img: "https://randomuser.me/api/portraits/women/44.jpg"
-        },
-        {
-          name: "Amit Verma",
-          course: "Digital Marketing",
-          company: "Wipro",
-          img: "https://randomuser.me/api/portraits/men/55.jpg"
-        },
-        {
-          name: "Neha Singh",
-          course: "Frontend Development",
-          company: "HCL",
-          img: "https://randomuser.me/api/portraits/women/68.jpg"
-        }
-      ].map((student, index) => (
-        <motion.div
-          key={index}
-          variants={{
-            hidden: { opacity: 0, y: 60, filter: "blur(6px)" },
-            visible: { opacity: 1, y: 0, filter: "blur(0px)" }
-          }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="group"
-        >
-          {/* Image */}
-          <div className="relative w-24 h-24 md:w-32 md:h-32 mx-auto mb-6">
-            <motion.img
-              src={student.img}
-              alt={student.name}
-              className="w-full h-full rounded-full object-cover border-2 border-[#178F9E]"
-              whileHover={{ scale: 1.08 }}
-              transition={{ duration: 0.5 }}
-            />
+      {/* ===================================================================== */}
+      {/* 10. MINIMALIST FAQ ACCORDION                                          */}
+      {/* ===================================================================== */}
+      <section className="py-24 px-5 sm:px-8 bg-[#FAF9F6] border-t border-neutral-200/80">
+        <div className="max-w-3xl mx-auto">
+          <div className="mb-12">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0F6F7C] block mb-4">
+              Questions
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-neutral-950">
+              Admissions &amp; Academics
+            </h2>
           </div>
 
-          {/* Name */}
-          <h3 className="text-lg md:text-xl font-semibold mb-2">
-            {student.name}
-          </h3>
-
-          {/* Accent Line */}
-          <div className="w-8 h-[2px] bg-cyan-500 mx-auto mb-3 transition-all duration-500 group-hover:w-16" />
-
-          {/* Course */}
-          <p className="text-black text-xs md:text-sm mb-2">
-            {student.course}
-          </p>
-
-          {/* Company */}
-          <p className="text-cyan-700 text-xs md:text-sm">
-            {student.company}
-          </p>
-
-        </motion.div>
-      ))}
-    </motion.div>
-
-  </div>
-</section>
-
-
-{/* CTA Section */}
-<section className="py-20 bg-cyan-100/20">
-  <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-    <h2 className="text-3xl font-bold mb-6 text-[#283618]">
-      Ready to Start Learning?
-    </h2>
-
-    <p className="text-xl text-[#606C38] mb-8">
-      Join thousands of students advancing their careers with our courses
-    </p>
-
-    <div className="flex flex-wrap justify-center gap-4">
-      <Link
-        href="/user/login"
-        className="bg-[#178F9E] text-[#FEFAE0] px-8 py-3 rounded-full font-medium hover:bg-[#0F6F7C] transition-all flex items-center"
-      >
-        Get Started <ChevronRight className="ml-2 h-5 w-5" />
-      </Link>
-
-      <Link
-        href="/admission"
-        className="border border-[#178F9E] text-[#178F9E] rounded-full hover:bg-cyan-800 hover:text-white px-8 py-3 rounded-full font-medium hover:bg-[#DDA15E]/20 transition-all"
-      >
-        Get Admission
-      </Link>
-    </div>
-  </div>
-</section>
-
-
-
-{/* Branches Section */}
-<section className="py-14 pb-4 bg-gradient-to-br from-[#0F6F7C] via-[#178F9E] to-[#46B7C3] text-white">
-  <div className="max-w-7xl mx-auto px-6">
-
-    <div className="text-center mb-16">
-      <h2 className="text-4xl  font-bold mb-4">
-        Our Branches
-      </h2>
-      <p className="text-gray-200 text-lg max-w-2xl mx-auto">
-        Expanding quality classroom education across multiple cities.
-      </p>
-    </div>
-
-    {[
-      {
-        state: "Bihar Branches",
-        branches: [
-          {
-            name: "Patna Branch",
-            address: "Boring Road, Patna, Bihar",
-            phone: "+91 98765 11111",
-            img: "/images/pic1.png"
-          },
-          {
-            name: "Gaya Branch",
-            address: "Station Road, Gaya, Bihar",
-            phone: "+91 98765 22222",
-            img: "/images/pic2.jpg"
-          },
-          {
-            name: "Muzaffarpur Branch",
-            address: "Main Market Area, Muzaffarpur",
-            phone: "+91 98765 33333",
-            img: "/images/pic4.jpg"
-          },
-          {
-            name: "Bhagalpur Branch",
-            address: "Tilka Manjhi Chowk, Bhagalpur",
-            phone: "+91 98765 44444",
-            img: "/images/pic5.jpg"
-          }
-        ]
-      },
-      {
-        state: "Delhi Branches",
-        branches: [
-          {
-            name: "Laxmi Nagar Branch",
-            address: "Metro Pillar 45, Delhi",
-            phone: "+91 91234 11111",
-            img: "/images/pic2.jpg"
-          },
-          {
-            name: "Rohini Branch",
-            address: "Sector 10, Rohini, Delhi",
-            phone: "+91 91234 22222",
-            img: "/images/pic4.jpg"
-          },
-          {
-            name: "Dwarka Branch",
-            address: "Sector 12, Dwarka, Delhi",
-            phone: "+91 91234 33333",
-            img: "/images/pic1.png"
-          },
-          {
-            name: "Karol Bagh Branch",
-            address: "Ajmal Khan Road, Delhi",
-            phone: "+91 91234 44444",
-            img: "/images/pic5.jpg"
-          }
-        ]
-      }
-    ].map((stateData, index) => (
-      <div key={index} className="mb-20">
-
-        <h3 className="text-3xl font-bold mb-10">
-          {stateData.state}
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {stateData.branches.map((branch, i) => (
-            <div
-              key={i}
-              className="bg-[#178F9E]/30 backdrop-blur-lg border border-cyan-200 rounded-2xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 overflow-hidden"
-            >
-              <div className="p-6">
-                <h4 className="text-xl font-bold text-[#FEFAE0] mb-2">
-                  {branch.name}
-                </h4>
-
-                <p className="text-gray-100 mb-3 text-sm">
-                  📍 {branch.address}
-                </p>
-
-                <p className="text-gray-100 text-sm">
-                  📞 {branch.phone}
-                </p>
-              </div>
-            </div>
-          ))}
+          <div className="divide-y divide-neutral-200 border-y border-neutral-200">
+            {faqs.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={idx} className="py-5">
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    className="w-full flex items-center justify-between text-left gap-4 py-1"
+                  >
+                    <span className="text-base font-medium text-neutral-950">
+                      {faq.q}
+                    </span>
+                    <span className="text-neutral-400 shrink-0">
+                      {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    </span>
+                  </button>
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pt-3 pb-1 text-sm text-neutral-500 leading-relaxed">
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </div>
+      </section>
 
-      </div>
-    ))}
+      {/* ===================================================================== */}
+      {/* 11. SCULPTURAL FINAL CTA                                              */}
+      {/* ===================================================================== */}
+      <section className="py-28 md:py-36 px-5 sm:px-8 bg-[#090B0C] text-white text-center">
+        <div className="max-w-4xl mx-auto">
+          <span className="text-xs font-mono uppercase tracking-[0.2em] text-neutral-500 block mb-6">
+            Session 2026–27
+          </span>
+          <h2 className="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-[-0.04em] leading-[1.02] mb-10">
+            Begin their journey toward{" "}
+            <span className="font-serif italic font-normal text-[#46B7C3]">
+              excellence.
+            </span>
+          </h2>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/admission"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-neutral-950 hover:bg-[#46B7C3] text-sm font-semibold transition-all duration-300"
+            >
+              <span>Apply for Admission</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full border border-white/20 hover:border-white text-white text-sm font-medium transition-all duration-300"
+            >
+              <span>Book a Campus Visit</span>
+            </Link>
+          </div>
+        </div>
+      </section>
 
-  </div>
-</section>
-
-      {/* Footer */}
-    <Footer/>
+      <Footer />
     </div>
   );
-};
-
-export default Home;
+}

@@ -1,123 +1,150 @@
-"use client"
+"use client";
 
-import { Menu, X } from "lucide-react"
-import Link from "next/link"
-import { useEffect, useState } from "react"
-import { usePathname } from "next/navigation"
-import { brandName } from "../contants"
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { brandName } from "../contants";
 
 const Navbar = () => {
-  const [open, setOpen] = useState(false)
-  const pathname = usePathname()
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    const handleClick = () => setOpen(false)
-    if (open) document.addEventListener("click", handleClick)
-    return () => document.removeEventListener("click", handleClick)
-  }, [open])
+    const handleScroll = () => setScrolled(window.scrollY > 16);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleClick = () => setOpen(false);
+    if (open) document.addEventListener("click", handleClick);
+    return () => document.removeEventListener("click", handleClick);
+  }, [open]);
 
   const links = [
-    { name: "HOME", path: "/" },
-    { name: "COURSES", path: "/courses" },
-    { name: "BLOG", path: "/blog" },
-    { name: "GALLERY", path: "/gallery" },
-    { name: "ABOUT", path: "/about" },
-    { name: "CONTACT", path: "/contact" },
-    { name: "CAREER", path: "/career" },
-  ]
+    { name: "Programs", path: "/courses" },
+    { name: "Admissions", path: "/admission" },
+    { name: "About", path: "/about" },
+    { name: "Gallery", path: "/gallery" },
+    { name: "Journal", path: "/blog" },
+    { name: "Contact", path: "/contact" },
+  ];
 
   return (
-    <header className="fixed top-6 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl z-50">
-
-
-      {/* Solid Dark Teal Background */}
-      <div className="bg-cyan-900 border-b border-[#46B7C3]/30 border-2 rounded-4xl shadow-lg">
-
-        <div className="max-w-7xl mx-auto px-5 lg:px-6 py-3.5 lg:py-4 flex justify-between items-center">
-
-          {/* Logo */}
-          <div className="flex items-center space-x-3 shrink-0">
-            <div className=" h-10 w-10 flex items-center justify-center">
-              <img
-                src="/images/logo.png"
-                alt="Logo"
-                className="w-15 h-7 scale-125"
-              />
-            </div>
-
-            <Link
-              href="/"
-              className="text-xl lg:text-2xl font-bold text-white tracking-wide whitespace-nowrap"
-            >
-              {brandName}
-            </Link>
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? "bg-[#FAF9F6]/85 backdrop-blur-xl border-b border-neutral-200/80 py-3.5"
+          : "bg-transparent py-5"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+        {/* Brand */}
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <div className="h-8 w-8 rounded-lg bg-neutral-950 p-1.5 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+            <img
+              src="/images/logo.png"
+              alt={brandName}
+              className="w-full h-full object-contain brightness-0 invert"
+            />
           </div>
+          <span className="text-base font-semibold tracking-tight text-neutral-950">
+            {brandName}
+          </span>
+        </Link>
 
-          {/* Desktop Links */}
-          <nav className="hidden md:flex items-center space-x-4 lg:space-x-7 text-white font-medium text-xs lg:text-sm tracking-wide">
-            {links.map((item, i) => (
+        {/* Desktop Links */}
+        <nav className="hidden md:flex items-center gap-7">
+          {links.map((item) => {
+            const active = pathname === item.path;
+            return (
               <Link
-                key={i}
+                key={item.path}
                 href={item.path}
-                className={`relative transition duration-300 py-1 ${
-                  pathname === item.path
-                    ? "text-[#46B7C3]"
-                    : "hover:text-[#46B7C3]"
+                className={`text-[13px] tracking-wide transition-colors duration-200 ${
+                  active
+                    ? "text-neutral-950 font-semibold"
+                    : "text-neutral-500 hover:text-neutral-950 font-medium"
                 }`}
               >
                 {item.name}
-
-                {pathname === item.path && (
-                  <span className="absolute -bottom-1 left-0 w-full h-[2px] bg-[#46B7C3]"></span>
-                )}
               </Link>
-            ))}
+            );
+          })}
+        </nav>
 
-            <Link href="/user/login">
-              <button className="px-5 py-2 rounded-full font-semibold bg-[#178F9E] hover:bg-[#0F6F7C] transition-all duration-300 text-white text-xs lg:text-sm whitespace-nowrap">
-                SIGN Up
-              </button>
-            </Link>
-          </nav>
-
-          {/* Mobile Toggle */}
-          <button
-            onClick={() => setOpen(!open)}
-            className="md:hidden text-white"
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center gap-3">
+          <Link
+            href="/user/login"
+            className="text-[13px] font-medium text-neutral-600 hover:text-neutral-950 px-3 py-2 transition-colors"
           >
-            {open ? <X size={28} /> : <Menu size={28} />}
-          </button>
+            Student Portal
+          </Link>
+          <Link
+            href="/admission"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-neutral-950 hover:bg-[#0F6F7C] text-white text-[13px] font-medium transition-all duration-300"
+          >
+            <span>Apply 2026</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
-        {/* Mobile Menu */}
-        {open && (
-          <div className="md:hidden bg-cyan-800 border-t border-[#46B7C3]/30 px-6 py-6 rounded-b-4xl">
-            <div className="flex flex-col space-y-4 text-white font-medium">
-              {links.map((item, i) => (
-                <Link
-                  key={i}
-                  href={item.path}
-                  onClick={() => setOpen(false)}
-                  className={`hover:text-[#46B7C3] transition py-1 text-sm tracking-wide ${
-                    pathname === item.path ? "text-[#46B7C3] font-bold" : ""
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              ))}
+        {/* Mobile Menu Toggle */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(!open);
+          }}
+          className="md:hidden p-2 rounded-full text-neutral-900 hover:bg-neutral-200/60 transition"
+          aria-label="Toggle Menu"
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
 
-              <Link href="/user/login" onClick={() => setOpen(false)}>
-                <button className="bg-[#178F9E] hover:bg-[#0F6F7C] px-5 py-2 rounded-full text-white font-semibold transition text-sm">
-                  SIGN Up
-                </button>
+      {/* Mobile Drawer */}
+      {open && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="md:hidden absolute top-full left-0 right-0 bg-[#FAF9F6]/98 backdrop-blur-2xl border-b border-neutral-200 px-6 py-6 shadow-xl"
+        >
+          <div className="flex flex-col space-y-4">
+            {links.map((item) => (
+              <Link
+                key={item.path}
+                href={item.path}
+                onClick={() => setOpen(false)}
+                className={`text-base font-medium py-1 border-b border-neutral-100 ${
+                  pathname === item.path ? "text-[#0F6F7C]" : "text-neutral-800"
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+            <div className="pt-3 flex flex-col gap-2.5">
+              <Link
+                href="/admission"
+                onClick={() => setOpen(false)}
+                className="w-full text-center py-3 rounded-full bg-neutral-950 text-white text-sm font-medium"
+              >
+                Apply for Admission 2026
+              </Link>
+              <Link
+                href="/user/login"
+                onClick={() => setOpen(false)}
+                className="w-full text-center py-3 rounded-full border border-neutral-300 text-neutral-800 text-sm font-medium"
+              >
+                Student Portal
               </Link>
             </div>
           </div>
-        )}
-
-      </div>
+        </div>
+      )}
     </header>
-  )
-}
+  );
+};
 
-export default Navbar
+export default Navbar;
