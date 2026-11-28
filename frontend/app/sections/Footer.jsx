@@ -28,7 +28,7 @@ const Footer = () => {
             <div className="text-xs space-y-1.5 text-neutral-500 font-mono">
               <p>PATNA · GAYA · MUZAFFARPUR · BHAGALPUR · DELHI NCR</p>
               <p>HELPLINE: +91 98765 11111</p>
-              <p>ADMISSIONS@VIGYANACADEMY.COM</p>
+              <p>admissions@Pramilacademy.com</p>
             </div>
           </div>
 

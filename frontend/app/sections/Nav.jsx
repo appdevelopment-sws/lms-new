@@ -43,11 +43,11 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-3 group shrink-0">
-          <div className="h-8 w-8 rounded-lg bg-neutral-950 p-1.5 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+          <div className="h-10 w-10 rounded-lg bg-neutral-950  flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
             <img
               src="/images/logo.png"
               alt={brandName}
-              className="w-full h-full object-contain brightness-0 invert"
+              className="w-full h-full object-contain "
             />
           </div>
           <span className="text-base font-semibold tracking-tight text-neutral-950">

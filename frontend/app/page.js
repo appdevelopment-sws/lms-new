@@ -300,7 +300,7 @@ export default function Home() {
   const testimonials = [
     {
       quote:
-        "Vigyan Academy’s faculty teach with clinical precision rather than rote memorization. My son secured his MBBS seat on his very first attempt.",
+        "Pramil Academy's faculty teach with clinical precision rather than rote memorization. My son secured his MBBS seat on his very first attempt.",
       author: "Dr. Alok Verma",
       role: "Physician & Parent · Patna",
     },
@@ -320,7 +320,7 @@ export default function Home() {
 
   const faqs = [
     {
-      q: "What distinguishes Vigyan Academy from conventional coaching institutes?",
+      q: "What distinguishes Pramil Academy from conventional coaching institutes?",
       a: "We pair 25+ years of offline classroom discipline with intentionally small batches (25–30 students), 4K audio-visual classrooms, 3-tier doubt clinics, and complimentary access to 100+ digital skill modules.",
     },
     {
@@ -344,8 +344,110 @@ export default function Home() {
       {/* ===================================================================== */}
       {/* 1. EDITORIAL HERO SECTION                                             */}
       {/* ===================================================================== */}
-      <section ref={heroRef} className="relative pt-32 md:pt-40 pb-16 md:pb-24 px-5 sm:px-8">
-        <div className="max-w-7xl mx-auto">
+      <section ref={heroRef} className="relative pt-32 md:pt-40 pb-16 md:pb-24 px-5 sm:px-8 overflow-hidden">
+        {/* Subtle Architectural Background Grid (fades at edges) */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.55]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(15,111,124,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,111,124,0.09) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+            maskImage: "radial-gradient(ellipse 80% 65% at 50% 30%, black 40%, transparent 100%)",
+            WebkitMaskImage: "radial-gradient(ellipse 80% 65% at 50% 30%, black 40%, transparent 100%)",
+          }}
+        />
+
+        {/* Soft Ambient Teal Glow */}
+        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[720px] h-[380px] bg-[#0F6F7C]/[0.10] rounded-full blur-[120px] pointer-events-none" />
+
+        {/* Highlighted Study & Coding Motifs (Left Flank) */}
+        <div className="hidden lg:block absolute top-28 left-8 xl:left-16 pointer-events-none select-none">
+          <div className="relative text-[#0F6F7C]/25">
+            <div className="absolute inset-4 rounded-full bg-[#0F6F7C]/10 blur-2xl" />
+            <motion.svg
+              width="180"
+              height="180"
+              viewBox="0 0 180 180"
+              fill="none"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+            >
+              <circle cx="90" cy="90" r="78" stroke="currentColor" strokeWidth="1.35" strokeDasharray="4 6" />
+              <ellipse cx="90" cy="90" rx="78" ry="28" stroke="currentColor" strokeWidth="1.35" />
+              <ellipse cx="90" cy="90" rx="78" ry="28" transform="rotate(60 90 90)" stroke="currentColor" strokeWidth="1.35" />
+              <ellipse cx="90" cy="90" rx="78" ry="28" transform="rotate(120 90 90)" stroke="currentColor" strokeWidth="1.35" />
+              <circle cx="90" cy="90" r="5.5" fill="currentColor" />
+            </motion.svg>
+          </div>
+
+          {/* Coding Bracket / Terminal Motif */}
+          <motion.div
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            className="mt-4 ml-6 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/70 backdrop-blur-md border border-[#0F6F7C]/20 shadow-sm text-[#0F6F7C]/80"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+              <line x1="14" y1="4" x2="10" y2="20" />
+            </svg>
+            <span className="font-mono text-xs tracking-wider font-semibold">
+              {"{ code · logic }"}
+            </span>
+          </motion.div>
+        </div>
+
+        {/* Highlighted Study & Coding Motifs (Right Flank) */}
+        <div className="hidden lg:block absolute top-32 right-8 xl:right-16 pointer-events-none select-none">
+          <div className="relative text-[#0F6F7C]/25 flex justify-end">
+            <div className="absolute inset-4 rounded-full bg-[#0F6F7C]/10 blur-2xl" />
+            <motion.svg
+              width="170"
+              height="170"
+              viewBox="0 0 170 170"
+              fill="none"
+              animate={{ y: [0, -10, 0] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <path
+                d="M25 50 C50 42, 72 48, 85 58 C98 48, 120 42, 145 50 L145 128 C120 120, 98 126, 85 136 C72 126, 50 120, 25 128 Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <line x1="85" y1="58" x2="85" y2="136" stroke="currentColor" strokeWidth="1.5" />
+              <circle cx="85" cy="30" r="14" stroke="currentColor" strokeWidth="1.25" strokeDasharray="3 4" />
+              <line x1="40" y1="74" x2="70" y2="70" stroke="currentColor" strokeWidth="1.25" />
+              <line x1="40" y1="90" x2="70" y2="86" stroke="currentColor" strokeWidth="1.25" />
+              <line x1="100" y1="70" x2="130" y2="74" stroke="currentColor" strokeWidth="1.25" />
+              <line x1="100" y1="86" x2="130" y2="90" stroke="currentColor" strokeWidth="1.25" />
+            </motion.svg>
+          </div>
+
+          {/* Terminal / Algorithm Motif */}
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            className="mt-4 mr-4 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/70 backdrop-blur-md border border-neutral-900/15 shadow-sm text-neutral-800/75"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+            <span className="font-mono text-xs tracking-wider font-semibold">
+              Python · AI · STEM
+            </span>
+          </motion.div>
+        </div>
+
+        {/* Highlighted Academic Notation Watermarks */}
+        <div className="hidden xl:block absolute top-[24rem] left-24 font-serif italic text-3xl text-[#0F6F7C]/15 pointer-events-none select-none">
+          ∑ f(x) · ΔE
+        </div>
+        <div className="hidden xl:block absolute top-[24rem] right-24 font-serif italic text-3xl text-neutral-900/12 pointer-events-none select-none">
+          π · lim n→∞
+        </div>
+
+        <div className="relative max-w-7xl mx-auto">
           {/* Minimalist Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -919,7 +1021,7 @@ export default function Home() {
           <div className="rounded-3xl bg-[#0B3C43] text-white p-8 sm:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
               <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#46B7C3] block mb-3">
-                VSAT 2026 Scholarship
+                 2026 Scholarship
               </span>
               <h3 className="text-2xl sm:text-4xl font-medium tracking-tight mb-3">
                 Earn up to a{" "}
@@ -929,7 +1031,7 @@ export default function Home() {
                 through merit.
               </h3>
               <p className="text-sm text-white/75 leading-relaxed">
-                Appear for the Vigyan Scholarship Admission Test and receive a complimentary Career Kundali diagnostic profile.
+                Appear for the  Scholarship Admission Test and receive a complimentary Career diagnostic profile.
               </p>
             </div>
             <Link
