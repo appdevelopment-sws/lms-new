@@ -1,68 +1,68 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { adminServices } from "@/services/admin/admin.service";
 
 export default function ClassWiseStudents() {
   const [selectedClass, setSelectedClass] = useState("");
+  const [classesList, setClassesList] = useState([]);
   const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        const res = await adminServices.getAllClasses();
+        if (res?.data) {
+          setClassesList(res.data);
+        }
+      } catch (err) {
+        console.error("Error fetching classes:", err);
+      }
+    };
+    fetchClasses();
+  }, []);
 
   const handleClassChange = async (e) => {
-    const className = e.target.value;
-    setSelectedClass(className);
+    const classId = e.target.value;
+    setSelectedClass(classId);
 
-    if (!className) {
+    if (!classId) {
       setStudents([]);
       return;
     }
 
     try {
-      // 1️⃣ Get all classes
-      const classRes = await adminServices.getAllClasses();
-
-      // 🔥 Correct array access
-      const classes = classRes.data || [];
-
-      // 2️⃣ Find class by className
-      const selectedClassObj = classes.find(
-        (cls) => cls.className === className
-      );
-
-      if (!selectedClassObj) {
-        setStudents([]);
-        return;
-      }
-
-      // 3️⃣ Fetch students using classId
-      const studentRes = await adminServices.getstudentsByClass(
-        selectedClassObj._id
-      );
-
+      setLoading(true);
+      const studentRes = await adminServices.getstudentsByClass(classId);
       setStudents(studentRes.data || []);
     } catch (error) {
       console.error("Error:", error);
       setStudents([]);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Class Wise Students</h1>
+      <h1 className="text-2xl font-bold mb-6">Class / Course Wise Students</h1>
 
-      {/* Static Dropdown */}
-      <div className="mb-6">
+      {/* Dynamic Dropdown */}
+      <div className="mb-6 flex items-center gap-4">
         <select
           value={selectedClass}
           onChange={handleClassChange}
-          className="border p-2 rounded w-64"
+          className="border p-2.5 rounded-lg w-72 bg-white text-sm shadow-sm"
         >
-          <option value="">Select Class</option>
-          <option value="6">Class 6</option>
-          <option value="7">Class 7</option>
-          <option value="8">Class 8</option>
-          <option value="9">Class 9</option>
-          <option value="10">Class 10</option>
+          <option value="">-- Select Class / Stream --</option>
+          {classesList.map((cls) => (
+            <option key={cls._id} value={cls._id}>
+              {cls.className} {cls.section ? `(Sec ${cls.section})` : ""}
+            </option>
+          ))}
         </select>
+        {loading && <span className="text-sm text-gray-500">Loading students...</span>}
       </div>
 
       {/* Students Table */}

@@ -48,17 +48,24 @@ exports.createStudent = async (req, res) => {
     }
 
     // ========================
-    // AUTO FETCH CLASS
+    // AUTO FETCH OR CREATE CLASS
     // ========================
-    const classData = await Class.findOne({
-      className: course,
+    let classData = await Class.findOne({
+      $or: [
+        { className: course },
+        { className: `Class ${course}` },
+        { className: course.replace(/^class\s*/i, "") },
+      ],
       status: "active",
     });
 
     if (!classData) {
-      return res.status(404).json({
-        success: false,
-        message: "Selected class not found",
+      const currentYear = new Date().getFullYear();
+      classData = await Class.create({
+        className: course,
+        section: "A",
+        academicYear: `${currentYear}-${currentYear + 1}`,
+        status: "active",
       });
     }
 

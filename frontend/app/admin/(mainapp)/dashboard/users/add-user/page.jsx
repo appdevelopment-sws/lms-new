@@ -17,6 +17,10 @@ import {
 const AddUsers = () => {
   const router = useRouter();
 
+  const [availableClasses, setAvailableClasses] = useState([]);
+  const [isCustomCourse, setIsCustomCourse] = useState(false);
+  const [customCourseName, setCustomCourseName] = useState("");
+
   const [form, setForm] = useState({
     roleName: "user",
 
@@ -31,7 +35,6 @@ const AddUsers = () => {
     lastName: "",
     fatherName: "",
     motherName: "",
-    phone: "",
     parentPhone: "",
     dateOfBirth: "",
     gender: "",
@@ -44,6 +47,21 @@ const AddUsers = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  // Fetch all existing classes from database on mount
+  React.useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        const res = await adminServices.getAllClasses();
+        if (res?.data) {
+          setAvailableClasses(res.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch classes:", err);
+      }
+    };
+    fetchClasses();
+  }, []);
 
   /* HANDLE CHANGE */
   const onChange = (e) => {
@@ -65,8 +83,9 @@ const AddUsers = () => {
 
     try {
       if (form.roleName === "user") {
-        if (!form.course) {
-          setError("Please select class");
+        const finalCourse = isCustomCourse ? customCourseName.trim() : form.course;
+        if (!finalCourse) {
+          setError("Please select or enter a class/course");
           setSubmitting(false);
           return;
         }
@@ -74,7 +93,9 @@ const AddUsers = () => {
         const formData = new FormData();
 
         Object.keys(form).forEach((key) => {
-          if (form[key]) {
+          if (key === "course") {
+            formData.append("course", finalCourse);
+          } else if (form[key]) {
             formData.append(key, form[key]);
           }
         });
@@ -198,20 +219,74 @@ const AddUsers = () => {
                   </SelectContent>
                 </Select>
 
-                {/* STATIC CLASS SELECT */}
-                <select
-                  name="course"
-                  value={form.course}
-                  onChange={onChange}
-                  className="input"
-                >
-                  <option value="">Select Class</option>
-                  <option value="6">Class 6</option>
-                  <option value="7">Class 7</option>
-                  <option value="8">Class 8</option>
-                  <option value="9">Class 9</option>
-                  <option value="10">Class 10</option>
-                </select>
+                {/* CLASS / DEGREE SELECT */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-gray-700">Class / Degree / Stream</label>
+                  <select
+                    name="course"
+                    value={isCustomCourse ? "custom" : form.course}
+                    onChange={(e) => {
+                      if (e.target.value === "custom") {
+                        setIsCustomCourse(true);
+                        setForm((prev) => ({ ...prev, course: "" }));
+                      } else {
+                        setIsCustomCourse(false);
+                        onChange(e);
+                      }
+                    }}
+                    className="input border rounded p-2 w-full text-sm"
+                  >
+                    <option value="">-- Select Class / Stream --</option>
+                    
+                    <optgroup label="College & Engineering Programs">
+                      <option value="BCA">BCA (Bachelor of Computer Applications)</option>
+                      <option value="B.Tech CSE">B.Tech Computer Science & Engg (CSE)</option>
+                      <option value="B.Tech IT">B.Tech Information Technology</option>
+                      <option value="MCA">MCA (Master of Computer Applications)</option>
+                      <option value="B.Sc CS">B.Sc Computer Science / IT</option>
+                      <option value="Diploma CS">Diploma / Polytechnic (CS/IT)</option>
+                      <option value="BBA">BBA</option>
+                    </optgroup>
+
+                    <optgroup label="School & Board Batches">
+                      <option value="Class 6">Class 6</option>
+                      <option value="Class 7">Class 7</option>
+                      <option value="Class 8">Class 8</option>
+                      <option value="Class 9">Class 9</option>
+                      <option value="Class 10">Class 10</option>
+                      <option value="Class 11">Class 11 (Science / PCB / PCM)</option>
+                      <option value="Class 12">Class 12 (Science / PCB / PCM)</option>
+                    </optgroup>
+
+                    <optgroup label="Competitive Entrance Batches">
+                      <option value="NEET">Target NEET (Medical)</option>
+                      <option value="JEE">Target JEE (Engineering)</option>
+                    </optgroup>
+
+                    {/* Dynamically list any other classes from database */}
+                    {availableClasses.length > 0 && (
+                      <optgroup label="Classes From Database">
+                        {availableClasses.map((cls) => (
+                          <option key={cls._id} value={cls.className}>
+                            {cls.className} {cls.section ? `(Section ${cls.section})` : ""}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+
+                    <option value="custom">➕ Other (Type Custom Degree / Stream)</option>
+                  </select>
+
+                  {isCustomCourse && (
+                    <Input
+                      placeholder="Enter custom class/degree (e.g. B.Tech AI & Data Science)"
+                      value={customCourseName}
+                      onChange={(e) => setCustomCourseName(e.target.value)}
+                      required
+                      className="mt-2"
+                    />
+                  )}
+                </div>
 
                 <Input type="file" name="photo" onChange={onChange} />
               </>
