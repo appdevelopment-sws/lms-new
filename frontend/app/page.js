@@ -380,20 +380,17 @@ export default function Home() {
             </motion.svg>
           </div>
 
-          {/* Coding Bracket / Terminal Motif */}
+          {/* Pure Coding Line-Art SVG (No Chip) */}
           <motion.div
             animate={{ y: [0, -8, 0] }}
             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="mt-4 ml-6 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/70 backdrop-blur-md border border-[#0F6F7C]/20 shadow-sm text-[#0F6F7C]/80"
+            className="mt-6 ml-8 text-[#0F6F7C]/25"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="16 18 22 12 16 6" />
               <polyline points="8 6 2 12 8 18" />
               <line x1="14" y1="4" x2="10" y2="20" />
             </svg>
-            <span className="font-mono text-xs tracking-wider font-semibold">
-              {"{ code · logic }"}
-            </span>
           </motion.div>
         </div>
 
@@ -423,19 +420,17 @@ export default function Home() {
             </motion.svg>
           </div>
 
-          {/* Terminal / Algorithm Motif */}
+          {/* Pure Terminal Window Line-Art SVG (No Chip) */}
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-            className="mt-4 mr-4 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/70 backdrop-blur-md border border-neutral-900/15 shadow-sm text-neutral-800/75"
+            className="mt-6 mr-8 flex justify-end text-neutral-900/20"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="4 17 10 11 4 5" />
-              <line x1="12" y1="19" x2="20" y2="19" />
+            <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="3" width="20" height="18" rx="3" />
+              <polyline points="7 15 11 11 7 7" />
+              <line x1="13" y1="15" x2="17" y2="15" />
             </svg>
-            <span className="font-mono text-xs tracking-wider font-semibold">
-              Python · AI · STEM
-            </span>
           </motion.div>
         </div>
 

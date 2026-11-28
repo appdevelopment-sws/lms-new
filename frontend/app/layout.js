@@ -24,8 +24,8 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata = {
-  title: "Vigyan Academy — Academic & Competitive Excellence",
-  description: "Premier educational institution for Foundation, Boards, NEET, and JEE.",
+  title: "Pramil Academy — Learn Grow Succeed",
+  description: "Premier educational institution for Digital Marketing, Analytics.",
 };
 
 export default function RootLayout({ children }) {

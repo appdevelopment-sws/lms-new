@@ -42,7 +42,7 @@ export default function CoursesPage() {
     "Free Online Series",
   ];
 
-  // Comprehensive, realistic academic course data aligned with Vigyan Academy's 25+ year legacy
+  // Comprehensive, realistic academic course data aligned with Pramil Academy's 25+ year legacy
   const coursesList = [
     {
       id: 1,
@@ -674,7 +674,7 @@ export default function CoursesPage() {
             {[
               {
                 q: "How can I enroll in offline classroom courses?",
-                a: "You can apply directly online through our Admission page or visit the Vigyan Academy campus. Our academic counselors will guide you through batch timings, fee structures, and scholarship options.",
+                a: "You can apply directly online through our Admission page or visit the Pramil Academy campus. Our academic counselors will guide you through batch timings, fee structures, and scholarship options.",
               },
               {
                 q: "Are the Free Online Foundation courses accessible anytime?",
@@ -685,7 +685,7 @@ export default function CoursesPage() {
                 a: "Apart from regular classroom hours, we offer daily 2-hour dedicated doubt counters where subject specialist faculties sit with students 1-on-1 to resolve homework and competitive queries.",
               },
               {
-                q: "Does Vigyan Academy provide hostel and transport facilities?",
+                q: "Does Pramil Academy provide hostel and transport facilities?",
                 a: "Yes, we provide hygienic, secure air-conditioned hostel facilities with personalized study library spaces, along with safe GPS-enabled bus transportation across all major routes.",
               },
             ].map((faq, i) => (

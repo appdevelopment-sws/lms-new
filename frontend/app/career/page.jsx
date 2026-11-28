@@ -144,7 +144,7 @@ export default function CareerPage() {
         >
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#178F9E]/10 text-[#0F6F7C] border border-[#178F9E]/20 mb-6">
             <Sparkles className="w-3.5 h-3.5 text-[#178F9E]" />
-            CAREERS AT VIGYAN ACADEMY
+            CAREERS AT Pramil Academy
           </span>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight text-gray-900 leading-tight">
@@ -172,7 +172,7 @@ export default function CareerPage() {
       <section className="py-16 px-6 bg-white/70 border-y border-cyan-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl font-bold text-gray-900 mb-3">Why Join Vigyan Academy?</h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-3">Why Join Pramil Academy?</h2>
             <p className="text-gray-600">Experience a culture that values innovation, autonomy, and impact.</p>
           </div>
 
@@ -396,7 +396,7 @@ export default function CareerPage() {
                   rows={4}
                   value={formData.message}
                   onChange={handleInputChange}
-                  placeholder="Tell us a little bit about yourself, your accomplishments, and why you'd like to work with Vigyan Academy..."
+                  placeholder="Tell us a little bit about yourself, your accomplishments, and why you'd like to work with Pramil Academy..."
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#178F9E] focus:ring-2 focus:ring-[#178F9E]/20 transition text-gray-900 resize-none"
                 />
               </div>

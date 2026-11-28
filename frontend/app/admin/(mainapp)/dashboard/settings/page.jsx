@@ -533,7 +533,7 @@ const Settings = () => {
                           platformName: e.target.value,
                         }))
                       }
-                      placeholder="e.g. vigyan academy"
+                      placeholder="e.g. Pramil Academy"
                     />
                   </div>
 
