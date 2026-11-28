@@ -1,6 +1,9 @@
 const mongoose = require("mongoose");
 const Student = require("../../models/student.model");
 const Class = require("../../models/class.model");
+const User = require("../../models/user.model");
+const Role = require("../../models/role.model");
+const bcrypt = require("bcrypt");
 
 // =====================================
 // AUTO GENERATE ADMISSION NUMBER
@@ -35,6 +38,7 @@ exports.createStudent = async (req, res) => {
       parentPhone,
       phone,
       email,
+      password,
     } = req.body;
 
     // ========================
@@ -70,6 +74,32 @@ exports.createStudent = async (req, res) => {
     }
 
     // ========================
+    // CREATE/SYNC LOGIN USER ACCOUNT
+    // ========================
+    let studentUser = null;
+    if (email && email.trim()) {
+      const normalizedEmail = email.toLowerCase().trim();
+      let existingUser = await User.findOne({ email: normalizedEmail });
+      if (!existingUser) {
+        const studentRole = await Role.findOne({ name: "user" });
+        const loginPassword = password && password.trim() ? password.trim() : "student@123";
+        const hashedPassword = await bcrypt.hash(loginPassword, 10);
+
+        studentUser = await User.create({
+          name: `${firstName.trim()} ${lastName ? lastName.trim() : ""}`.trim(),
+          email: normalizedEmail,
+          password: hashedPassword,
+          phone: phone || "",
+          role: studentRole?._id,
+          isVerified: true,
+          maxDevices: 5,
+        });
+      } else {
+        studentUser = existingUser;
+      }
+    }
+
+    // ========================
     // Generate Admission Number
     // ========================
     const admissionNumber = await generateAdmissionNumber();
@@ -79,6 +109,7 @@ exports.createStudent = async (req, res) => {
     // ========================
     const student = await Student.create({
       admissionNumber,
+      userId: studentUser ? studentUser._id : undefined,
       firstName: firstName.trim(),
       lastName: lastName?.trim(),
       gender,

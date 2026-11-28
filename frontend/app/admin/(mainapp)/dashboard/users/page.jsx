@@ -29,6 +29,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { getMediaUrl } from "@/app/utils/getAssetsUrl";
 import { adminServices } from "@/services/admin/admin.service";
 
@@ -107,6 +115,67 @@ const AllUsers = () => {
       );
     } catch (e) {
       alert(e?.response?.data?.message || "Failed to delete user");
+    }
+  };
+
+  // EDIT USER MODAL STATE
+  const [editingUser, setEditingUser] = useState(null);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    roleName: "user",
+    isVerified: true,
+    password: "",
+  });
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState("");
+
+  const handleOpenEdit = (user) => {
+    setEditingUser(user);
+    setEditForm({
+      name: user.name || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      roleName: user.role?.name || "user",
+      isVerified: Boolean(user.isVerified),
+      password: "",
+    });
+    setUpdateError("");
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingUser?._id) return;
+    try {
+      setIsUpdating(true);
+      setUpdateError("");
+      const payload = {
+        name: editForm.name.trim(),
+        email: editForm.email.trim(),
+        phone: editForm.phone.trim(),
+        roleName: editForm.roleName,
+        isVerified: editForm.isVerified,
+      };
+      if (editForm.password && editForm.password.trim()) {
+        payload.password = editForm.password.trim();
+      }
+
+      await adminServices.updateUser(editingUser._id, payload);
+      setEditingUser(null);
+      // refetch users
+      dispatch(
+        fetchAllUsers({
+          page: pagination.page,
+          limit: pagination.limit,
+          search: filters.search,
+          role: filters.role,
+        })
+      );
+    } catch (err) {
+      setUpdateError(err?.response?.data?.message || "Failed to update user");
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -237,18 +306,21 @@ const AllUsers = () => {
                 </TableCell>
                 <TableCell className="text-right space-x-2">
                   <Button 
-                  onClick={() =>
-                    router.push(`/admin/dashboard/users/view/${u._id}`)}>
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      router.push(`/admin/dashboard/users/view/${u._id}`)}>
                       View
                   </Button>
-                  {/* <Button variant="secondary" asChild>
-                    <Link
-                      href={`/admin/(mainapp)/dashboard/users/${u._id}/edit`}
-                    >
-                      Edit
-                    </Link>
-                  </Button> */}
+                  <Button 
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => handleOpenEdit(u)}
+                  >
+                    Edit
+                  </Button>
                   <Button
+                    size="sm"
                     variant="destructive"
                     onClick={() => handleDelete(u._id)}
                   >
@@ -285,6 +357,112 @@ const AllUsers = () => {
           </div>
         </div>
       )}
+
+      {/* EDIT USER DIALOG MODAL */}
+      <Dialog open={Boolean(editingUser)} onOpenChange={(open) => !open && setEditingUser(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit User Profile</DialogTitle>
+            <DialogDescription>
+              Update user details, assign role, or reset password.
+            </DialogDescription>
+          </DialogHeader>
+
+          {updateError && (
+            <div className="text-red-600 text-sm p-2 bg-red-50 rounded">
+              {updateError}
+            </div>
+          )}
+
+          <form onSubmit={handleSaveEdit} className="space-y-4 py-2">
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Full Name</label>
+              <Input
+                value={editForm.name}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
+                placeholder="Full Name"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Email Address</label>
+              <Input
+                type="email"
+                value={editForm.email}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, email: e.target.value }))}
+                placeholder="Email Address"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Phone Number</label>
+              <Input
+                value={editForm.phone}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, phone: e.target.value }))}
+                placeholder="Phone Number"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Role</label>
+                <Select
+                  value={editForm.roleName}
+                  onValueChange={(val) => setEditForm((prev) => ({ ...prev, roleName: val }))}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select Role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="user">Student (User)</SelectItem>
+                    <SelectItem value="instructor">Instructor</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Account Status</label>
+                <Select
+                  value={editForm.isVerified ? "verified" : "pending"}
+                  onValueChange={(val) => setEditForm((prev) => ({ ...prev, isVerified: val === "verified" }))}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="verified">Verified</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                New Password <span className="text-gray-400 font-normal">(Leave blank to keep unchanged)</span>
+              </label>
+              <Input
+                type="password"
+                value={editForm.password}
+                onChange={(e) => setEditForm((prev) => ({ ...prev, password: e.target.value }))}
+                placeholder="Enter new password to reset"
+              />
+            </div>
+
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="outline" onClick={() => setEditingUser(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isUpdating}>
+                {isUpdating ? "Saving..." : "Save Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -178,7 +178,10 @@ const AddUsers = () => {
                   <Input name="parentPhone" placeholder="Parent Phone" onChange={onChange} />
                 </div>
 
-                <Input type="email" name="email" placeholder="Email" onChange={onChange} />
+                <div className="grid grid-cols-2 gap-4">
+                  <Input type="email" name="email" placeholder="Student Email (for LMS Login)" onChange={onChange} required />
+                  <Input type="password" name="password" placeholder="Login Password (default: student@123)" onChange={onChange} />
+                </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <Input type="date" name="dateOfBirth" onChange={onChange} />
