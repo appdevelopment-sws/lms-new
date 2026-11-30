@@ -10,12 +10,27 @@ export default function AuthProvider({ children }) {
   const pathname = usePathname();
   const { isAuthenticated, user, status } = useSelector((state) => state.auth);
 
+  const isPublicPage = (path) => {
+    if (!path) return false;
+    const publicPages = [
+      "/user/login",
+      "/user/register",
+      "/",
+      "/courses",
+      "/gallery",
+      "/blog",
+      "/about",
+      "/contact",
+      "/career",
+      "/admission",
+      "/admission/registered",
+    ];
+    return publicPages.includes(path) || path.startsWith("/courses");
+  };
+
   // Check authentication on app load
   useEffect(() => {
-    // Skip auth check for public pages
-    const publicPages = ["/user/login", "/user/register", "/","/courses","/gallery","/blog","/about","/contact","/career"];
-
-    if (publicPages.includes(pathname)) {
+    if (isPublicPage(pathname)) {
       return;
     }
 
@@ -33,10 +48,7 @@ export default function AuthProvider({ children }) {
 
   // Handle redirects based on authentication state
   useEffect(() => {
-    // Skip redirect logic for public pages
-    const publicPages = ["/user/login", "/user/register", "/", "/courses", "/gallery", "/blog", "/about", "/contact", "/career"];
-
-    if (publicPages.includes(pathname)) {
+    if (isPublicPage(pathname)) {
       return;
     }
 

@@ -37,7 +37,7 @@ export default function Home() {
       caption: "01 — Interactive Audio-Visual Classrooms",
     },
     {
-      src: "/images/modernLab.png",
+      src: "/images/work.jpg",
       caption: "02 — Applied Science & CBT Laboratories",
     },
     {

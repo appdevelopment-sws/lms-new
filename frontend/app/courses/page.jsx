@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
@@ -21,243 +21,233 @@ import {
   Layers,
   HelpCircle,
   PhoneCall,
+  User,
+  ExternalLink,
+  ShieldCheck,
+  Lock,
+  Sparkle,
 } from "lucide-react";
 import Nav from "../sections/Nav";
 import Footer from "../sections/Footer";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+import { toast } from "sonner";
 import { brandName } from "../contants";
+import { courseService } from "@/services/course.service";
+import { getMediaUrl } from "@/app/utils/getAssetsUrl";
+import { staticCoursesList, staticCategories } from "./staticCoursesData";
 
 export default function CoursesPage() {
+  const router = useRouter();
+  const { isAuthenticated } = useSelector((state) => state.auth);
+
+  const [backendCourses, setBackendCourses] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [categories, setCategories] = useState(staticCategories);
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [onlyFree, setOnlyFree] = useState(false);
   const [sortBy, setSortBy] = useState("popular");
   const [activeCourseModal, setActiveCourseModal] = useState(null);
 
-  const categories = [
-    "All",
-    "Class 11 & 12 (NEET / JEE)",
-    "Class 9 & 10 (Foundation)",
-    "Class 6 to 8 (Junior)",
-    "Free Online Series",
-  ];
+  // Fetch courses and categories from backend
+  useEffect(() => {
+    let isMounted = true;
 
-  // Comprehensive, realistic academic course data aligned with Pramil Academy's 25+ year legacy
-  const coursesList = [
-    {
-      id: 1,
-      title: "NEET Medical Achievers Batch (Class 11 & 12)",
-      category: "Class 11 & 12 (NEET / JEE)",
-      target: "Class 11th, 12th & Droppers",
-      subjects: ["Physics", "Chemistry", "Biology (Botany + Zoology)"],
-      duration: "2-Year Comprehensive",
-      lessons: "360+ Lectures",
-      tests: "48 Unit & Mock Tests",
-      rating: 4.9,
-      reviewsCount: 840,
-      students: "3,500+ Enrolled",
-      price: "Admission Open",
-      isFree: false,
-      badge: "Flagship Medical",
-      img: "/images/smartLearning.png",
-      description:
-        "Rigorous classroom preparation for NEET-UG with complete NCERT line-by-line coverage, specialized DPPs, audio-visual smart learning, and daily doubt clearance counters.",
-      curriculum: [
-        "Complete NCERT Coverage with Concept Deep-Dives",
-        "Weekly OMR-Based NEET Pattern All-India Tests",
-        "Dedicated Daily 2-Hour Doubt Solving Session",
-        "Personalized Academic Mentorship & Progress Report",
-        "Physics Numerical Problem Solving Workshops",
-        "Biology High-Yield Mnemonics & Mindmaps",
-      ],
-    },
-    {
-      id: 2,
-      title: "JEE Main & Advanced Pinnacle Batch (Class 11 & 12)",
-      category: "Class 11 & 12 (NEET / JEE)",
-      target: "Class 11th & 12th Engineering Aspirants",
-      subjects: ["Physics", "Chemistry", "Mathematics"],
-      duration: "2-Year Intensive",
-      lessons: "340+ Lectures",
-      tests: "52 Computer-Based Tests",
-      rating: 4.9,
-      reviewsCount: 720,
-      students: "2,800+ Enrolled",
-      price: "Admission Open",
-      isFree: false,
-      badge: "Flagship Engineering",
-      img: "/images/modernLab.png",
-      description:
-        "Master advanced problem-solving techniques for JEE Main and JEE Advanced with veteran faculties. Emphasis on multi-concept problems and speed-accuracy optimization.",
-      curriculum: [
-        "Advanced Problem Solving & Previous 15 Years JEE Questions",
-        "CBT Mock Test Series matching NTA Real Exam UI",
-        "In-depth Organic & Inorganic Chemistry Reaction Mechanisms",
-        "Calculus, Algebra & 3D Geometry Intensive Drills",
-        "Physics Olympiad & Advanced Mechanics Problem Sets",
-      ],
-    },
-    {
-      id: 3,
-      title: "Class 10 Board Excellence & NTSE Pre-Foundation",
-      category: "Class 9 & 10 (Foundation)",
-      target: "Class 10th CBSE & State Boards",
-      subjects: ["Science (Phy/Chem/Bio)", "Mathematics", "Social Science", "English"],
-      duration: "1-Year Academic Program",
-      lessons: "220+ Lectures",
-      tests: "30 Chapter Tests + 6 Pre-Boards",
-      rating: 4.8,
-      reviewsCount: 650,
-      students: "4,200+ Enrolled",
-      price: "Admission Open",
-      isFree: false,
-      badge: "Board Toppers",
-      img: "/images/class.png",
-      description:
-        "Holistic curriculum ensuring 95%+ in Board examinations along with foundational analytical skills for NTSE and future competitive exams like NEET & JEE.",
-      curriculum: [
-        "Complete Syllabus coverage before October with 3 Revision Cycles",
-        "Answer Writing Presentation Masterclasses by Board Evaluators",
-        "Regular Science Experiments and Practical Demonstrations",
-        "Mathematics Step-by-Step Problem Solving Methodologies",
-        "Comprehensive Social Science Flowcharts & Timeline Notes",
-      ],
-    },
-    {
-      id: 4,
-      title: "Class 9 Conceptual Spark & Foundation Batch",
-      category: "Class 9 & 10 (Foundation)",
-      target: "Class 9th Students",
-      subjects: ["Physics", "Chemistry", "Biology", "Mathematics", "English"],
-      duration: "1-Year Academic Program",
-      lessons: "200+ Lectures",
-      tests: "24 Assessment Tests",
-      rating: 4.8,
-      reviewsCount: 510,
-      students: "3,100+ Enrolled",
-      price: "Admission Open",
-      isFree: false,
-      badge: "Foundation",
-      img: "/images/popular1.png",
-      description:
-        "Bridge the gap between middle school and secondary education. Develop rock-solid fundamentals in Science & Maths that make high school effortless.",
-      curriculum: [
-        "Conceptual clarity with real-life application examples",
-        "Step-by-step guidance in algebra, geometry, and laws of motion",
-        "Active doubt resolution classes for every chapter",
-        "Olympiad & Talent Search exam preparatory modules",
-      ],
-    },
-    {
-      id: 5,
-      title: "Junior Scholars Program (Classes 6th to 8th)",
-      category: "Class 6 to 8 (Junior)",
-      target: "Class 6th, 7th & 8th Students",
-      subjects: ["Science", "Mathematics", "English Grammar", "Mental Ability / Reasoning"],
-      duration: "Annual School Support",
-      lessons: "180+ Lectures",
-      tests: "Weekly Activity & Quizzes",
-      rating: 4.9,
-      reviewsCount: 430,
-      students: "2,400+ Enrolled",
-      price: "Admission Open",
-      isFree: false,
-      badge: "Junior Excellence",
-      img: "/images/popular2.png",
-      description:
-        "Cultivate curiosity, scientific temper, and strong mathematical aptitude through activity-based learning, interactive animations, and regular tests.",
-      curriculum: [
-        "Mental Ability & Logical Reasoning fundamentals",
-        "Science fun experiments & visual learning concepts",
-        "Vedic Mathematics shortcuts for rapid calculation",
-        "School syllabus synchronization & homework assistance",
-      ],
-    },
-    {
-      id: 6,
-      title: "Free NEET & JEE Concept Revision & Formula Series",
-      category: "Free Online Series",
-      target: "All 11th, 12th & Repeaters",
-      subjects: ["Physics Formulas", "Chemistry Reactions", "Maths Tricks"],
-      duration: "Self-Paced Video Course",
-      lessons: "65 Video Lessons",
-      tests: "12 Practice Quizzes",
-      rating: 4.9,
-      reviewsCount: 1250,
-      students: "15,000+ Students",
-      price: "100% Free",
-      isFree: true,
-      badge: "Free Online",
-      img: "/images/livesession.png",
-      description:
-        "High-yield quick revision videos covering key formulas, shortcut tricks, and most frequently asked questions in NEET and JEE exams.",
-      curriculum: [
-        "Most Repeated 500 Questions with Detailed Video Solutions",
-        "Complete Physics & Physical Chemistry Formula Cheat-Sheet",
-        "Named Reactions in Organic Chemistry at a Glance",
-        "Quick mental math shortcuts for competitive exams",
-      ],
-    },
-    {
-      id: 7,
-      title: "Free Foundation Science & Mathematics Masterclass",
-      category: "Free Online Series",
-      target: "Class 8th, 9th & 10th",
-      subjects: ["Science Core Concepts", "Maths Problem Solving"],
-      duration: "Online Access",
-      lessons: "45 Video Lessons",
-      tests: "10 Chapter Assessments",
-      rating: 4.8,
-      reviewsCount: 910,
-      students: "11,200+ Students",
-      price: "100% Free",
-      isFree: true,
-      badge: "Free Online",
-      img: "/images/edu.png",
-      description:
-        "Free introductory masterclass for school students to eliminate exam fear, build problem-solving speed, and achieve conceptual mastery.",
-      curriculum: [
-        "Core foundational concepts explained with everyday animations",
-        "Common mistakes students make in school exams and how to avoid them",
-        "Time management tips for final board preparations",
-      ],
-    },
-    {
-      id: 8,
-      title: "Complete Board Test Series & Question Bank (Class 10 & 12)",
-      category: "Class 9 & 10 (Foundation)",
-      target: "Class 10th & 12th Board Aspirants",
-      subjects: ["All Board Subjects (CBSE & State)"],
-      duration: "5 Months Exam Prep",
-      lessons: "50+ Model Test Papers",
-      tests: "Evaluated by Expert Faculty",
-      rating: 4.9,
-      reviewsCount: 580,
-      students: "2,900+ Enrolled",
-      price: "Admission Open",
-      isFree: false,
-      badge: "Test Series",
-      img: "/images/stsuccess.png",
-      description:
-        "Authentic board-pattern sample papers with rigorous correction by senior examiners, personalized feedback reports, and step-by-step marking schemes.",
-      curriculum: [
-        "Strictly based on latest CBSE & State Board syllabus blueprints",
-        "Line-by-line examiner remarks highlighting score improvement areas",
-        "Model toppers' answer booklets for reference",
-      ],
-    },
-  ];
+    const fetchCoursesData = async () => {
+      try {
+        setIsLoading(true);
+
+        const [coursesRes, categoriesRes] = await Promise.allSettled([
+          courseService.getAllCourses({ limit: 100 }),
+          courseService.getAllCategories(),
+        ]);
+
+        let loadedCourses = [];
+        if (coursesRes.status === "fulfilled" && coursesRes.value) {
+          const val = coursesRes.value;
+          if (Array.isArray(val)) {
+            loadedCourses = val;
+          } else if (Array.isArray(val.courses)) {
+            loadedCourses = val.courses;
+          }
+        }
+
+        if (isMounted) {
+          if (loadedCourses && loadedCourses.length > 0) {
+            setBackendCourses(loadedCourses);
+
+            // Construct category tabs from backend categories + course tags
+            const catSet = new Set(["All"]);
+            if (categoriesRes.status === "fulfilled" && categoriesRes.value) {
+              const cVal = categoriesRes.value;
+              const catArr = Array.isArray(cVal) ? cVal : (cVal.categories || []);
+              catArr.forEach((c) => {
+                if (c?.name) catSet.add(c.name);
+              });
+            }
+
+            loadedCourses.forEach((c) => {
+              const catName =
+                c.category?.name ||
+                (typeof c.category === "string" ? c.category : null);
+              if (catName) catSet.add(catName);
+            });
+
+            setCategories(Array.from(catSet));
+          } else {
+            // No backend courses found -> fallback to static data
+            setBackendCourses([]);
+            setCategories(staticCategories);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load backend courses, using static fallback:", err);
+        if (isMounted) {
+          setBackendCourses([]);
+          setCategories(staticCategories);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchCoursesData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Format backend courses to uniform structure
+  const normalizedBackendCourses = useMemo(() => {
+    return backendCourses.map((c) => {
+      const categoryName =
+        c.category?.name ||
+        (typeof c.category === "string" ? c.category : "General Program");
+
+      const totalLectures =
+        c.sections?.reduce((acc, s) => acc + (s.lessons?.length || 0), 0) || 0;
+      const totalQuizzes =
+        c.sections?.reduce((acc, s) => acc + (s.quizzes?.length || 0), 0) || 0;
+      const durationHours = c.totalDuration
+        ? Math.round(c.totalDuration / 60)
+        : null;
+
+      const discountPercent =
+        c.price && c.discountPrice && c.price > c.discountPrice
+          ? Math.round(((c.price - c.discountPrice) / c.price) * 100)
+          : 0;
+
+      const displayPrice = c.isFree
+        ? "100% Free"
+        : c.discountPrice
+        ? `₹${c.discountPrice}`
+        : c.price
+        ? `₹${c.price}`
+        : "Admission Open";
+
+      return {
+        id: c._id,
+        _id: c._id,
+        slug: c.slug || c._id,
+        title: c.title,
+        category: categoryName,
+        target:
+          c.target ||
+          (c.level
+            ? `${c.level.charAt(0).toUpperCase() + c.level.slice(1)} Level`
+            : "All Learners"),
+        subjects:
+          c.tags && c.tags.length > 0 ? c.tags : [categoryName, c.level || "Core"],
+        duration: durationHours
+          ? `${durationHours} Hours Online`
+          : "Self-Paced / Comprehensive",
+        lessons:
+          totalLectures > 0 ? `${totalLectures} Lectures` : "Full Course Content",
+        tests:
+          totalQuizzes > 0
+            ? `${totalQuizzes} Quizzes & Tests`
+            : "Assessments & Mock Tests",
+        rating:
+          typeof c.rating === "object"
+            ? c.rating?.average || 4.9
+            : c.rating || 4.9,
+        reviewsCount:
+          typeof c.rating === "object"
+            ? c.rating?.count || 120
+            : c.reviewsCount || 120,
+        students: c.enrolledUsers?.length
+          ? `${c.enrolledUsers.length}+ Enrolled`
+          : "Admission Open",
+        price: displayPrice,
+        rawPrice: c.price,
+        discountPrice: c.discountPrice,
+        discountPercent,
+        isFree: Boolean(c.isFree || c.price === 0),
+        badge: c.isFree
+          ? "Free Online"
+          : discountPercent > 0
+          ? `${discountPercent}% OFF`
+          : c.level
+          ? `${c.level.toUpperCase()}`
+          : "Certified Course",
+        img: c.thumbnail
+          ? getMediaUrl(c.thumbnail)
+          : "/images/smartLearning.png",
+        description:
+          c.description ||
+          "Master key concepts with structured video lectures, curated notes, and interactive doubt resolution.",
+        curriculum:
+          c.sections && c.sections.length > 0
+            ? c.sections.map(
+                (s) =>
+                  `${s.title}${
+                    s.lessons?.length ? ` (${s.lessons.length} lessons)` : ""
+                  }`
+              )
+            : c.whatYouWillLearn && c.whatYouWillLearn.length > 0
+            ? c.whatYouWillLearn
+            : [
+                "Full conceptual coverage with real-world examples",
+                "Regular revision notes & downloadable PDF formula sheets",
+                "Dedicated doubt clearance & discussion forum",
+              ],
+        sections: c.sections || [],
+        whatYouWillLearn: c.whatYouWillLearn || [],
+        requirements: c.requirements || [],
+        instructor: c.instructor?.name || "Pramil Academy Faculty",
+        instructorEmail: c.instructor?.email,
+        instructorImage: c.instructor?.profileImage
+          ? getMediaUrl(c.instructor.profileImage)
+          : null,
+        isBackend: true,
+      };
+    });
+  }, [backendCourses]);
+
+  // Use backend courses if available, otherwise fallback to static
+  const activeCourseData = useMemo(() => {
+    if (backendCourses.length > 0) {
+      return normalizedBackendCourses;
+    }
+    return staticCoursesList;
+  }, [backendCourses.length, normalizedBackendCourses]);
 
   // Filtering & Search
   const filteredCourses = useMemo(() => {
-    return coursesList
+    return activeCourseData
       .filter((c) => {
         const matchesQuery =
           query.trim() === "" ||
-          c.title.toLowerCase().includes(query.toLowerCase()) ||
-          c.target.toLowerCase().includes(query.toLowerCase()) ||
-          c.description.toLowerCase().includes(query.toLowerCase()) ||
-          c.subjects.some((s) => s.toLowerCase().includes(query.toLowerCase()));
+          c.title?.toLowerCase().includes(query.toLowerCase()) ||
+          c.target?.toLowerCase().includes(query.toLowerCase()) ||
+          c.description?.toLowerCase().includes(query.toLowerCase()) ||
+          (Array.isArray(c.subjects) &&
+            c.subjects.some((s) => s.toLowerCase().includes(query.toLowerCase())));
 
         const matchesCat =
           selectedCategory === "All" || c.category === selectedCategory;
@@ -267,17 +257,36 @@ export default function CoursesPage() {
         return matchesQuery && matchesCat && matchesFree;
       })
       .sort((a, b) => {
-        if (sortBy === "rating") return b.rating - a.rating;
-        if (sortBy === "reviews") return b.reviewsCount - a.reviewsCount;
-        return a.id - b.id; // default order
+        if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
+        if (sortBy === "reviews")
+          return (b.reviewsCount || 0) - (a.reviewsCount || 0);
+        return 0;
       });
-  }, [coursesList, query, selectedCategory, onlyFree, sortBy]);
+  }, [activeCourseData, query, selectedCategory, onlyFree, sortBy]);
 
   const resetFilters = () => {
     setQuery("");
     setSelectedCategory("All");
     setOnlyFree(false);
     setSortBy("popular");
+  };
+
+  // Handle enrollment / redirection to login
+  const handleEnroll = (course) => {
+    if (!isAuthenticated) {
+      toast.info("Please login or sign up to enroll in this course");
+      const targetUrl = course.isBackend
+        ? `/courses/${course._id || course.id}`
+        : `/courses/${course.id}`;
+      router.push(`/user/login?redirect=${encodeURIComponent(targetUrl)}`);
+      return;
+    }
+
+    if (course.isBackend) {
+      router.push(`/user/courses/${course._id}/${course.slug}`);
+    } else {
+      router.push("/admission");
+    }
   };
 
   return (
@@ -305,8 +314,9 @@ export default function CoursesPage() {
             </h1>
 
             <p className="max-w-2xl mx-auto text-gray-600 text-base sm:text-lg leading-relaxed mb-8">
-              From foundational school programs (6th–10th) to intensive NEET & JEE coaching (11th–12th) —
-              structured learning with expert faculty, regular doubt classes, and proven results.
+              From foundational school programs (6th–10th) to intensive NEET & JEE
+              coaching (11th–12th) — structured learning with expert faculty, regular doubt
+              classes, and proven results.
             </p>
           </motion.div>
 
@@ -330,14 +340,14 @@ export default function CoursesPage() {
             {query && (
               <button
                 onClick={() => setQuery("")}
-                className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 mr-1"
+                className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 mr-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
             <button
               onClick={() => {}}
-              className="px-6 py-2.5 rounded-xl font-semibold bg-[#178F9E] hover:bg-[#0F6F7C] text-white text-sm transition-all shadow-md shadow-[#178F9E]/20"
+              className="px-6 py-2.5 rounded-xl font-semibold bg-[#178F9E] hover:bg-[#0F6F7C] text-white text-sm transition-all shadow-md shadow-[#178F9E]/20 cursor-pointer"
             >
               Search
             </button>
@@ -396,7 +406,7 @@ export default function CoursesPage() {
             {(query || selectedCategory !== "All" || onlyFree) && (
               <button
                 onClick={resetFilters}
-                className="text-xs font-semibold text-[#178F9E] hover:underline whitespace-nowrap"
+                className="text-xs font-semibold text-[#178F9E] hover:underline whitespace-nowrap cursor-pointer"
               >
                 Reset All
               </button>
@@ -411,11 +421,19 @@ export default function CoursesPage() {
           {/* Active Result Summary */}
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">
-                {selectedCategory === "All" ? "All Academic Programs" : selectedCategory}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  {selectedCategory === "All" ? "All Academic Programs" : selectedCategory}
+                </h2>
+                {backendCourses.length > 0 && (
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Live Admin Courses
+                  </span>
+                )}
+              </div>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                Showing {filteredCourses.length} {filteredCourses.length === 1 ? "course" : "courses"}
+                Showing {filteredCourses.length}{" "}
+                {filteredCourses.length === 1 ? "course" : "courses"}
               </p>
             </div>
 
@@ -427,16 +445,45 @@ export default function CoursesPage() {
             </Link>
           </div>
 
-          {filteredCourses.length === 0 ? (
+          {/* Loading Skeleton */}
+          {isLoading ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div
+                  key={i}
+                  className="bg-white rounded-3xl overflow-hidden border border-cyan-100 shadow-sm animate-pulse flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="h-52 bg-slate-200" />
+                    <div className="p-6 space-y-3">
+                      <div className="h-5 bg-slate-200 rounded w-3/4" />
+                      <div className="h-4 bg-slate-100 rounded w-full" />
+                      <div className="h-4 bg-slate-100 rounded w-5/6" />
+                      <div className="flex gap-2 pt-2">
+                        <div className="h-6 w-16 bg-slate-100 rounded-md" />
+                        <div className="h-6 w-20 bg-slate-100 rounded-md" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-6 pt-0">
+                    <div className="h-10 bg-slate-200 rounded-xl mt-4" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filteredCourses.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-3xl border border-cyan-100 p-8 shadow-sm">
               <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <h3 className="text-xl font-bold text-gray-800">No courses match your search</h3>
+              <h3 className="text-xl font-bold text-gray-800">
+                No courses match your search
+              </h3>
               <p className="text-gray-500 text-sm mt-1 max-w-md mx-auto">
-                We couldn't find any courses matching "{query}". Try checking your spelling or clearing active filters.
+                We couldn't find any courses matching "{query}". Try checking your
+                spelling or clearing active filters.
               </p>
               <button
                 onClick={resetFilters}
-                className="mt-6 px-6 py-2.5 rounded-full font-semibold bg-[#178F9E] text-white text-sm hover:bg-[#0F6F7C] transition"
+                className="mt-6 px-6 py-2.5 rounded-full font-semibold bg-[#178F9E] text-white text-sm hover:bg-[#0F6F7C] transition cursor-pointer"
               >
                 View All Courses
               </button>
@@ -445,7 +492,7 @@ export default function CoursesPage() {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredCourses.map((course) => (
                 <motion.article
-                  key={course.id}
+                  key={course.id || course._id}
                   layout
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -454,41 +501,59 @@ export default function CoursesPage() {
                 >
                   <div>
                     {/* Thumbnail banner */}
-                    <div className="h-52 w-full overflow-hidden relative bg-cyan-50">
+                    <div
+                      onClick={() => setActiveCourseModal(course)}
+                      className="h-52 w-full overflow-hidden relative bg-cyan-50 cursor-pointer"
+                    >
                       <img
                         src={course.img}
                         alt={course.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => {
+                          e.target.src = "/images/smartLearning.png";
+                        }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
                       {/* Badges on image */}
-                      <div className="absolute top-4 left-4 flex gap-2">
-                        <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#178F9E] text-white shadow-md">
-                          {course.badge}
-                        </span>
+                      <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                        {course.badge && (
+                          <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#178F9E] text-white shadow-md">
+                            {course.badge}
+                          </span>
+                        )}
                         {course.isFree && (
                           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600 text-white shadow-md">
                             100% Free
                           </span>
                         )}
+                        {course.discountPercent > 0 && !course.isFree && (
+                          <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-rose-500 text-white shadow-md">
+                            {course.discountPercent}% OFF
+                          </span>
+                        )}
                       </div>
 
                       <div className="absolute bottom-3 left-4 right-4 text-white text-xs flex items-center justify-between font-medium">
-                        <span className="bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded-md">
+                        <span className="bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-md">
                           {course.target}
                         </span>
-                        <div className="flex items-center gap-1 text-amber-300 font-bold bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded-md">
+                        <div className="flex items-center gap-1 text-amber-300 font-bold bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-md">
                           <Star className="w-3.5 h-3.5 fill-current" />
                           <span>{course.rating}</span>
-                          <span className="text-gray-300 font-normal">({course.reviewsCount})</span>
+                          <span className="text-gray-300 font-normal">
+                            ({course.reviewsCount})
+                          </span>
                         </div>
                       </div>
                     </div>
 
                     {/* Card Content */}
                     <div className="p-6">
-                      <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#178F9E] transition-colors leading-snug mb-2">
+                      <h3
+                        onClick={() => setActiveCourseModal(course)}
+                        className="text-xl font-bold text-gray-900 group-hover:text-[#178F9E] transition-colors leading-snug mb-2 cursor-pointer"
+                      >
                         {course.title}
                       </h3>
 
@@ -496,9 +561,27 @@ export default function CoursesPage() {
                         {course.description}
                       </p>
 
+                      {/* Instructor if present */}
+                      {course.instructor && (
+                        <div className="flex items-center gap-2 mb-3 text-xs text-gray-500">
+                          {course.instructorImage ? (
+                            <img
+                              src={course.instructorImage}
+                              alt={course.instructor}
+                              className="w-5 h-5 rounded-full object-cover"
+                            />
+                          ) : (
+                            <User className="w-3.5 h-3.5 text-[#178F9E]" />
+                          )}
+                          <span className="font-medium text-gray-700">
+                            {course.instructor}
+                          </span>
+                        </div>
+                      )}
+
                       {/* Subject tags */}
                       <div className="flex flex-wrap gap-1.5 mb-5">
-                        {course.subjects.map((sub, i) => (
+                        {course.subjects?.slice(0, 3).map((sub, i) => (
                           <span
                             key={i}
                             className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#F0F9FA] text-[#0F6F7C] border border-cyan-100"
@@ -506,25 +589,30 @@ export default function CoursesPage() {
                             {sub}
                           </span>
                         ))}
+                        {course.subjects?.length > 3 && (
+                          <span className="text-[11px] font-medium text-gray-400 self-center">
+                            +{course.subjects.length - 3} more
+                          </span>
+                        )}
                       </div>
 
                       {/* Program stats */}
                       <div className="grid grid-cols-2 gap-2 py-3 border-y border-gray-100 text-xs text-gray-600">
                         <div className="flex items-center gap-1.5">
                           <BookOpen className="w-4 h-4 text-[#178F9E]" />
-                          <span>{course.lessons}</span>
+                          <span className="truncate">{course.lessons}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <Award className="w-4 h-4 text-[#178F9E]" />
-                          <span>{course.tests}</span>
+                          <span className="truncate">{course.tests}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-4 h-4 text-[#178F9E]" />
-                          <span>{course.duration}</span>
+                          <span className="truncate">{course.duration}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <Users className="w-4 h-4 text-[#178F9E]" />
-                          <span>{course.students}</span>
+                          <span className="truncate">{course.students}</span>
                         </div>
                       </div>
                     </div>
@@ -534,19 +622,28 @@ export default function CoursesPage() {
                   <div className="p-6 pt-0">
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <span className="text-[11px] text-gray-400 block font-medium">Batch Enrollment</span>
-                        <span
-                          className={`text-base font-extrabold ${
-                            course.isFree ? "text-emerald-600" : "text-[#178F9E]"
-                          }`}
-                        >
-                          {course.price}
+                        <span className="text-[11px] text-gray-400 block font-medium">
+                          Course Fee / Access
                         </span>
+                        <div className="flex items-baseline gap-2">
+                          <span
+                            className={`text-base font-extrabold ${
+                              course.isFree ? "text-emerald-600" : "text-[#178F9E]"
+                            }`}
+                          >
+                            {course.price}
+                          </span>
+                          {course.discountPrice && course.rawPrice && (
+                            <span className="text-xs text-gray-400 line-through">
+                              ₹{course.rawPrice}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <button
                         onClick={() => setActiveCourseModal(course)}
-                        className="text-xs font-semibold text-[#0F6F7C] hover:text-[#178F9E] flex items-center gap-1 py-1"
+                        className="text-xs font-semibold text-[#0F6F7C] hover:text-[#178F9E] flex items-center gap-1 py-1 cursor-pointer"
                       >
                         Curriculum <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -555,16 +652,26 @@ export default function CoursesPage() {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => setActiveCourseModal(course)}
-                        className="w-full py-2.5 px-3 rounded-xl border border-cyan-200 text-[#0F6F7C] hover:bg-cyan-50 text-xs font-bold transition text-center"
+                        className="w-full py-2.5 px-3 rounded-xl border border-cyan-200 text-[#0F6F7C] hover:bg-cyan-50 text-xs font-bold transition text-center cursor-pointer"
                       >
                         View Syllabus
                       </button>
 
-                      <Link
-                        href="/admission"
-                        className="w-full py-2.5 px-3 rounded-xl bg-[#178F9E] hover:bg-[#0F6F7C] text-white text-xs font-bold transition text-center shadow-md shadow-[#178F9E]/20"
+                      <button
+                        onClick={() => handleEnroll(course)}
+                        className="w-full py-2.5 px-3 rounded-xl bg-[#178F9E] hover:bg-[#0F6F7C] text-white text-xs font-bold transition text-center shadow-md shadow-[#178F9E]/20 cursor-pointer flex items-center justify-center gap-1"
                       >
-                        Enroll / Apply
+                        {course.isFree ? "Start Learning" : "Enroll Now"}
+                      </button>
+                    </div>
+
+                    {/* Dedicated Detail Link */}
+                    <div className="mt-2 text-center">
+                      <Link
+                        href={`/courses/${course._id || course.id}`}
+                        className="text-[11px] font-medium text-gray-500 hover:text-[#178F9E] inline-flex items-center gap-1"
+                      >
+                        Open Course Page <ExternalLink className="w-3 h-3" />
                       </Link>
                     </div>
                   </div>
@@ -579,12 +686,15 @@ export default function CoursesPage() {
       <section className="py-20 px-6 bg-white/70 border-y border-cyan-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#178F9E]">Academic Edge</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#178F9E]">
+              Academic Edge
+            </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mt-2 mb-3">
               Why Parents & Students Choose {brandName}
             </h2>
             <p className="text-gray-600">
-              India's premier academic institution nurturing students with offline core subjects and free value-added courses.
+              India's premier academic institution nurturing students with offline
+              core subjects and high-value online learning programs.
             </p>
           </div>
 
@@ -639,8 +749,9 @@ export default function CoursesPage() {
               Ready to Strengthen Your Fundamentals at {brandName}?
             </h2>
             <p className="text-cyan-100 text-sm sm:text-base leading-relaxed mb-8">
-              Register online for admission, scholarship assessment tests, and batch counseling.
-              Limited batch sizes ensure individual attention for every student.
+              Register online for admission, scholarship assessment tests, and batch
+              counseling. Limited batch sizes ensure individual attention for every
+              student.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -666,8 +777,12 @@ export default function CoursesPage() {
       <section className="pb-24 px-6">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#178F9E]">Answers</span>
-            <h2 className="text-3xl font-bold text-gray-900 mt-2">Frequently Asked Questions</h2>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#178F9E]">
+              Answers
+            </span>
+            <h2 className="text-3xl font-bold text-gray-900 mt-2">
+              Frequently Asked Questions
+            </h2>
           </div>
 
           <div className="space-y-4">
@@ -711,19 +826,29 @@ export default function CoursesPage() {
       {/* ================= COURSE DETAILS MODAL ================= */}
       <AnimatePresence>
         {activeCourseModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
               className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-gray-200 max-h-[90vh] overflow-y-auto"
             >
+              {/* Header */}
               <div className="flex items-start justify-between border-b pb-4 mb-6">
                 <div>
-                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#178F9E] text-white">
-                    {activeCourseModal.badge}
-                  </span>
-                  <h2 className="text-2xl font-bold text-gray-900 mt-2">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    {activeCourseModal.badge && (
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#178F9E] text-white">
+                        {activeCourseModal.badge}
+                      </span>
+                    )}
+                    {activeCourseModal.isFree && (
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-600 text-white">
+                        100% Free
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="text-2xl font-bold text-gray-900">
                     {activeCourseModal.title}
                   </h2>
                   <p className="text-xs text-gray-500 mt-1">
@@ -732,13 +857,14 @@ export default function CoursesPage() {
                 </div>
                 <button
                   onClick={() => setActiveCourseModal(null)}
-                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="space-y-6">
+                {/* Description */}
                 <p className="text-sm text-gray-600 leading-relaxed">
                   {activeCourseModal.description}
                 </p>
@@ -747,53 +873,144 @@ export default function CoursesPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-cyan-50/70 text-center">
                   <div>
                     <span className="text-xs text-gray-500">Lectures</span>
-                    <p className="font-bold text-[#0F6F7C] text-sm">{activeCourseModal.lessons}</p>
+                    <p className="font-bold text-[#0F6F7C] text-sm">
+                      {activeCourseModal.lessons}
+                    </p>
                   </div>
                   <div>
-                    <span className="text-xs text-gray-500">Tests</span>
-                    <p className="font-bold text-[#0F6F7C] text-sm">{activeCourseModal.tests}</p>
+                    <span className="text-xs text-gray-500">Tests / Quizzes</span>
+                    <p className="font-bold text-[#0F6F7C] text-sm">
+                      {activeCourseModal.tests}
+                    </p>
                   </div>
                   <div>
                     <span className="text-xs text-gray-500">Rating</span>
-                    <p className="font-bold text-[#0F6F7C] text-sm">★ {activeCourseModal.rating}</p>
+                    <p className="font-bold text-[#0F6F7C] text-sm">
+                      ★ {activeCourseModal.rating}
+                    </p>
                   </div>
                   <div>
-                    <span className="text-xs text-gray-500">Batch Status</span>
-                    <p className="font-bold text-[#178F9E] text-sm">{activeCourseModal.price}</p>
+                    <span className="text-xs text-gray-500">Fee / Access</span>
+                    <p className="font-bold text-[#178F9E] text-sm">
+                      {activeCourseModal.price}
+                    </p>
                   </div>
                 </div>
 
-                {/* Curriculum breakdown */}
-                <div>
-                  <h4 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-[#178F9E]" />
-                    Program Highlights & Curriculum
-                  </h4>
-                  <ul className="space-y-2.5">
-                    {activeCourseModal.curriculum?.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {/* Instructor */}
+                {activeCourseModal.instructor && (
+                  <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      {activeCourseModal.instructorImage ? (
+                        <img
+                          src={activeCourseModal.instructorImage}
+                          alt={activeCourseModal.instructor}
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#178F9E]/15 text-[#178F9E] flex items-center justify-center font-bold">
+                          {activeCourseModal.instructor.charAt(0)}
+                        </div>
+                      )}
+                      <div>
+                        <span className="text-[11px] text-gray-400 block font-medium">
+                          Instructor
+                        </span>
+                        <span className="text-sm font-bold text-gray-800">
+                          {activeCourseModal.instructor}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-xs text-gray-500">Faculty Specialist</span>
+                  </div>
+                )}
+
+                {/* Sections / Curriculum breakdown */}
+                {activeCourseModal.sections && activeCourseModal.sections.length > 0 ? (
+                  <div>
+                    <h4 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <BookOpen className="w-5 h-5 text-[#178F9E]" />
+                      Course Sections & Lessons ({activeCourseModal.sections.length} Modules)
+                    </h4>
+                    <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                      {activeCourseModal.sections.map((section, idx) => (
+                        <div
+                          key={idx}
+                          className="p-3 rounded-xl bg-slate-50 border border-slate-200"
+                        >
+                          <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-gray-800">
+                            <span>
+                              {idx + 1}. {section.title}
+                            </span>
+                            <span className="text-[11px] text-gray-500 font-normal">
+                              {section.lessons?.length || 0} lessons
+                            </span>
+                          </div>
+                          {section.lessons && section.lessons.length > 0 && (
+                            <ul className="mt-2 space-y-1 text-xs text-gray-600 pl-3 border-l-2 border-cyan-200">
+                              {section.lessons.slice(0, 4).map((l, lIdx) => (
+                                <li key={lIdx} className="truncate">
+                                  • {l.title} {l.duration ? `(${l.duration}m)` : ""}
+                                </li>
+                              ))}
+                              {section.lessons.length > 4 && (
+                                <li className="text-[11px] text-[#178F9E]">
+                                  +{section.lessons.length - 4} more lessons
+                                </li>
+                              )}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <h4 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-[#178F9E]" />
+                      Program Highlights & Curriculum
+                    </h4>
+                    <ul className="space-y-2.5">
+                      {activeCourseModal.curriculum?.map((item, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700"
+                        >
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {/* Modal Action footer */}
-                <div className="border-t pt-5 flex items-center justify-between gap-4">
-                  <button
-                    onClick={() => setActiveCourseModal(null)}
-                    className="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-semibold"
-                  >
-                    Close
-                  </button>
+                <div className="border-t pt-5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setActiveCourseModal(null)}
+                      className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-semibold cursor-pointer"
+                    >
+                      Close
+                    </button>
+                    <Link
+                      href={`/courses/${activeCourseModal._id || activeCourseModal.id}`}
+                      className="px-4 py-2.5 rounded-xl border border-cyan-200 text-[#0F6F7C] hover:bg-cyan-50 text-xs font-semibold inline-flex items-center gap-1.5"
+                    >
+                      Full Page <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
 
-                  <Link
-                    href="/admission"
-                    className="px-6 py-2.5 rounded-xl bg-[#178F9E] hover:bg-[#0F6F7C] text-white text-xs font-bold transition shadow-lg shadow-[#178F9E]/25"
+                  <button
+                    onClick={() => {
+                      const c = activeCourseModal;
+                      setActiveCourseModal(null);
+                      handleEnroll(c);
+                    }}
+                    className="px-6 py-2.5 rounded-xl bg-[#178F9E] hover:bg-[#0F6F7C] text-white text-xs font-bold transition shadow-lg shadow-[#178F9E]/25 cursor-pointer flex items-center gap-1.5"
                   >
-                    Apply for this Batch
-                  </Link>
+                    {activeCourseModal.isFree ? "Start Free Course" : "Enroll Now"}
+                  </button>
                 </div>
               </div>
             </motion.div>
