@@ -64,7 +64,7 @@ const enrollInCourse = async (req, res) => {
         user: userId,
         course: courseId,
         amount: course.discountPrice || course.price,
-        paymentMethod: paymentMethod || "stripe",
+        paymentMethod: paymentMethod || "razorpay",
         status: "pending",
       });
 
@@ -82,7 +82,7 @@ const enrollInCourse = async (req, res) => {
       user: userId,
       course: courseId,
       amount: course.discountPrice || course.price,
-      paymentMethod: paymentMethod || "stripe",
+      paymentMethod: paymentMethod || "razorpay",
       status: "completed",
       transactionId,
       metadata: req.body.metadata || {},
@@ -96,8 +96,8 @@ const enrollInCourse = async (req, res) => {
       payment: {
         transactionId,
         amount: payment.amount,
-        currency: payment.currency,
-        paymentMethod: payment.paymentMethod,
+        currency: payment.currency || "INR",
+        paymentMethod: payment.paymentMethod || "razorpay",
         paymentStatus: "completed",
         paymentDate: new Date(),
       },

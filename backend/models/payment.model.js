@@ -2,27 +2,44 @@ const mongoose = require("mongoose");
 
 const paymentSchema = new mongoose.Schema(
   {
+    // Online Course Enrollment Fields
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    course: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Course",
+    },
+
+    enrollment: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Enrollment",
+    },
+
+    amount: {
+      type: Number,
+    },
+
+    // Offline / School Student Fee Fields
     student: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Student",
-      required: true,
     },
 
     feeStructure: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "FeeStructure",
-      required: true,
     },
 
     studentFee: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "StudentFee",
-      required: true,
     },
 
     academicYear: {
-      type: String,
-      required: true, // 2025-2026
+      type: String, // 2025-2026
     },
 
     installmentName: {
@@ -31,7 +48,6 @@ const paymentSchema = new mongoose.Schema(
 
     baseAmount: {
       type: Number,
-      required: true,
     },
 
     lateFeeApplied: {
@@ -41,7 +57,6 @@ const paymentSchema = new mongoose.Schema(
 
     totalAmountPaid: {
       type: Number,
-      required: true,
     },
 
     currency: {
@@ -51,8 +66,8 @@ const paymentSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["cash", "upi", "card", "netbanking", "razorpay"],
-      required: true,
+      enum: ["cash", "upi", "card", "netbanking", "razorpay", "stripe", "free"],
+      default: "razorpay",
     },
 
     transactionId: {
@@ -77,11 +92,12 @@ const paymentSchema = new mongoose.Schema(
     receiptNumber: {
       type: String,
       unique: true,
+      sparse: true,
     },
 
     metadata: {
       type: Map,
-      of: String,
+      of: mongoose.Schema.Types.Mixed,
     },
 
     refund: {
@@ -97,9 +113,11 @@ const paymentSchema = new mongoose.Schema(
 );
 
 // Indexes for performance
-paymentSchema.index({ student: 1, status: 1 });
-paymentSchema.index({ academicYear: 1 });
-paymentSchema.index({ transactionId: 1 });
+paymentSchema.index({ student: 1, status: 1 }, { sparse: true });
+paymentSchema.index({ user: 1, status: 1 }, { sparse: true });
+paymentSchema.index({ course: 1, status: 1 }, { sparse: true });
+paymentSchema.index({ academicYear: 1 }, { sparse: true });
+paymentSchema.index({ transactionId: 1 }, { sparse: true });
 
 const Payment = mongoose.model("Payment", paymentSchema);
 module.exports = Payment;
