@@ -22,7 +22,6 @@ import {
   HelpCircle,
   PhoneCall,
   User,
-  ExternalLink,
   ShieldCheck,
   Lock,
   Sparkle,
@@ -49,7 +48,6 @@ export default function CoursesPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [onlyFree, setOnlyFree] = useState(false);
   const [sortBy, setSortBy] = useState("popular");
-  const [activeCourseModal, setActiveCourseModal] = useState(null);
 
   // Fetch courses and categories from backend
   useEffect(() => {
@@ -502,7 +500,7 @@ export default function CoursesPage() {
                   <div>
                     {/* Thumbnail banner */}
                     <div
-                      onClick={() => setActiveCourseModal(course)}
+                      onClick={() => router.push(`/courses/${course._id || course.id}`)}
                       className="h-52 w-full overflow-hidden relative bg-cyan-50 cursor-pointer"
                     >
                       <img
@@ -551,7 +549,7 @@ export default function CoursesPage() {
                     {/* Card Content */}
                     <div className="p-6">
                       <h3
-                        onClick={() => setActiveCourseModal(course)}
+                        onClick={() => router.push(`/courses/${course._id || course.id}`)}
                         className="text-xl font-bold text-gray-900 group-hover:text-[#178F9E] transition-colors leading-snug mb-2 cursor-pointer"
                       >
                         {course.title}
@@ -642,7 +640,7 @@ export default function CoursesPage() {
                       </div>
 
                       <button
-                        onClick={() => setActiveCourseModal(course)}
+                        onClick={() => router.push(`/courses/${course._id || course.id}`)}
                         className="text-xs font-semibold text-[#0F6F7C] hover:text-[#178F9E] flex items-center gap-1 py-1 cursor-pointer"
                       >
                         Curriculum <ChevronRight className="w-3.5 h-3.5" />
@@ -651,7 +649,7 @@ export default function CoursesPage() {
 
                     <div className="grid grid-cols-2 gap-2">
                       <button
-                        onClick={() => setActiveCourseModal(course)}
+                        onClick={() => router.push(`/courses/${course._id || course.id}`)}
                         className="w-full py-2.5 px-3 rounded-xl border border-cyan-200 text-[#0F6F7C] hover:bg-cyan-50 text-xs font-bold transition text-center cursor-pointer"
                       >
                         View Syllabus
@@ -663,16 +661,6 @@ export default function CoursesPage() {
                       >
                         {course.isFree ? "Start Learning" : "Enroll Now"}
                       </button>
-                    </div>
-
-                    {/* Dedicated Detail Link */}
-                    <div className="mt-2 text-center">
-                      <Link
-                        href={`/courses/${course._id || course.id}`}
-                        className="text-[11px] font-medium text-gray-500 hover:text-[#178F9E] inline-flex items-center gap-1"
-                      >
-                        Open Course Page <ExternalLink className="w-3 h-3" />
-                      </Link>
                     </div>
                   </div>
                 </motion.article>
@@ -822,201 +810,6 @@ export default function CoursesPage() {
           </div>
         </div>
       </section>
-
-      {/* ================= COURSE DETAILS MODAL ================= */}
-      <AnimatePresence>
-        {activeCourseModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-gray-200 max-h-[90vh] overflow-y-auto"
-            >
-              {/* Header */}
-              <div className="flex items-start justify-between border-b pb-4 mb-6">
-                <div>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    {activeCourseModal.badge && (
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#178F9E] text-white">
-                        {activeCourseModal.badge}
-                      </span>
-                    )}
-                    {activeCourseModal.isFree && (
-                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-600 text-white">
-                        100% Free
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    {activeCourseModal.title}
-                  </h2>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {activeCourseModal.target} • {activeCourseModal.duration}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setActiveCourseModal(null)}
-                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="space-y-6">
-                {/* Description */}
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  {activeCourseModal.description}
-                </p>
-
-                {/* Quick metrics */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-cyan-50/70 text-center">
-                  <div>
-                    <span className="text-xs text-gray-500">Lectures</span>
-                    <p className="font-bold text-[#0F6F7C] text-sm">
-                      {activeCourseModal.lessons}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-xs text-gray-500">Tests / Quizzes</span>
-                    <p className="font-bold text-[#0F6F7C] text-sm">
-                      {activeCourseModal.tests}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-xs text-gray-500">Rating</span>
-                    <p className="font-bold text-[#0F6F7C] text-sm">
-                      ★ {activeCourseModal.rating}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-xs text-gray-500">Fee / Access</span>
-                    <p className="font-bold text-[#178F9E] text-sm">
-                      {activeCourseModal.price}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Instructor */}
-                {activeCourseModal.instructor && (
-                  <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      {activeCourseModal.instructorImage ? (
-                        <img
-                          src={activeCourseModal.instructorImage}
-                          alt={activeCourseModal.instructor}
-                          className="w-10 h-10 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-[#178F9E]/15 text-[#178F9E] flex items-center justify-center font-bold">
-                          {activeCourseModal.instructor.charAt(0)}
-                        </div>
-                      )}
-                      <div>
-                        <span className="text-[11px] text-gray-400 block font-medium">
-                          Instructor
-                        </span>
-                        <span className="text-sm font-bold text-gray-800">
-                          {activeCourseModal.instructor}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="text-xs text-gray-500">Faculty Specialist</span>
-                  </div>
-                )}
-
-                {/* Sections / Curriculum breakdown */}
-                {activeCourseModal.sections && activeCourseModal.sections.length > 0 ? (
-                  <div>
-                    <h4 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-                      <BookOpen className="w-5 h-5 text-[#178F9E]" />
-                      Course Sections & Lessons ({activeCourseModal.sections.length} Modules)
-                    </h4>
-                    <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
-                      {activeCourseModal.sections.map((section, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-xl bg-slate-50 border border-slate-200"
-                        >
-                          <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-gray-800">
-                            <span>
-                              {idx + 1}. {section.title}
-                            </span>
-                            <span className="text-[11px] text-gray-500 font-normal">
-                              {section.lessons?.length || 0} lessons
-                            </span>
-                          </div>
-                          {section.lessons && section.lessons.length > 0 && (
-                            <ul className="mt-2 space-y-1 text-xs text-gray-600 pl-3 border-l-2 border-cyan-200">
-                              {section.lessons.slice(0, 4).map((l, lIdx) => (
-                                <li key={lIdx} className="truncate">
-                                  • {l.title} {l.duration ? `(${l.duration}m)` : ""}
-                                </li>
-                              ))}
-                              {section.lessons.length > 4 && (
-                                <li className="text-[11px] text-[#178F9E]">
-                                  +{section.lessons.length - 4} more lessons
-                                </li>
-                              )}
-                            </ul>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <h4 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-[#178F9E]" />
-                      Program Highlights & Curriculum
-                    </h4>
-                    <ul className="space-y-2.5">
-                      {activeCourseModal.curriculum?.map((item, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700"
-                        >
-                          <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Modal Action footer */}
-                <div className="border-t pt-5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setActiveCourseModal(null)}
-                      className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-xs font-semibold cursor-pointer"
-                    >
-                      Close
-                    </button>
-                    <Link
-                      href={`/courses/${activeCourseModal._id || activeCourseModal.id}`}
-                      className="px-4 py-2.5 rounded-xl border border-cyan-200 text-[#0F6F7C] hover:bg-cyan-50 text-xs font-semibold inline-flex items-center gap-1.5"
-                    >
-                      Full Page <ExternalLink className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      const c = activeCourseModal;
-                      setActiveCourseModal(null);
-                      handleEnroll(c);
-                    }}
-                    className="px-6 py-2.5 rounded-xl bg-[#178F9E] hover:bg-[#0F6F7C] text-white text-xs font-bold transition shadow-lg shadow-[#178F9E]/25 cursor-pointer flex items-center gap-1.5"
-                  >
-                    {activeCourseModal.isFree ? "Start Free Course" : "Enroll Now"}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       <Footer />
     </main>

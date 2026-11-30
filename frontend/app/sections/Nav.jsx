@@ -28,7 +28,7 @@ const Navbar = () => {
     { name: "Admissions", path: "/admission" },
     { name: "About", path: "/about" },
     { name: "Gallery", path: "/gallery" },
-    { name: "Journal", path: "/blog" },
+    // { name: "Journal", path: "/blog" },
     { name: "Contact", path: "/contact" },
   ];
 

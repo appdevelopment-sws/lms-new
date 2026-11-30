@@ -82,11 +82,11 @@ const Footer = () => {
                   Campus Life
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link href="/blog" className="hover:text-white transition-colors">
                   Journal
                 </Link>
-              </li>
+              </li> */}
               <li>
                 <Link href="/career" className="hover:text-white transition-colors">
                   Careers
