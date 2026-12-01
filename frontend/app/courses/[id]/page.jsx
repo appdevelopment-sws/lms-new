@@ -888,26 +888,43 @@ export default function CourseDetailPage() {
                         </h2>
                       </div>
                       <span className="px-3 py-1 rounded-full bg-white border border-blue-200/80 text-xs font-bold text-[#0745F2] shadow-2xs">
-                        {course.whatYouWillLearn?.length || 0} Core Outcomes
+                        {course.whatYouWillLearn?.length || 0}{" "}
+                        {course.whatYouWillLearn?.length === 1
+                          ? "Core Outcome"
+                          : "Core Outcomes"}
                       </span>
                     </div>
 
                     {course.whatYouWillLearn &&
                     course.whatYouWillLearn.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        {course.whatYouWillLearn.map((item, idx) => (
-                          <div
-                            key={idx}
-                            className="flex items-start gap-3 p-4 rounded-2xl bg-white/90 border border-blue-100 hover:border-[#0745F2]/40 shadow-2xs transition-colors"
-                          >
-                            <span className="mt-0.5 w-6 h-6 rounded-full bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
-                              <Check className="h-3.5 w-3.5 stroke-[3]" />
-                            </span>
-                            <span className="text-sm text-slate-700 leading-relaxed font-medium">
-                              {item}
-                            </span>
-                          </div>
-                        ))}
+                      <div
+                        className={`grid grid-cols-1 gap-3.5 ${
+                          course.whatYouWillLearn.length > 1
+                            ? "md:grid-cols-2"
+                            : ""
+                        }`}
+                      >
+                        {course.whatYouWillLearn.map((item, idx) => {
+                          const isOddTrailing =
+                            course.whatYouWillLearn.length > 1 &&
+                            course.whatYouWillLearn.length % 2 === 1 &&
+                            idx === course.whatYouWillLearn.length - 1;
+                          return (
+                            <div
+                              key={idx}
+                              className={`flex items-start gap-3 p-4 rounded-2xl bg-white/90 border border-blue-100 hover:border-[#0745F2]/40 shadow-2xs transition-colors ${
+                                isOddTrailing ? "md:col-span-2" : ""
+                              }`}
+                            >
+                              <span className="mt-0.5 w-6 h-6 rounded-full bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                              </span>
+                              <span className="text-sm text-slate-700 leading-relaxed font-medium">
+                                {item}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
                     ) : (
                       <p className="text-sm text-slate-600 leading-relaxed">
