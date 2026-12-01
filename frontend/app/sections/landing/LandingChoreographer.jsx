@@ -55,7 +55,8 @@ export default function LandingChoreographer({ children }) {
         if (
           sec.getAttribute("aria-label") === "Featured Banners" ||
           sec.getAttribute("aria-label") === "Program Highlights Ticker" ||
-          sec.id === "mentorship-programs"
+          sec.id === "mentorship-programs" ||
+          sec.id === "alumni-showcase"
         ) {
           return;
         }

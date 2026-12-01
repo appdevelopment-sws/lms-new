@@ -293,31 +293,42 @@ export default function MentorshipSpotlightSection({ onRequestCallback }) {
     <section
       ref={sectionRef}
       id="mentorship-programs"
-      className="relative py-16 sm:py-24 bg-[#F8FAFC] overflow-hidden scroll-mt-20 isolate"
+      className="relative bg-[#F8FAFC] scroll-mt-20 isolate"
     >
-      {/* Subtle architectural grid & soft ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(7,69,242,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(7,69,242,0.035)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,black_45%,transparent_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 -z-10 w-[820px] h-[360px] rounded-full bg-[#0745F2]/[0.06] blur-3xl"
-      />
+      {/* Rounded Architectural Section Breaker */}
+      <div className="relative rounded-t-[32px] sm:rounded-t-[48px] bg-gradient-to-b from-[#1553DB] via-[#0B32B0] to-[#021982] pt-12 pb-16 sm:pt-16 sm:pb-24 overflow-hidden shadow-[0_-20px_50px_-20px_rgba(13,19,61,0.22)]">
+        {/* Floating Breaker Pill */}
+        <div className="flex justify-center mb-6 px-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-100 shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FFB800]" />
+            <span>Cohort-Based Live Mentorship</span>
+            <span className="text-white/35">•</span>
+            <span className="text-white">350+ Hiring Partners</span>
+          </div>
+        </div>
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Subtle architectural grid & soft ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_80%_70%_at_50%_40%,black_50%,transparent_100%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 -z-10 w-[860px] h-[380px] rounded-full bg-white/10 blur-3xl"
+        />
+
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Header */}
         <div className="text-center max-w-2xl mx-auto mb-10">
-         
           <h2
             data-ms-header
-            className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#0F172A] tracking-tight leading-[1.1]"
+            className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.1]"
           >
             Mentorship Programs
           </h2>
           <p
             data-ms-header
-            className="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed"
+            className="text-sm sm:text-base text-blue-100/85 mt-3 leading-relaxed"
           >
             Pick a structured cohort, build portfolio-ready projects, and unlock career opportunities.
           </p>
@@ -328,7 +339,7 @@ export default function MentorshipSpotlightSection({ onRequestCallback }) {
           <div
             role="tablist"
             aria-label="Mentorship program categories"
-            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white border border-slate-200/90 shadow-sm max-w-full overflow-x-auto no-scrollbar snap-x"
+            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 shadow-lg max-w-full overflow-x-auto no-scrollbar snap-x"
           >
             {MENTORSHIP_TRACKS.map((track, idx) => {
               const selected = track.id === activeId;
@@ -346,18 +357,18 @@ export default function MentorshipSpotlightSection({ onRequestCallback }) {
                   tabIndex={selected ? 0 : -1}
                   onClick={() => selectTab(idx)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`relative shrink-0 snap-start inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2] focus-visible:ring-offset-1 ${
+                  className={`relative shrink-0 snap-start inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-[#09123B] ${
                     selected
-                      ? "bg-[#0745F2] text-white shadow-[0_8px_20px_-6px_rgba(7,69,242,0.55)]"
-                      : "text-slate-600 hover:text-[#0F172A] hover:bg-slate-50"
+                      ? "bg-white text-[#0D133D] shadow-[0_10px_25px_-6px_rgba(2,10,45,0.5)]"
+                      : "text-blue-100/85 hover:text-white hover:bg-white/10"
                   }`}
                 >
-                  <TabIcon className="w-4 h-4 shrink-0" />
+                  <TabIcon className={`w-4 h-4 shrink-0 ${selected ? "text-[#0745F2]" : ""}`} />
                   <span>{track.tab}</span>
                   {selected && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#FFE066]"
+                      className="absolute bottom-1 left-1/2 -translate-x-1/2 w-5 h-[2px] rounded-full bg-[#0745F2]"
                     />
                   )}
                 </button>
@@ -371,7 +382,7 @@ export default function MentorshipSpotlightSection({ onRequestCallback }) {
           ref={cardRef}
           role="tabpanel"
           aria-labelledby={`tab-${active.id}`}
-          className="relative rounded-[28px] bg-white border border-slate-200/90 shadow-[0_32px_80px_-28px_rgba(13,19,61,0.18)] p-4 sm:p-6 lg:p-8"
+          className="relative rounded-[28px] bg-white border border-white/20 shadow-[0_32px_80px_-20px_rgba(2,10,45,0.65)] p-4 sm:p-6 lg:p-8"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
             {/* Left: Editorial Visual Stage */}
@@ -526,6 +537,7 @@ export default function MentorshipSpotlightSection({ onRequestCallback }) {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

@@ -16,6 +16,7 @@ import CareerHighlightSection from "./sections/landing/CareerHighlightSection";
 import CareerTrackExplorerSection from "./sections/landing/CareerTrackExplorerSection";
 import LearningHubsSection from "./sections/landing/LearningHubsSection";
 import CareerEngineSection from "./sections/landing/CareerEngineSection";
+import AlumniSpotlightShowcase from "./sections/landing/AlumniSpotlightShowcase";
 import MasterclassesAndStoriesSection from "./sections/landing/MasterclassesAndStoriesSection";
 import CallbackSection from "./sections/landing/CallbackSection";
 
@@ -163,6 +164,11 @@ export default function Home() {
         />
 
         <CareerEngineSection displayBrand={displayBrand} />
+
+        <AlumniSpotlightShowcase
+          displayBrand={displayBrand}
+          onTalkToAdvisor={(program) => scrollToCallback(program)}
+        />
 
         <MasterclassesAndStoriesSection
           displayBrand={displayBrand}

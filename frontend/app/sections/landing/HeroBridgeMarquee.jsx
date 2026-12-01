@@ -134,7 +134,7 @@ export default function HeroBridgeMarquee() {
     <section
       ref={sectionRef}
       aria-label="Program Highlights Ticker"
-      className="relative -mt-1 w-full overflow-hidden h-[230px] sm:h-[300px] bg-gradient-to-b from-[#021982] via-[#0428AE] via-45% to-white"
+      className="relative -mt-1 w-full overflow-hidden h-[230px] sm:h-[300px] "
       style={{ fontFamily: "var(--font-fraunces, Georgia, 'Times New Roman', serif)" }}
     >
       {/* Grid continuity from Hero */}

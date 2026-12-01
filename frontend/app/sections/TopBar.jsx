@@ -2,63 +2,60 @@
 
 import React from "react";
 import Link from "next/link";
-import { Mail, Phone, Sparkles, ArrowRight } from "lucide-react";
+import { Mail, Phone, ArrowRight } from "lucide-react";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 
 export default function TopBar() {
   const settings = usePlatformSettings();
 
   return (
-    <div className="bg-[#0D133D] text-white text-xs border-b border-white/10 relative z-50 w-full">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Left: Live Cohort Announcement Pill */}
+    <div className="relative z-50 w-full bg-[#09123B] text-white border-b border-white/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          {/* Left: Live Cohort Announcement */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#2563EB]/20 border border-[#60A5FA]/30 text-[#93C5FD] font-semibold text-[11px] shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-              New Cohort
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0745F2]/30 border border-[#60A5FA]/35 text-blue-200 font-semibold text-[11px] shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Admissions Open</span>
             </span>
             <p className="truncate text-slate-200 font-medium text-[11px] sm:text-xs">
-              {settings.announcement || "Admissions Open 2026–27 · Live Mentorship & Placement Support"}
+              {settings.announcement ||
+                "Admissions Open 2026–27 · Live Mentorship & Placement Support"}
             </p>
             <Link
               href="/admission"
-              className="hidden lg:inline-flex items-center gap-1 text-[#FFB800] hover:text-amber-300 font-semibold text-[11px] shrink-0 transition-colors"
+              className="hidden lg:inline-flex items-center gap-1 text-[#FFE066] hover:text-amber-200 font-semibold text-[11px] shrink-0 transition-colors"
             >
               <span>Check Eligibility</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          {/* Right: Direct Contact & Quick Action */}
-          <div className="flex items-center gap-4 sm:gap-5 shrink-0 ml-auto">
+          {/* Right: Direct Support Contacts */}
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0 ml-auto text-[11px]">
             {settings.contactEmail && (
               <a
                 href={`mailto:${settings.contactEmail}`}
                 className="hidden md:inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-[#60A5FA]" />
-                <span className="text-[11px] font-medium">{settings.contactEmail}</span>
+                <Mail className="w-3.5 h-3.5 text-blue-300" />
+                <span className="font-medium">{settings.contactEmail}</span>
               </a>
+            )}
+
+            {settings.contactEmail && settings.supportPhone && (
+              <span aria-hidden="true" className="hidden md:inline-block h-3 w-px bg-white/20" />
             )}
 
             {settings.supportPhone && (
               <a
                 href={`tel:${settings.supportPhone.replace(/[^0-9+]/g, "")}`}
-                className="inline-flex items-center gap-1.5 text-slate-100 font-semibold hover:text-[#FFB800] transition-colors"
+                className="inline-flex items-center gap-1.5 text-white font-semibold hover:text-[#FFE066] transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-[#FFB800]" />
-                <span className="text-[11px] sm:text-xs">{settings.supportPhone}</span>
+                <span>{settings.supportPhone}</span>
               </a>
             )}
-
-            <Link
-              href="/admission"
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFB800] hover:bg-[#F59E0B] text-[#0B1120] font-bold text-[11px] transition-all shadow-sm"
-            >
-              <Sparkles className="w-3 h-3" />
-              <span>Apply Now</span>
-            </Link>
           </div>
         </div>
       </div>

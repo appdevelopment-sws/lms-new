@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   Sparkles,
   LogIn,
+  ArrowRight,
+  Phone,
 } from "lucide-react";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { getMediaUrl } from "@/app/utils/getAssetsUrl";
@@ -22,24 +24,28 @@ const ONLINE_PROGRAMS = [
   {
     title: "Data Analytics & GenAI",
     subtitle: "Python, SQL, Power BI & Live Case Studies",
+    badge: "Most Popular",
     href: "/courses",
     icon: BarChart3,
   },
   {
     title: "Full Stack Development",
     subtitle: "MERN, Next.js, System Design & Cloud",
+    badge: "Job Track",
     href: "/courses",
     icon: Code2,
   },
   {
     title: "Digital Growth & Performance",
     subtitle: "SEO, Paid Media, Automation & AI Tools",
+    badge: "AI-Ready",
     href: "/courses",
     icon: Megaphone,
   },
   {
     title: "Cyber Security & Ethical Hacking",
     subtitle: "Network Defense, VAPT & Cloud Security",
+    badge: "Hands-on Labs",
     href: "/courses",
     icon: ShieldCheck,
   },
@@ -49,13 +55,14 @@ const Navbar = ({ sticky = false }) => {
   const [open, setOpen] = useState(false);
   const [programsOpen, setProgramsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const hoverTimerRef = useRef(null);
   const pathname = usePathname();
   const settings = usePlatformSettings();
   const displayBrand = settings.platformName || brandName;
-  const isHome = pathname === "/";
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleScroll = () => setScrolled(window.scrollY > 18);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -78,6 +85,23 @@ const Navbar = ({ sticky = false }) => {
     };
   }, [open, programsOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
+
+  const openProgramsHover = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    setProgramsOpen(true);
+  };
+
+  const closeProgramsHover = () => {
+    hoverTimerRef.current = setTimeout(() => {
+      setProgramsOpen(false);
+    }, 140);
+  };
+
   const links = [
     { name: "On Campus", path: "/gallery" },
     { name: "Masterclasses", path: "/#masterclasses" },
@@ -86,27 +110,25 @@ const Navbar = ({ sticky = false }) => {
     { name: "Contact", path: "/contact" },
   ];
 
-  const navBg = isHome
-    ? scrolled
-      ? "bg-white/92 backdrop-blur-xl shadow-[0_8px_30px_rgba(13,19,61,0.08)] border-b border-slate-200/90"
-      : "bg-white/95 backdrop-blur-md shadow-[0_1px_3px_rgba(13,19,61,0.04)] border-b border-slate-200/80"
-    : scrolled
-      ? "bg-white/92 backdrop-blur-xl shadow-[0_8px_30px_rgba(13,19,61,0.08)] border-b border-slate-200/90"
-      : "bg-white/95 backdrop-blur-md shadow-[0_2px_10px_rgba(13,19,61,0.05)] border-b border-slate-200/80";
-
   return (
     <header
       className={`${
         sticky ? "sticky top-0" : "fixed top-0 left-0 right-0"
-      } z-50 w-full transition-all duration-300 ${navBg}`}
+      } z-50 w-full transition-all duration-300 border-b ${
+        scrolled
+          ? "bg-white/92 backdrop-blur-xl border-slate-200/90 shadow-[0_12px_36px_-12px_rgba(13,19,61,0.14)]"
+          : "bg-white/98 backdrop-blur-md border-slate-200/80 shadow-[0_2px_10px_rgba(13,19,61,0.04)]"
+      }`}
     >
       <nav
         aria-label="Primary Navigation"
-        className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4"
+        className={`relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 transition-all duration-300 ${
+          scrolled ? "py-2.5" : "py-3"
+        }`}
       >
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-3 group shrink-0">
-          <div className="h-11 w-11 rounded-xl overflow-hidden bg-[#0D133D] p-1 shadow-sm ring-1 ring-slate-200/80 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+          <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl overflow-hidden bg-[#09123B] p-1 shadow-sm ring-1 ring-[#09123B]/10 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
             <img
               src={
                 settings.branding?.logoUrl
@@ -123,70 +145,111 @@ const Navbar = ({ sticky = false }) => {
           </div>
 
           <div className="flex flex-col">
-            <span className="font-[family-name:var(--font-display)] text-base sm:text-lg font-extrabold tracking-tight text-[#0D133D] leading-none">
+            <span className="font-[family-name:var(--font-display)] text-base sm:text-[18px] font-extrabold tracking-tight text-[#0D133D] leading-none">
               {displayBrand}
             </span>
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-[0.08em] mt-1">
+            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-[0.09em] mt-1">
               Skill &amp; Career Institution
             </span>
           </div>
         </Link>
 
-        {/* Desktop Links */}
-        <div className="hidden lg:flex items-center gap-1">
-          {/* Online Programs Dropdown Pill */}
-          <div className="relative mr-1" onClick={(e) => e.stopPropagation()}>
+        {/* Centered Pill Navigation Rail (Desktop) */}
+        <div className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-100/80 border border-slate-200/80">
+          {/* Online Programs Mega-Menu Trigger */}
+          <div
+            className="relative"
+            onMouseEnter={openProgramsHover}
+            onMouseLeave={closeProgramsHover}
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => setProgramsOpen((prev) => !prev)}
               aria-expanded={programsOpen}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all duration-200 ${
+              aria-controls="online-programs-menu"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2] ${
                 programsOpen
-                  ? "bg-[#0745F2] text-white border-[#0745F2] shadow-md shadow-blue-600/20"
-                  : "bg-slate-50/90 hover:bg-[#0745F2]/[0.07] text-[#0D133D] hover:text-[#0745F2] border-slate-200/90 hover:border-[#0745F2]/30"
+                  ? "bg-[#0745F2] text-white shadow-sm shadow-[#0745F2]/30"
+                  : "bg-white text-[#0D133D] hover:text-[#0745F2] shadow-xs border border-slate-200/70"
               }`}
             >
               <span>Online Programs</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
                   programsOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {programsOpen && (
-              <div className="absolute left-0 top-full mt-3 w-[490px] rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-[0_20px_50px_rgba(13,19,61,0.12)] p-3 grid grid-cols-2 gap-2 z-50">
-                {ONLINE_PROGRAMS.map((item) => {
-                  const Icon = item.icon;
-                  return (
+              <div
+                id="online-programs-menu"
+                className="absolute left-0 top-full pt-3 z-50"
+              >
+                <div className="w-[540px] rounded-2xl bg-white/98 backdrop-blur-xl border border-slate-200/90 shadow-[0_24px_60px_-12px_rgba(13,19,61,0.18)] p-4">
+                  <div className="flex items-center justify-between px-2 pb-3 mb-2 border-b border-slate-100">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0745F2]">
+                        Cohort-Based Programs
+                      </p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Live mentor-led cohorts with real production capstones
+                      </p>
+                    </div>
                     <Link
-                      key={item.title}
-                      href={item.href}
+                      href="/courses"
                       onClick={() => setProgramsOpen(false)}
-                      className="flex items-start gap-3 p-3 rounded-xl border border-transparent hover:border-slate-200/70 hover:bg-slate-50/90 transition-all group"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0D133D] hover:text-[#0745F2] transition-colors"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0 group-hover:bg-[#0745F2] group-hover:text-white transition-colors">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#0D133D] leading-snug">
-                          {item.title}
-                        </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
-                          {item.subtitle}
-                        </p>
-                      </div>
+                      <span>All Tracks</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
-                  );
-                })}
-                <Link
-                  href="/courses"
-                  onClick={() => setProgramsOpen(false)}
-                  className="col-span-2 mt-1 py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-[#0745F2]/10 border border-slate-200/70 hover:border-[#0745F2]/25 text-center text-xs font-bold text-[#0745F2] flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>View All Cohort Programs</span>
-                </Link>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {ONLINE_PROGRAMS.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.title}
+                          href={item.href}
+                          onClick={() => setProgramsOpen(false)}
+                          className="flex items-start gap-3 p-3 rounded-xl border border-transparent hover:border-slate-200/80 hover:bg-slate-50/90 transition-all group"
+                        >
+                          <div className="w-9 h-9 rounded-xl bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0 group-hover:bg-[#0745F2] group-hover:text-white transition-colors">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <p className="text-xs font-bold text-[#0D133D] leading-snug truncate">
+                                {item.title}
+                              </p>
+                            </div>
+                            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                              {item.subtitle}
+                            </p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3 px-2">
+                    <div className="flex items-center gap-2 text-[11px] text-slate-600">
+                      <Sparkles className="w-3.5 h-3.5 text-[#0745F2] shrink-0" />
+                      <span>Need help choosing the right career path?</span>
+                    </div>
+                    <Link
+                      href="/admission"
+                      onClick={() => setProgramsOpen(false)}
+                      className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0745F2]/10 hover:bg-[#0745F2] text-[#0745F2] hover:text-white text-xs font-bold transition-colors"
+                    >
+                      <span>Free Counseling</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -198,26 +261,40 @@ const Navbar = ({ sticky = false }) => {
                 key={item.name}
                 href={item.path}
                 aria-current={active ? "page" : undefined}
-                className={`px-3.5 py-2 rounded-xl text-[13.5px] tracking-[-0.01em] transition-all duration-150 ${
+                className={`relative px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2] ${
                   active
-                    ? "text-[#0745F2] bg-[#0745F2]/[0.08] font-semibold"
-                    : "text-slate-600 hover:text-[#0D133D] hover:bg-slate-100/80 font-medium"
+                    ? "text-[#0745F2] bg-white font-bold shadow-xs"
+                    : "text-slate-600 hover:text-[#0D133D] hover:bg-white/70 font-medium"
                 }`}
               >
-                {item.name}
+                <span>{item.name}</span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-3.5 h-[2px] rounded-full bg-[#0745F2]"
+                  />
+                )}
               </Link>
             );
           })}
         </div>
 
-        {/* Right Action */}
-        <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+        {/* Right Actions */}
+        <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
             href="/user/login"
-            className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-xl bg-[#0D133D] hover:bg-[#0745F2] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-[#0D133D]/15 hover:shadow-md hover:shadow-[#0745F2]/25 hover:-translate-y-0.5 transition-all duration-200"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 text-[#0D133D] text-xs sm:text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2]"
           >
-            <LogIn className="w-3.5 h-3.5" />
+            <LogIn className="w-3.5 h-3.5 text-slate-500" />
             <span>Login</span>
+          </Link>
+
+          <Link
+            href="/admission"
+            className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0745F2] hover:bg-[#0535C4] text-white text-xs sm:text-[13px] font-semibold shadow-[0_6px_18px_-4px_rgba(7,69,242,0.45)] hover:shadow-[0_8px_22px_-4px_rgba(7,69,242,0.55)] hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2] focus-visible:ring-offset-2"
+          >
+            <span>Apply Now</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
 
@@ -228,8 +305,8 @@ const Navbar = ({ sticky = false }) => {
             e.stopPropagation();
             setOpen((prev) => !prev);
           }}
-          className="lg:hidden p-2 rounded-xl text-[#0D133D] hover:bg-slate-100 border border-slate-200/80 transition-colors"
-          aria-label="Toggle Menu"
+          className="lg:hidden p-2 rounded-xl text-[#0D133D] hover:bg-slate-100 border border-slate-200/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2]"
+          aria-label={open ? "Close Menu" : "Open Menu"}
           aria-expanded={open}
         >
           {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -240,15 +317,16 @@ const Navbar = ({ sticky = false }) => {
       {open && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="lg:hidden bg-white/98 backdrop-blur-xl border-t border-slate-200/80 px-4 py-5 shadow-[0_20px_40px_rgba(13,19,61,0.12)]"
+          className="lg:hidden bg-white/98 backdrop-blur-xl border-t border-slate-200/80 px-4 py-5 shadow-[0_24px_48px_rgba(13,19,61,0.16)]"
         >
-          <div className="flex flex-col space-y-1.5">
+          <div className="max-w-7xl mx-auto flex flex-col space-y-1.5">
             <Link
               href="/courses"
               onClick={() => setOpen(false)}
-              className="px-3.5 py-2.5 rounded-xl bg-[#0745F2]/[0.07] border border-[#0745F2]/15 text-[#0745F2] text-sm font-semibold"
+              className="px-3.5 py-2.5 rounded-xl bg-[#0745F2]/[0.08] border border-[#0745F2]/20 text-[#0745F2] text-sm font-semibold flex items-center justify-between"
             >
-              Online Programs
+              <span>Online Programs</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
             {links.map((item) => {
               const active = pathname === item.path;
@@ -256,10 +334,11 @@ const Navbar = ({ sticky = false }) => {
                 <Link
                   key={item.name}
                   href={item.path}
+                  aria-current={active ? "page" : undefined}
                   onClick={() => setOpen(false)}
                   className={`px-3.5 py-2.5 rounded-xl text-sm transition-colors ${
                     active
-                      ? "bg-slate-100 text-[#0745F2] font-semibold"
+                      ? "bg-slate-100 text-[#0745F2] font-bold"
                       : "text-slate-700 hover:text-[#0D133D] hover:bg-slate-100/80 font-medium"
                   }`}
                 >
@@ -267,15 +346,31 @@ const Navbar = ({ sticky = false }) => {
                 </Link>
               );
             })}
-            <div className="pt-3 mt-2 border-t border-slate-200/80 flex flex-col gap-2">
+            <div className="pt-3 mt-2 border-t border-slate-200/80 grid grid-cols-2 gap-2.5">
               <Link
                 href="/user/login"
                 onClick={() => setOpen(false)}
-                className="w-full text-center py-2.5 rounded-xl bg-[#0D133D] hover:bg-[#0745F2] text-white text-sm font-semibold shadow-sm transition-colors"
+                className="text-center py-2.5 rounded-xl border border-slate-200 bg-white text-[#0D133D] text-sm font-semibold"
               >
                 Student Login
               </Link>
+              <Link
+                href="/admission"
+                onClick={() => setOpen(false)}
+                className="text-center py-2.5 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-sm font-semibold shadow-sm"
+              >
+                Apply Now
+              </Link>
             </div>
+            {settings.supportPhone && (
+              <a
+                href={`tel:${settings.supportPhone.replace(/[^0-9+]/g, "")}`}
+                className="mt-2 flex items-center justify-center gap-2 py-2 text-xs font-semibold text-slate-600"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#0745F2]" />
+                <span>Admission Helpline: {settings.supportPhone}</span>
+              </a>
+            )}
           </div>
         </div>
       )}
