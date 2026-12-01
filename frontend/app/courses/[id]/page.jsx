@@ -4,14 +4,12 @@ import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Star,
   Clock,
   BookOpen,
   Award,
   Users,
-  CheckCircle,
   ChevronRight,
   ArrowRight,
   Share2,
@@ -28,23 +26,72 @@ import {
   Download,
   Smartphone,
   Zap,
-  Info,
   Eye,
+  HelpCircle,
+  PhoneCall,
 } from "lucide-react";
 import { toast } from "sonner";
+import TopBar from "../../sections/TopBar";
 import Nav from "../../sections/Nav";
 import Footer from "../../sections/Footer";
+import CardPatternOverlay from "../../sections/landing/CardPatternOverlay";
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { VideoPlayer } from "@/components/videoPlayer";
 import { courseService } from "@/services/course.service";
 import { getMediaUrl } from "@/app/utils/getAssetsUrl";
+import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { brandName } from "@/app/contants";
 import { staticCoursesList } from "../staticCoursesData";
+
+const SECTION_LINKS = [
+  { id: "overview", label: "Overview" },
+  { id: "curriculum", label: "Curriculum" },
+  { id: "requirements", label: "Prerequisites" },
+  { id: "instructor", label: "Instructor" },
+  { id: "reviews", label: "Student Reviews" },
+];
+
+function resolveMediaSrc(path, fallback = "/images/smartLearning.png") {
+  if (!path || typeof path !== "string") return fallback;
+  if (path.startsWith("/images/")) return path;
+  return getMediaUrl(path) || fallback;
+}
+
+function formatDuration(minutes = 0) {
+  const total = Math.max(0, Number(minutes) || 0);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h && m) return `${h}h ${m}m`;
+  if (h) return `${h}h`;
+  return `${m}m`;
+}
+
+function RatingStars({ rating = 0, tone = "dark" }) {
+  const filled = Math.floor(Number(rating) || 0);
+  return (
+    <div className="inline-flex items-center gap-0.5" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star
+          key={i}
+          className={`h-4 w-4 ${
+            i < filled
+              ? tone === "hero"
+                ? "text-[#FFE066] fill-[#FFE066]"
+                : "text-[#F59E0B] fill-[#F59E0B]"
+              : tone === "hero"
+              ? "text-white/25"
+              : "text-slate-200 fill-slate-200"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -52,7 +99,9 @@ export default function CourseDetailPage() {
   const router = useRouter();
 
   const { isAuthenticated } = useSelector((state) => state.auth);
-  const { settings } = useSelector((state) => state.appSettings);
+  const { settings } = useSelector((state) => state.appSettings || {});
+  const platformSettings = usePlatformSettings();
+  const displayBrand = platformSettings.platformName || brandName;
 
   const [course, setCourse] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -60,7 +109,7 @@ export default function CourseDetailPage() {
   const [openSections, setOpenSections] = useState([]);
   const [previewVideoUrl, setPreviewVideoUrl] = useState("");
   const [activePreviewTitle, setActivePreviewTitle] = useState("");
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeSection, setActiveSection] = useState("overview");
 
   const videoPlayerRef = useRef(null);
   const currencySymbol = settings?.currency?.symbol || "₹";
@@ -100,8 +149,13 @@ export default function CourseDetailPage() {
                 0
               ) || 0;
             const totalQuizzes =
-              backendDoc.sections?.reduce(
+              (backendDoc.sections?.reduce(
                 (acc, s) => acc + (s.quizzes?.length || 0),
+                0
+              ) || 0) + (backendDoc.summaryQuiz ? 1 : 0);
+            const totalResources =
+              backendDoc.sections?.reduce(
+                (acc, s) => acc + (s.resources?.length || 0),
                 0
               ) || 0;
             const durationMinutes = backendDoc.totalDuration || 0;
@@ -121,7 +175,7 @@ export default function CourseDetailPage() {
               backendDoc.category?.name ||
               (typeof backendDoc.category === "string"
                 ? backendDoc.category
-                : "Development");
+                : "Career Program");
 
             setCourse({
               id: backendDoc._id,
@@ -134,15 +188,19 @@ export default function CourseDetailPage() {
               target:
                 backendDoc.target ||
                 (backendDoc.level
-                  ? `${backendDoc.level.toUpperCase()} LEVEL`
-                  : "ALL LEARNERS"),
+                  ? `${
+                      backendDoc.level.charAt(0).toUpperCase() +
+                      backendDoc.level.slice(1)
+                    } Level`
+                  : "All Learners"),
               totalDuration: durationMinutes,
               totalLectures,
               totalQuizzes,
+              totalResources,
               rating:
                 typeof backendDoc.rating === "object"
-                  ? backendDoc.rating?.average || 5.0
-                  : backendDoc.rating || 5.0,
+                  ? backendDoc.rating?.average || 4.9
+                  : backendDoc.rating || 4.9,
               reviewsCount:
                 typeof backendDoc.rating === "object"
                   ? backendDoc.rating?.count || 0
@@ -156,30 +214,35 @@ export default function CourseDetailPage() {
               introVideo: backendDoc.introVideo,
               description:
                 backendDoc.description ||
-                "Comprehensive structured learning program designed by experienced faculties.",
+                "Comprehensive structured learning program designed by experienced faculty and industry practitioners.",
               sections: backendDoc.sections || [],
+              summaryQuiz: backendDoc.summaryQuiz || null,
               whatYouWillLearn: backendDoc.whatYouWillLearn || [],
-              requirements: backendDoc.requirements || [
-                "Basic computer literacy and foundational domain curiosity",
-                "Dedication to regular self-paced lectures and coding exercises",
-              ],
+              requirements:
+                backendDoc.requirements?.length > 0
+                  ? backendDoc.requirements
+                  : [
+                      "Basic computer literacy and curiosity to build practical skills",
+                      "Consistent dedication to live sessions, labs, and assessments",
+                    ],
               instructor: backendDoc.instructor || {
-                name: "Pramil Academy Faculty",
-                title: "Distinguished Technical Educator",
-                bio: "Devoted to conceptual clarity, rigorous pedagogical structure, and empowering students to achieve mastery.",
+                name: `${displayBrand} Faculty`,
+                title: "Senior Academic & Industry Mentor",
+                bio: "Devoted to conceptual clarity, hands-on project guidance, and helping learners achieve measurable career outcomes.",
               },
-              certificateEnabled: Boolean(backendDoc.certificateEnabled !== false),
+              certificateEnabled: Boolean(
+                backendDoc.certificateEnabled !== false
+              ),
               tags: backendDoc.tags || [],
-              updatedAt: backendDoc.updatedAt || backendDoc.createdAt || Date.now(),
+              updatedAt:
+                backendDoc.updatedAt || backendDoc.createdAt || Date.now(),
               isBackend: true,
             });
 
-            // Auto-open first section
             if (backendDoc.sections?.length > 0) {
-              setOpenSections([backendDoc.sections[0]._id]);
+              setOpenSections([backendDoc.sections[0]._id || "sec_0"]);
             }
 
-            // Fetch course reviews
             try {
               const revRes = await courseService.getCourseReviews(backendDoc._id);
               if (revRes?.reviews) {
@@ -189,26 +252,8 @@ export default function CourseDetailPage() {
               setReviews([]);
             }
           } else if (staticMatch) {
-            setCourse({
-              id: staticMatch.id,
-              _id: staticMatch.id,
-              slug: staticMatch.slug || staticMatch.id,
-              title: staticMatch.title,
-              category: staticMatch.category || "Foundation",
-              level: staticMatch.target || "All Levels",
-              language: "English",
-              totalDuration: 1200,
-              totalLectures: 24,
-              rating: staticMatch.rating || 4.9,
-              reviewsCount: staticMatch.reviewsCount || 85,
-              enrolledCount: 120,
-              isFree: staticMatch.isFree || false,
-              price: staticMatch.rawPrice || 0,
-              discountPrice: staticMatch.discountPrice,
-              discountPercent: staticMatch.discountPercent || 0,
-              thumbnail: staticMatch.img,
-              description: staticMatch.description,
-              sections: (staticMatch.curriculum || []).map((item, idx) => ({
+            const mappedSections = (staticMatch.curriculum || []).map(
+              (item, idx) => ({
                 _id: `sec_${idx}`,
                 title: item,
                 lessons: [
@@ -227,33 +272,59 @@ export default function CourseDetailPage() {
                     videoUrl: "",
                   },
                 ],
-              })),
-              whatYouWillLearn: staticMatch.whatYouWillLearn || staticMatch.curriculum || [],
+              })
+            );
+
+            setCourse({
+              id: staticMatch.id,
+              _id: staticMatch.id,
+              slug: staticMatch.slug || staticMatch.id,
+              title: staticMatch.title,
+              category: staticMatch.category || "Foundation",
+              level: staticMatch.target || "All Levels",
+              language: "English",
+              target: staticMatch.target || "All Learners",
+              totalDuration: 1200,
+              totalLectures: mappedSections.length * 2,
+              totalQuizzes: 0,
+              totalResources: 0,
+              rating: staticMatch.rating || 4.9,
+              reviewsCount: staticMatch.reviewsCount || 85,
+              enrolledCount: 120,
+              isFree: staticMatch.isFree || false,
+              price: staticMatch.rawPrice || 0,
+              discountPrice: staticMatch.discountPrice,
+              discountPercent: staticMatch.discountPercent || 0,
+              thumbnail: staticMatch.img,
+              description: staticMatch.description,
+              sections: mappedSections,
+              summaryQuiz: null,
+              whatYouWillLearn:
+                staticMatch.whatYouWillLearn || staticMatch.curriculum || [],
               requirements: staticMatch.requirements || [
-                "Basic understanding of school level fundamentals",
-                "Dedication to regular self-study and assignments",
+                "Basic understanding of foundational concepts",
+                "Dedication to regular practice and assignments",
               ],
               instructor: {
-                name: staticMatch.instructor || "Pramil Academy Faculty",
+                name: staticMatch.instructor || `${displayBrand} Faculty`,
                 title: "Distinguished Academic Mentor",
                 bio: "Devoted to conceptual clarity and student success.",
               },
               certificateEnabled: true,
-              tags: ["Foundation", "Excellence", "Exam Prep"],
+              tags: staticMatch.subjects || ["Foundation", "Mentorship"],
               updatedAt: Date.now(),
               isBackend: false,
             });
+            if (mappedSections.length > 0) {
+              setOpenSections([mappedSections[0]._id]);
+            }
           } else {
             setCourse(null);
           }
         }
-      } catch (err) {
+      } catch {
         if (isMounted) {
-          if (staticMatch) {
-            setCourse(staticMatch);
-          } else {
-            setCourse(null);
-          }
+          setCourse(null);
         }
       } finally {
         if (isMounted) {
@@ -267,7 +338,35 @@ export default function CourseDetailPage() {
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [id, displayBrand]);
+
+  // Keep sticky sub-nav indicator synced with visible page section
+  useEffect(() => {
+    if (isLoading || !course || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observed = SECTION_LINKS.map((s) =>
+      document.getElementById(s.id)
+    ).filter(Boolean);
+
+    if (observed.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-140px 0px -55% 0px", threshold: 0.05 }
+    );
+
+    observed.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isLoading, course]);
 
   const handleShare = () => {
     if (typeof window !== "undefined") {
@@ -294,61 +393,73 @@ export default function CourseDetailPage() {
 
   const handleLessonClick = (lesson) => {
     if (lesson.isFree) {
+      if (!lesson.videoUrl) {
+        toast.info("Preview video for this lesson will be available soon.");
+        return;
+      }
       setPreviewVideoUrl(lesson.videoUrl);
       setActivePreviewTitle(lesson.title);
 
       if (videoPlayerRef.current) {
+        const prefersReduced =
+          typeof window !== "undefined" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         videoPlayerRef.current.scrollIntoView({
-          behavior: "smooth",
+          behavior: prefersReduced ? "auto" : "smooth",
           block: "center",
         });
       }
     } else {
-      toast.info("This lesson is reserved for enrolled students. Please sign in or enroll.");
+      toast.info(
+        "This lesson is reserved for enrolled learners. Enroll to unlock full access."
+      );
     }
   };
+
+  const allSectionIds = (course?.sections || []).map(
+    (s, idx) => s._id || `sec_${idx}`
+  );
+  const allSectionsExpanded =
+    allSectionIds.length > 0 && openSections.length === allSectionIds.length;
 
   const toggleAllSections = () => {
-    if (!course?.sections) return;
-    if (openSections.length === course.sections.length) {
-      setOpenSections([]);
-    } else {
-      setOpenSections(course.sections.map((s) => s._id));
-    }
-  };
-
-  const renderStars = (rating = 0) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <Star
-        key={i}
-        className={`h-4 w-4 ${
-          i < Math.floor(rating)
-            ? "text-neutral-100 fill-neutral-100"
-            : "text-neutral-600"
-        }`}
-      />
-    ));
-  };
-
-  const formatDuration = (minutes = 0) => {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    if (h && m) return `${h}h ${m}m`;
-    if (h) return `${h}h`;
-    return `${m}m`;
+    if (allSectionIds.length === 0) return;
+    setOpenSections(allSectionsExpanded ? [] : allSectionIds);
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#090B0C] flex flex-col items-center justify-center text-white">
-        <Nav />
-        <div className="relative w-16 h-16 my-auto">
-          <div className="absolute inset-0 rounded-full border-2 border-white/10 border-t-white animate-spin"></div>
-          <div className="absolute inset-2 rounded-full border-2 border-white/5 border-b-white/80 animate-spin [animation-duration:1.5s]"></div>
-        </div>
-        <p className="mt-6 text-xs uppercase tracking-widest text-neutral-400 font-mono mb-auto">
-          Loading Course Specifications...
-        </p>
+      <div className="min-h-screen bg-[#F8FAFC] text-[#0D133D] flex flex-col">
+        <TopBar />
+        <Nav sticky />
+        <main className="flex-1">
+          <div className="bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] py-16 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 animate-pulse">
+              <div className="lg:col-span-7 space-y-5">
+                <div className="h-6 w-48 rounded-full bg-white/15" />
+                <div className="h-12 w-4/5 rounded-2xl bg-white/20" />
+                <div className="h-20 w-full max-w-xl rounded-2xl bg-white/10" />
+                <div className="flex gap-3 pt-2">
+                  <div className="h-12 w-36 rounded-2xl bg-white/15" />
+                  <div className="h-12 w-36 rounded-2xl bg-white/15" />
+                  <div className="h-12 w-36 rounded-2xl bg-white/15" />
+                </div>
+              </div>
+              <div className="lg:col-span-5">
+                <div className="aspect-video rounded-3xl bg-white/15 border border-white/20" />
+              </div>
+            </div>
+          </div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 animate-pulse">
+            <div className="lg:col-span-8 space-y-6">
+              <div className="h-64 rounded-3xl bg-white border border-blue-100" />
+              <div className="h-80 rounded-3xl bg-white border border-blue-100" />
+            </div>
+            <div className="lg:col-span-4">
+              <div className="h-96 rounded-3xl bg-white border border-blue-100" />
+            </div>
+          </div>
+        </main>
         <Footer />
       </div>
     );
@@ -356,25 +467,33 @@ export default function CourseDetailPage() {
 
   if (!course) {
     return (
-      <div className="min-h-screen bg-[#090B0C] flex flex-col justify-between text-white">
-        <Nav />
-        <div className="py-32 px-4 max-w-md mx-auto text-center">
-          <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4 text-neutral-300">
-            <BookOpen className="h-6 w-6" />
+      <div className="min-h-screen bg-[#F8FAFC] text-[#0D133D] flex flex-col">
+        <TopBar />
+        <Nav sticky />
+        <main className="flex-1 flex items-center justify-center px-4 py-20">
+          <div className="relative overflow-hidden max-w-md w-full rounded-3xl bg-gradient-to-br from-white via-[#F4F8FF] to-[#E8F0FF] border border-blue-200/80 shadow-xl p-8 text-center">
+            <CardPatternOverlay variant="showcase" accent="blue" />
+            <div className="relative z-10">
+              <div className="w-14 h-14 rounded-2xl bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center mx-auto mb-4 border border-blue-200/70">
+                <BookOpen className="h-7 w-7" />
+              </div>
+              <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[#0D133D] mb-2">
+                Course Not Found
+              </h1>
+              <p className="text-sm text-slate-600 mb-7 leading-relaxed">
+                The course you are looking for does not exist or may have been
+                unlisted from the catalog.
+              </p>
+              <Link
+                href="/courses"
+                className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-sm font-bold shadow-lg shadow-[#0745F2]/25 transition-all"
+              >
+                <span>Browse All Courses</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold text-white mb-2">
-            Course Not Found
-          </h1>
-          <p className="text-sm text-neutral-400 mb-8">
-            The course you are looking for does not exist or may have been unlisted.
-          </p>
-          <Button
-            onClick={() => router.push("/courses")}
-            className="w-full bg-white text-black hover:bg-neutral-200 font-medium font-mono text-xs uppercase tracking-wider py-3 rounded-xl"
-          >
-            Browse All Courses
-          </Button>
-        </div>
+        </main>
         <Footer />
       </div>
     );
@@ -392,846 +511,1095 @@ export default function CourseDetailPage() {
   );
 
   const hasDiscount =
-    course.discountPrice &&
-    course.price &&
+    Boolean(course.discountPrice) &&
+    Boolean(course.price) &&
     course.discountPrice < course.price;
 
+  const firstPlayableFree = sections
+    .flatMap((s) => s.lessons || [])
+    .find((l) => l.isFree && l.videoUrl);
+
   const currentVideoUrl =
-    previewVideoUrl ||
-    course.introVideo ||
-    sections.flatMap((s) => s.lessons || []).find((l) => l.isFree)?.videoUrl;
+    previewVideoUrl || course.introVideo || firstPlayableFree?.videoUrl || "";
+
+  const displayPriceValue = course.discountPrice ?? course.price;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 font-sans selection:bg-neutral-900 selection:text-white">
-      <Nav />
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0D133D] font-sans antialiased overflow-x-clip selection:bg-[#0745F2] selection:text-white pb-24 lg:pb-0">
+      <TopBar />
+      <Nav sticky />
 
-      {/* ========================================================================= */}
-      {/* LUXURY MONOCHROME HERO SECTION */}
-      {/* ========================================================================= */}
-      <section className="relative bg-[#090B0C] text-white pt-28 pb-14 md:pb-20 overflow-hidden border-b border-white/10">
-        {/* Subtle Geometric Ambient Grid Overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.35]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-            maskImage:
-              "radial-gradient(ellipse 80% 60% at 50% 25%, black 40%, transparent 100%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 80% 60% at 50% 25%, black 40%, transparent 100%)",
-          }}
-        />
+      <main>
+        {/* ================================================================= */}
+        {/* ROYAL BLUE ARCHITECTURAL COURSE HERO */}
+        {/* ================================================================= */}
+        <section className="relative bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white pt-10 pb-14 sm:pt-12 sm:pb-16 overflow-hidden border-b border-white/15">
+          {/* Blueprint Grid & Ambient Glows */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:44px_44px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full bg-[#38BDF8]/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 right-6 w-[440px] h-[440px] rounded-full bg-[#0D133D]/55 blur-3xl"
+          />
 
-        {/* Ambient Radial Spotlight */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-white/[0.03] rounded-full blur-[140px] pointer-events-none" />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb & Top Bar */}
-          <div className="flex items-center justify-between gap-4 mb-8 text-xs font-mono uppercase tracking-widest text-neutral-400">
-            <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
-              <Link href="/" className="hover:text-white transition-colors">
-                Home
-              </Link>
-              <ChevronRight className="h-3 w-3 text-neutral-600 shrink-0" />
-              <Link href="/courses" className="hover:text-white transition-colors">
-                Courses
-              </Link>
-              <ChevronRight className="h-3 w-3 text-neutral-600 shrink-0" />
-              <span className="text-neutral-200 truncate max-w-[200px] sm:max-w-xs">
-                {course.title}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={handleShare}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 transition-all text-xs font-mono uppercase tracking-wider cursor-pointer"
-                title="Share Course"
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Breadcrumb & Share Utility Row */}
+            <div className="flex items-center justify-between gap-4 mb-7 text-xs font-semibold text-blue-100/80">
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-1.5 min-w-0 overflow-hidden whitespace-nowrap"
               >
-                <Share2 className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Share</span>
+                <Link
+                  href="/"
+                  className="hover:text-[#FFE066] transition-colors shrink-0"
+                >
+                  Home
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-blue-300/60 shrink-0" />
+                <Link
+                  href="/courses"
+                  className="hover:text-[#FFE066] transition-colors shrink-0"
+                >
+                  Courses
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-blue-300/60 shrink-0" />
+                <span className="text-white truncate">{course.title}</span>
+              </nav>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-md transition-colors cursor-pointer shrink-0"
+              >
+                <Share2 className="h-3.5 w-3.5 text-[#FFE066]" />
+                <span>Share</span>
               </button>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left Content Flank */}
-            <div className="lg:col-span-7 space-y-6">
-              {/* Badges */}
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/10 border border-white/15 text-white">
-                  <Layers className="h-3 w-3" />
-                  {course.level}
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/5 border border-white/10 text-neutral-300">
-                  <Globe className="h-3 w-3" />
-                  {course.language}
-                </span>
-
-                {course.isFree ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white text-black font-semibold">
-                    100% Free
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              {/* Left Course Summary Flank */}
+              <div className="lg:col-span-7 space-y-6">
+                {/* Category & Feature Pills */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-white text-[#0D133D] shadow-sm">
+                    <Sparkles className="h-3.5 w-3.5 text-[#0745F2]" />
+                    <span>{course.category}</span>
                   </span>
-                ) : hasDiscount ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white text-black font-semibold">
-                    Save {course.discountPercent}%
+
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/12 border border-white/20 text-blue-100 backdrop-blur-sm capitalize">
+                    <Layers className="h-3.5 w-3.5 text-[#FFE066]" />
+                    <span>{course.level}</span>
                   </span>
-                ) : null}
 
-                {totalFreeLessons > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/5 border border-white/10 text-neutral-200">
-                    <Eye className="h-3 w-3 text-white" />
-                    {totalFreeLessons} Free Previews
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/12 border border-white/20 text-blue-100 backdrop-blur-sm capitalize">
+                    <Globe className="h-3.5 w-3.5 text-blue-200" />
+                    <span>{course.language}</span>
                   </span>
-                )}
 
-                {course.certificateEnabled && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/5 border border-white/10 text-neutral-300">
-                    <Award className="h-3 w-3" />
-                    Verified Certificate
-                  </span>
-                )}
-              </div>
+                  {course.isFree ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-sm">
+                      100% Free Access
+                    </span>
+                  ) : hasDiscount ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FFB800] text-[#0D133D] shadow-sm">
+                      Save {course.discountPercent}%
+                    </span>
+                  ) : null}
 
-              {/* Course Title & High-Contrast Typography */}
-              <div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
-                  {course.title}
-                </h1>
-                <p className="mt-4 text-base sm:text-lg text-neutral-300 font-normal leading-relaxed max-w-2xl">
-                  {course.description}
-                </p>
-              </div>
-
-              {/* Course Metrics Ribbon */}
-              <div className="flex flex-wrap items-center gap-6 pt-2 text-sm text-neutral-400 font-mono border-t border-white/10">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center">
-                    {renderStars(course.rating)}
-                  </div>
-                  <span className="font-bold text-white text-base">
-                    {(course.rating || 5.0).toFixed(1)}
-                  </span>
-                  <span className="text-neutral-500">
-                    ({course.reviewsCount})
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-neutral-400" />
-                  <span>
-                    {(course.enrolledCount || 0).toLocaleString()} learners
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-neutral-400" />
-                  <span>{formatDuration(course.totalDuration || 0)}</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-neutral-400" />
-                  <span>
-                    Updated{" "}
-                    {new Date(course.updatedAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </span>
-                </div>
-              </div>
-
-              {/* Instructor Lead Byline */}
-              {course.instructor && (
-                <div className="flex items-center gap-3 pt-2">
-                  <div className="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-sm font-semibold text-white uppercase font-mono">
-                    {course.instructor.name
-                      ? course.instructor.name.charAt(0)
-                      : "F"}
-                  </div>
-                  <div>
-                    <div className="text-xs uppercase font-mono tracking-wider text-neutral-400">
-                      Course Faculty
-                    </div>
-                    <div className="text-sm font-medium text-white">
-                      {course.instructor.name}
-                      {course.instructor.title && (
-                        <span className="text-neutral-400 font-normal ml-2">
-                          · {course.instructor.title}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Right Media Preview Flank */}
-            <div className="lg:col-span-5" ref={videoPlayerRef}>
-              <div className="relative rounded-2xl overflow-hidden bg-neutral-900 border border-white/15 shadow-2xl shadow-black/80 group">
-                {currentVideoUrl ? (
-                  <div className="relative aspect-video bg-black">
-                    <VideoPlayer
-                      url={getMediaUrl(currentVideoUrl)}
-                      title={activePreviewTitle || course.title}
-                      className="w-full h-full object-cover"
-                    />
-                    {activePreviewTitle && (
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-20">
-                        <span className="px-2.5 py-1 rounded-md text-[11px] font-mono uppercase tracking-wider bg-black/75 backdrop-blur-md text-white border border-white/20">
-                          Now Playing: {activePreviewTitle}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="relative aspect-video">
-                    {course.thumbnail ? (
-                      <Image
-                        unoptimized
-                        fill
-                        src={getMediaUrl(course.thumbnail)}
-                        alt={course.title}
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-neutral-800 to-neutral-950 flex items-center justify-center">
-                        <BookOpen className="h-12 w-12 text-neutral-600" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-
-                    {/* Central Play Trigger Button */}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
-                      <button
-                        onClick={() => {
-                          const firstFree = sections
-                            .flatMap((s) => s.lessons || [])
-                            .find((l) => l.isFree);
-
-                          if (firstFree) {
-                            setPreviewVideoUrl(firstFree.videoUrl);
-                            setActivePreviewTitle(firstFree.title);
-                          } else {
-                            handleEnroll();
-                          }
-                        }}
-                        className="h-16 w-16 rounded-full bg-white text-black hover:bg-neutral-200 transition-all transform hover:scale-110 flex items-center justify-center shadow-xl mb-3 cursor-pointer"
-                        aria-label="Preview Course"
-                      >
-                        <PlayCircle className="h-8 w-8 ml-0.5" />
-                      </button>
-                      <span className="text-xs font-mono uppercase tracking-widest text-neutral-200 font-semibold drop-shadow">
-                        Watch Curriculum Preview
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Bottom Media Bar */}
-                <div className="p-4 bg-neutral-950/90 border-t border-white/10 flex items-center justify-between text-xs font-mono text-neutral-400">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-white" />
-                    <span>HD 1080p Studio Architecture</span>
-                  </div>
-                  <span>Full Lifetime Access</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* STICKY LUXURY SUB-NAV BAR */}
-      {/* ========================================================================= */}
-      <div className="sticky top-16 z-30 bg-[#FAF9F6]/90 backdrop-blur-xl border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
-            <nav className="flex space-x-8 text-sm font-medium">
-              {[
-                { id: "overview", label: "Overview" },
-                { id: "curriculum", label: "Curriculum" },
-                { id: "requirements", label: "Prerequisites" },
-                { id: "instructor", label: "Instructor" },
-                { id: "reviews", label: "Student Reviews" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    const el = document.getElementById(tab.id);
-                    if (el) {
-                      el.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }
-                  }}
-                  className={`relative py-4 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
-                    activeTab === tab.id
-                      ? "text-black font-bold"
-                      : "text-neutral-500 hover:text-black"
-                  }`}
-                >
-                  {tab.label}
-                  {activeTab === tab.id && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-black" />
+                  {totalFreeLessons > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/12 border border-white/20 text-blue-100">
+                      <Eye className="h-3.5 w-3.5 text-[#FFE066]" />
+                      <span>{totalFreeLessons} Free Previews</span>
+                    </span>
                   )}
-                </button>
-              ))}
-            </nav>
 
-            <div className="hidden md:flex items-center gap-4">
-              <span className="text-xs font-mono text-neutral-500 uppercase">
-                Admission Open
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* MAIN BODY: CURRICULUM, OVERVIEW & STICKY CHECKOUT SIDEBAR */}
-      {/* ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Main Course Content Flank (8 Cols) */}
-          <div className="lg:col-span-8 space-y-12">
-            {/* Overview / What You'll Learn Section */}
-            <section
-              id="overview"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
-            >
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-neutral-100">
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
-                    ✓
-                  </div>
-                  <h2 className="text-xl font-bold tracking-tight text-neutral-950">
-                    What You Will Master
-                  </h2>
+                  {course.certificateEnabled && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/12 border border-white/20 text-blue-100">
+                      <Award className="h-3.5 w-3.5 text-[#FFE066]" />
+                      <span>Verified Certificate</span>
+                    </span>
+                  )}
                 </div>
-                <span className="text-xs font-mono uppercase tracking-widest text-neutral-400">
-                  {course.whatYouWillLearn?.length || 0} Core Objectives
-                </span>
-              </div>
 
-              {course.whatYouWillLearn && course.whatYouWillLearn.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {course.whatYouWillLearn.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-3 p-3.5 rounded-xl bg-neutral-50/80 border border-neutral-100/80 hover:border-neutral-300 transition-colors"
-                    >
-                      <div className="mt-0.5 w-5 h-5 rounded-full bg-neutral-950 text-white flex items-center justify-center shrink-0">
-                        <Check className="h-3 w-3 stroke-[3]" />
-                      </div>
-                      <span className="text-sm text-neutral-700 leading-relaxed font-normal">
-                        {item}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-neutral-500">
-                  Comprehensive syllabus modules covering core principles and applied development.
-                </p>
-              )}
-            </section>
-
-            {/* Course Curriculum Syllabus Section */}
-            <section
-              id="curriculum"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-neutral-100">
+                {/* Display Heading & Description */}
                 <div>
-                  <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
-                      <BookOpen className="h-4 w-4" />
-                    </div>
-                    <h2 className="text-xl font-bold tracking-tight text-neutral-950">
-                      Curriculum Syllabus
-                    </h2>
-                  </div>
-                  <p className="mt-1 text-xs font-mono text-neutral-500 uppercase tracking-wider">
-                    {sections.length} Sections · {totalLessons} Lessons ·{" "}
-                    {formatDuration(course.totalDuration || 0)} Total Duration
+                  <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-white leading-[1.12] text-balance">
+                    {course.title}
+                  </h1>
+                  <p className="mt-4 text-sm sm:text-base lg:text-[17px] text-blue-100/90 leading-relaxed max-w-2xl text-pretty">
+                    {course.description}
                   </p>
                 </div>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={toggleAllSections}
-                  className="self-start sm:self-auto text-xs font-mono uppercase tracking-wider border-neutral-300 hover:bg-neutral-100 cursor-pointer"
-                >
-                  {openSections.length === sections.length
-                    ? "Collapse All"
-                    : "Expand All Sections"}
-                </Button>
+                {/* Frosted Glass Metric Tiles */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/18 px-3.5 py-3">
+                    <div className="flex items-center gap-1.5">
+                      <RatingStars rating={course.rating} tone="hero" />
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-white">
+                      <span className="font-extrabold text-sm">
+                        {Number(course.rating || 4.9).toFixed(1)}
+                      </span>{" "}
+                      <span className="text-blue-200/80 font-normal">
+                        ({course.reviewsCount} reviews)
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/18 px-3.5 py-3">
+                    <div className="flex items-center gap-1.5 text-[#FFE066] text-xs font-bold">
+                      <Users className="h-3.5 w-3.5" />
+                      <span>Learners</span>
+                    </div>
+                    <p className="mt-1 font-[family-name:var(--font-display)] text-sm sm:text-base font-extrabold text-white">
+                      {course.enrolledCount > 0
+                        ? `${course.enrolledCount.toLocaleString()}+ Enrolled`
+                        : "Admissions Open"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/18 px-3.5 py-3">
+                    <div className="flex items-center gap-1.5 text-[#FFE066] text-xs font-bold">
+                      <Clock className="h-3.5 w-3.5" />
+                      <span>Duration</span>
+                    </div>
+                    <p className="mt-1 font-[family-name:var(--font-display)] text-sm sm:text-base font-extrabold text-white">
+                      {course.totalDuration > 0
+                        ? formatDuration(course.totalDuration)
+                        : `${totalLessons} Modules`}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/18 px-3.5 py-3">
+                    <div className="flex items-center gap-1.5 text-[#FFE066] text-xs font-bold">
+                      <Calendar className="h-3.5 w-3.5" />
+                      <span>Updated</span>
+                    </div>
+                    <p className="mt-1 font-[family-name:var(--font-display)] text-sm sm:text-base font-extrabold text-white">
+                      {new Date(course.updatedAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Faculty Lead Byline */}
+                {course.instructor && (
+                  <div className="flex items-center gap-3.5 pt-2">
+                    {course.instructor.profileImage ? (
+                      <img
+                        src={resolveMediaSrc(course.instructor.profileImage)}
+                        alt={course.instructor.name}
+                        className="w-11 h-11 rounded-full object-cover ring-2 ring-white/40 shrink-0"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/images/instructor.png";
+                        }}
+                      />
+                    ) : (
+                      <div className="w-11 h-11 rounded-full bg-white text-[#0745F2] flex items-center justify-center text-sm font-extrabold shadow-md shrink-0">
+                        {course.instructor.name
+                          ? course.instructor.name.charAt(0).toUpperCase()
+                          : "F"}
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-blue-200/80">
+                        Lead Mentor &amp; Faculty
+                      </p>
+                      <p className="text-sm font-bold text-white">
+                        {course.instructor.name || `${displayBrand} Faculty`}
+                        {course.instructor.title && (
+                          <span className="text-blue-100/80 font-normal ml-2">
+                            · {course.instructor.title}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Accordion List */}
-              <Accordion
-                type="multiple"
-                value={openSections}
-                onValueChange={setOpenSections}
-                className="space-y-3"
-              >
-                {sections.map((section, sIdx) => {
-                  const sectionLessons = section.lessons || [];
-                  const sectionDuration = sectionLessons.reduce(
-                    (acc, curr) => acc + (curr.duration || 0),
-                    0
-                  );
-
-                  return (
-                    <AccordionItem
-                      key={section._id || sIdx}
-                      value={section._id}
-                      className="border border-neutral-200 rounded-xl overflow-hidden data-[state=open]:border-neutral-900 transition-colors"
-                    >
-                      <AccordionTrigger className="px-6 py-4 bg-neutral-50 hover:bg-neutral-100/80 transition-colors hover:no-underline">
-                        <div className="flex items-center gap-4 text-left w-full pr-4">
-                          <span className="w-8 h-8 rounded-lg bg-neutral-950 text-white flex items-center justify-center text-xs font-mono font-bold shrink-0">
-                            {String(sIdx + 1).padStart(2, "0")}
+              {/* Right Course Media Preview Stage */}
+              <div className="lg:col-span-5" ref={videoPlayerRef}>
+                <div className="relative rounded-3xl overflow-hidden bg-[#0D133D] border border-white/25 shadow-[0_30px_70px_-15px_rgba(2,10,45,0.65)] group">
+                  {currentVideoUrl ? (
+                    <div className="relative aspect-video bg-[#09123B]">
+                      <VideoPlayer
+                        key={currentVideoUrl}
+                        url={resolveMediaSrc(currentVideoUrl, "")}
+                        title={activePreviewTitle || course.title}
+                      />
+                      {activePreviewTitle && (
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-20">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#0745F2]/90 backdrop-blur-md text-white border border-white/25 shadow-md">
+                            <PlayCircle className="w-3.5 h-3.5 text-[#FFE066]" />
+                            <span className="truncate max-w-[240px]">
+                              Preview: {activePreviewTitle}
+                            </span>
                           </span>
-                          <div className="flex-1 min-w-0">
-                            <h3 className="text-sm font-semibold text-neutral-950 truncate">
-                              {section.title}
-                            </h3>
-                            <span className="text-xs font-mono text-neutral-500 uppercase tracking-wider">
-                              {sectionLessons.length} Lessons ·{" "}
-                              {formatDuration(sectionDuration)}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="relative aspect-video bg-[#09123B]">
+                      <img
+                        src={resolveMediaSrc(course.thumbnail)}
+                        alt={course.title}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/images/smartLearning.png";
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#021982]/90 via-[#0D133D]/35 to-transparent" />
+
+                      <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (firstPlayableFree) {
+                              setPreviewVideoUrl(firstPlayableFree.videoUrl);
+                              setActivePreviewTitle(firstPlayableFree.title);
+                            } else {
+                              handleEnroll();
+                            }
+                          }}
+                          className="h-16 w-16 rounded-full bg-white text-[#0745F2] hover:bg-[#FFE066] hover:text-[#0D133D] transition-all duration-200 hover:scale-110 flex items-center justify-center shadow-2xl mb-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                          aria-label={
+                            firstPlayableFree
+                              ? "Play free curriculum preview"
+                              : "Enroll to start course"
+                          }
+                        >
+                          <PlayCircle className="h-8 w-8" />
+                        </button>
+                        <span className="px-3.5 py-1 rounded-full bg-[#0D133D]/75 backdrop-blur-md border border-white/20 text-xs font-bold text-white shadow">
+                          {firstPlayableFree
+                            ? "Watch Curriculum Preview"
+                            : "Explore Full Program"}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Bottom Media Specification Strip */}
+                  <div className="px-5 py-3.5 bg-[#09123B] border-t border-white/15 flex items-center justify-between gap-3 text-xs font-semibold text-blue-100/90">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-3.5 w-3.5 text-[#FFE066] shrink-0" />
+                      <span>Structured Curriculum &amp; Labs</span>
+                    </div>
+                    <span className="text-[#FFE066] font-bold shrink-0">
+                      {totalLessons} Lessons
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* STICKY SECTION JUMP BAR */}
+        {/* ================================================================= */}
+        <div className="sticky top-[62px] sm:top-[68px] z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_8px_24px_-12px_rgba(13,19,61,0.08)]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between gap-4 h-14">
+              <nav
+                aria-label="Course sections"
+                className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar whitespace-nowrap h-full"
+              >
+                {SECTION_LINKS.map((sec) => {
+                  const isCurrent = activeSection === sec.id;
+                  return (
+                    <a
+                      key={sec.id}
+                      href={`#${sec.id}`}
+                      aria-current={isCurrent ? "location" : undefined}
+                      onClick={() => setActiveSection(sec.id)}
+                      className={`relative h-full inline-flex items-center text-xs sm:text-sm font-bold shrink-0 transition-colors ${
+                        isCurrent
+                          ? "text-[#0745F2]"
+                          : "text-slate-600 hover:text-[#0D133D]"
+                      }`}
+                    >
+                      <span>{sec.label}</span>
+                      {isCurrent && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-0 inset-x-0 h-[3px] rounded-t-full bg-[#0745F2]"
+                        />
+                      )}
+                    </a>
+                  );
+                })}
+              </nav>
+
+              <div className="hidden md:flex items-center gap-2 shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+                  <span>Admissions Open</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ================================================================= */}
+        {/* MAIN BODY & STICKY ENROLLMENT SIDEBAR */}
+        {/* ================================================================= */}
+        <div className="relative">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(7,69,242,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(7,69,242,0.025)_1px,transparent_1px)] [background-size:48px_48px]"
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              {/* Left Content Column (8 Cols) */}
+              <div className="lg:col-span-8 space-y-8">
+                {/* 1. What You Will Master */}
+                <section
+                  id="overview"
+                  className="scroll-mt-36 relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-white via-[#F8FAFF] to-[#EEF4FF] border border-blue-200/75 shadow-[0_14px_36px_-18px_rgba(13,19,61,0.14)]"
+                >
+                  <CardPatternOverlay
+                    variant="showcase"
+                    accent="blue"
+                    showTopBar={false}
+                  />
+
+                  <div className="relative z-10">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-blue-200/60">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#0745F2] to-[#0428AE] text-white flex items-center justify-center shadow-md shadow-[#0745F2]/25">
+                          <Check className="h-5 w-5 stroke-[2.5]" />
+                        </div>
+                        <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight text-[#0D133D]">
+                          What You Will Master
+                        </h2>
+                      </div>
+                      <span className="px-3 py-1 rounded-full bg-white border border-blue-200/80 text-xs font-bold text-[#0745F2] shadow-2xs">
+                        {course.whatYouWillLearn?.length || 0} Core Outcomes
+                      </span>
+                    </div>
+
+                    {course.whatYouWillLearn &&
+                    course.whatYouWillLearn.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        {course.whatYouWillLearn.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-start gap-3 p-4 rounded-2xl bg-white/90 border border-blue-100 hover:border-[#0745F2]/40 shadow-2xs transition-colors"
+                          >
+                            <span className="mt-0.5 w-6 h-6 rounded-full bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                              <Check className="h-3.5 w-3.5 stroke-[3]" />
+                            </span>
+                            <span className="text-sm text-slate-700 leading-relaxed font-medium">
+                              {item}
                             </span>
                           </div>
-                        </div>
-                      </AccordionTrigger>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        Comprehensive syllabus modules covering foundational
+                        concepts, hands-on problem solving, and applied
+                        assessments.
+                      </p>
+                    )}
+                  </div>
+                </section>
 
-                      <AccordionContent className="px-6 pt-2 pb-4 bg-white divide-y divide-neutral-100">
-                        {sectionLessons.map((lesson, lIdx) => {
-                          const isAccessible = lesson.isFree;
-                          const isSelected =
-                            previewVideoUrl && previewVideoUrl === lesson.videoUrl;
+                {/* 2. Curriculum Syllabus */}
+                <section
+                  id="curriculum"
+                  className="scroll-mt-36 p-6 sm:p-8 rounded-3xl bg-white border border-blue-200/75 shadow-[0_14px_36px_-18px_rgba(13,19,61,0.12)]"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#0745F2] to-[#0428AE] text-white flex items-center justify-center shadow-md shadow-[#0745F2]/25 shrink-0">
+                        <BookOpen className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight text-[#0D133D]">
+                          Curriculum Syllabus
+                        </h2>
+                        <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                          {sections.length}{" "}
+                          {sections.length === 1 ? "Module" : "Modules"} ·{" "}
+                          {totalLessons}{" "}
+                          {totalLessons === 1 ? "Lesson" : "Lessons"}
+                          {course.totalQuizzes > 0
+                            ? ` · ${course.totalQuizzes} ${
+                                course.totalQuizzes === 1 ? "Quiz" : "Quizzes"
+                              }`
+                            : ""}{" "}
+                          · {formatDuration(course.totalDuration || 0)} Total
+                        </p>
+                      </div>
+                    </div>
 
-                          return (
-                            <div
-                              key={lesson._id || lIdx}
-                              onClick={() => handleLessonClick(lesson)}
-                              className={`flex items-center justify-between py-3 px-3 rounded-lg transition-all duration-200 ${
-                                isAccessible
-                                  ? isSelected
-                                    ? "bg-neutral-950 text-white"
-                                    : "hover:bg-neutral-50 cursor-pointer text-neutral-900"
-                                  : "hover:bg-neutral-50 cursor-not-allowed opacity-60 text-neutral-500"
-                              }`}
-                            >
-                              <div className="flex items-center gap-3 min-w-0 pr-4">
-                                <div
-                                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                                    isSelected
-                                      ? "bg-white text-black"
-                                      : isAccessible
-                                      ? "bg-neutral-100 text-neutral-900"
-                                      : "bg-neutral-100 text-neutral-400"
-                                  }`}
-                                >
-                                  {isAccessible ? (
-                                    <PlayCircle className="h-3.5 w-3.5" />
-                                  ) : (
-                                    <Lock className="h-3.5 w-3.5" />
-                                  )}
-                                </div>
+                    {sections.length > 0 && (
+                      <button
+                        type="button"
+                        aria-expanded={allSectionsExpanded}
+                        onClick={toggleAllSections}
+                        className="self-start sm:self-auto px-4 py-2 rounded-full border border-blue-200/90 bg-[#F4F7FF] hover:bg-[#E8F0FF] text-xs font-bold text-[#0745F2] transition-colors cursor-pointer"
+                      >
+                        {allSectionsExpanded
+                          ? "Collapse All Modules"
+                          : "Expand All Modules"}
+                      </button>
+                    )}
+                  </div>
 
-                                <div className="min-w-0">
-                                  <span
-                                    className={`text-sm truncate block ${
-                                      isSelected
-                                        ? "font-semibold text-white"
-                                        : "font-medium text-neutral-900"
-                                    }`}
-                                  >
-                                    {lesson.title}
+                  {sections.length === 0 ? (
+                    <div className="rounded-2xl bg-[#F8FAFF] border border-blue-100 p-8 text-center">
+                      <BookOpen className="h-8 w-8 text-[#0745F2] mx-auto mb-2" />
+                      <p className="font-bold text-sm text-[#0D133D]">
+                        Detailed syllabus modules are being finalized
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Speak with our academic advisor for the module-by-module
+                        schedule.
+                      </p>
+                    </div>
+                  ) : (
+                    <Accordion
+                      type="multiple"
+                      value={openSections}
+                      onValueChange={setOpenSections}
+                      className="space-y-3"
+                    >
+                      {sections.map((section, sIdx) => {
+                        const secValue = section._id || `sec_${sIdx}`;
+                        const sectionLessons = section.lessons || [];
+                        const sectionQuizzes = section.quizzes || [];
+                        const sectionResources = section.resources || [];
+                        const sectionDuration = sectionLessons.reduce(
+                          (acc, curr) => acc + (curr.duration || 0),
+                          0
+                        );
+
+                        return (
+                          <AccordionItem
+                            key={secValue}
+                            value={secValue}
+                            className="border border-slate-200/90 rounded-2xl overflow-hidden data-[state=open]:border-[#0745F2]/50 data-[state=open]:shadow-sm transition-all"
+                          >
+                            <AccordionTrigger className="px-5 py-4 bg-[#F8FAFC] hover:bg-[#F4F7FF] transition-colors hover:no-underline items-center">
+                              <div className="flex items-center gap-3.5 text-left w-full pr-3">
+                                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0745F2] to-[#0428AE] text-white flex items-center justify-center text-xs font-extrabold shrink-0 shadow-xs">
+                                  {String(sIdx + 1).padStart(2, "0")}
+                                </span>
+                                <div className="flex-1 min-w-0">
+                                  <span className="block font-[family-name:var(--font-display)] text-sm sm:text-base font-bold text-[#0D133D] truncate">
+                                    {section.title}
+                                  </span>
+                                  <span className="text-xs font-medium text-slate-500">
+                                    {sectionLessons.length}{" "}
+                                    {sectionLessons.length === 1
+                                      ? "Lesson"
+                                      : "Lessons"}
+                                    {sectionQuizzes.length > 0
+                                      ? ` · ${sectionQuizzes.length} ${
+                                          sectionQuizzes.length === 1
+                                            ? "Quiz"
+                                            : "Quizzes"
+                                        }`
+                                      : ""}
+                                    {sectionResources.length > 0
+                                      ? ` · ${sectionResources.length} Resources`
+                                      : ""}
+                                    {sectionDuration > 0
+                                      ? ` · ${formatDuration(sectionDuration)}`
+                                      : ""}
                                   </span>
                                 </div>
                               </div>
+                            </AccordionTrigger>
 
-                              <div className="flex items-center gap-3 shrink-0">
-                                {lesson.isFree ? (
-                                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-neutral-900 text-white font-semibold">
-                                    Free Preview
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] font-mono uppercase text-neutral-400">
-                                    Enrolled Only
-                                  </span>
-                                )}
-                                <span
-                                  className={`text-xs font-mono ${
-                                    isSelected ? "text-neutral-300" : "text-neutral-500"
-                                  }`}
+                            <AccordionContent className="px-4 sm:px-5 pt-2 pb-4 bg-white divide-y divide-slate-100">
+                              {sectionLessons.map((lesson, lIdx) => {
+                                const isAccessible = Boolean(lesson.isFree);
+                                const isSelected =
+                                  Boolean(previewVideoUrl) &&
+                                  previewVideoUrl === lesson.videoUrl;
+
+                                return (
+                                  <button
+                                    key={lesson._id || lIdx}
+                                    type="button"
+                                    onClick={() => handleLessonClick(lesson)}
+                                    className={`w-full text-left flex items-center justify-between gap-3 py-3 px-3 rounded-xl transition-all duration-200 ${
+                                      isAccessible
+                                        ? isSelected
+                                          ? "bg-[#EEF4FF] border border-[#0745F2]/35 text-[#0745F2] cursor-pointer"
+                                          : "hover:bg-[#F8FAFF] cursor-pointer text-[#0D133D]"
+                                        : "hover:bg-slate-50/70 cursor-pointer text-slate-500"
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <span
+                                        className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                                          isSelected
+                                            ? "bg-[#0745F2] text-white"
+                                            : isAccessible
+                                            ? "bg-[#0745F2]/10 text-[#0745F2]"
+                                            : "bg-slate-100 text-slate-400"
+                                        }`}
+                                      >
+                                        {isAccessible ? (
+                                          <PlayCircle className="h-4 w-4" />
+                                        ) : (
+                                          <Lock className="h-3.5 w-3.5" />
+                                        )}
+                                      </span>
+
+                                      <span
+                                        className={`text-sm truncate ${
+                                          isSelected
+                                            ? "font-bold text-[#0745F2]"
+                                            : isAccessible
+                                            ? "font-semibold text-[#0D133D]"
+                                            : "font-medium text-slate-600"
+                                        }`}
+                                      >
+                                        {lesson.title}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex items-center gap-2.5 shrink-0">
+                                      {lesson.isFree ? (
+                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                          Free Preview
+                                        </span>
+                                      ) : (
+                                        <span className="hidden sm:inline text-[11px] font-medium text-slate-400">
+                                          Enrolled
+                                        </span>
+                                      )}
+                                      <span className="text-xs font-semibold text-slate-500 tabular-nums">
+                                        {formatDuration(lesson.duration || 0)}
+                                      </span>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+
+                              {sectionQuizzes.map((quiz, qIdx) => (
+                                <div
+                                  key={quiz._id || `quiz_${qIdx}`}
+                                  className="flex items-center justify-between gap-3 py-3 px-3 text-slate-600"
                                 >
-                                  {formatDuration(lesson.duration || 0)}
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <span className="w-7 h-7 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                      <HelpCircle className="h-3.5 w-3.5" />
+                                    </span>
+                                    <span className="text-sm font-medium text-[#0D133D] truncate">
+                                      {quiz.title}
+                                    </span>
+                                  </div>
+                                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                                    {quiz.questions?.length || 0} Questions
+                                  </span>
+                                </div>
+                              ))}
+
+                              {sectionResources.map((resItem, rIdx) => (
+                                <div
+                                  key={resItem._id || `res_${rIdx}`}
+                                  className="flex items-center justify-between gap-3 py-3 px-3 text-slate-600"
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <span className="w-7 h-7 rounded-full bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                                      <FileText className="h-3.5 w-3.5" />
+                                    </span>
+                                    <span className="text-sm font-medium text-[#0D133D] truncate">
+                                      {resItem.title}
+                                    </span>
+                                  </div>
+                                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#F4F7FF] text-[#0745F2] border border-blue-200/80 shrink-0">
+                                    {resItem.type || "Resource"}
+                                  </span>
+                                </div>
+                              ))}
+                            </AccordionContent>
+                          </AccordionItem>
+                        );
+                      })}
+                    </Accordion>
+                  )}
+                </section>
+
+                {/* 3. Prerequisites & Requirements */}
+                <section
+                  id="requirements"
+                  className="scroll-mt-36 p-6 sm:p-8 rounded-3xl bg-white border border-blue-200/75 shadow-[0_14px_36px_-18px_rgba(13,19,61,0.12)]"
+                >
+                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#0745F2] to-[#0428AE] text-white flex items-center justify-center shadow-md shadow-[#0745F2]/25 shrink-0">
+                      <Shield className="h-5 w-5" />
+                    </div>
+                    <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight text-[#0D133D]">
+                      Prerequisites &amp; Requirements
+                    </h2>
+                  </div>
+
+                  {course.requirements && course.requirements.length > 0 ? (
+                    <ul className="space-y-3">
+                      {course.requirements.map((req, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8FAFF] border border-blue-100/80"
+                        >
+                          <span className="w-2 h-2 rounded-full bg-[#0745F2] mt-2 shrink-0" />
+                          <span className="text-sm text-slate-700 leading-relaxed font-medium">
+                            {req}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      Basic computer literacy and curiosity to learn. No prior
+                      advanced domain experience required.
+                    </p>
+                  )}
+                </section>
+
+                {/* 4. Lead Faculty */}
+                {course.instructor && (
+                  <section
+                    id="instructor"
+                    className="scroll-mt-36 relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-white via-[#F6F9FF] to-[#EBF2FF] border border-blue-200/75 shadow-[0_14px_36px_-18px_rgba(13,19,61,0.12)]"
+                  >
+                    <CardPatternOverlay
+                      variant="tile"
+                      accent="blue"
+                      showTopBar={false}
+                    />
+
+                    <div className="relative z-10">
+                      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-blue-200/60">
+                        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#0745F2] to-[#0428AE] text-white flex items-center justify-center shadow-md shadow-[#0745F2]/25 shrink-0">
+                          <Users className="h-5 w-5" />
+                        </div>
+                        <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight text-[#0D133D]">
+                          Lead Faculty
+                        </h2>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row items-start gap-5">
+                        {course.instructor.profileImage ? (
+                          <img
+                            src={resolveMediaSrc(course.instructor.profileImage)}
+                            alt={course.instructor.name}
+                            className="w-20 h-20 rounded-2xl object-cover shadow-lg ring-2 ring-white shrink-0"
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = "/images/instructor.png";
+                            }}
+                          />
+                        ) : (
+                          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white flex items-center justify-center text-2xl font-extrabold shrink-0 shadow-lg shadow-[#0745F2]/25">
+                            {course.instructor.name
+                              ? course.instructor.name.charAt(0).toUpperCase()
+                              : "F"}
+                          </div>
+                        )}
+
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold text-[#0D133D]">
+                              {course.instructor.name || `${displayBrand} Faculty`}
+                            </h3>
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0745F2]/10 text-[#0745F2] border border-[#0745F2]/20">
+                              Verified Mentor
+                            </span>
+                          </div>
+
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#0745F2]">
+                            {course.instructor.title ||
+                              "Senior Educator & Industry Practitioner"}
+                          </p>
+
+                          <p className="text-sm text-slate-600 leading-relaxed pt-1">
+                            {course.instructor.bio ||
+                              "Devoted to conceptual clarity, practical project mentorship, and empowering learners to build job-ready mastery."}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {/* 5. Student Reviews & Feedback */}
+                <section
+                  id="reviews"
+                  className="scroll-mt-36 p-6 sm:p-8 rounded-3xl bg-white border border-blue-200/75 shadow-[0_14px_36px_-18px_rgba(13,19,61,0.12)]"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7 pb-4 border-b border-slate-100">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#0745F2] to-[#0428AE] text-white flex items-center justify-center shadow-md shadow-[#0745F2]/25 shrink-0">
+                        <Star className="h-5 w-5" />
+                      </div>
+                      <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold tracking-tight text-[#0D133D]">
+                        Student Reviews &amp; Feedback
+                      </h2>
+                    </div>
+
+                    <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-[#FFFDF6] border border-amber-200/90 self-start sm:self-auto">
+                      <RatingStars rating={course.rating} />
+                      <span className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[#0D133D]">
+                        {Number(course.rating || 4.9).toFixed(1)}
+                      </span>
+                      <span className="text-xs font-semibold text-slate-500">
+                        / 5.0
+                      </span>
+                    </div>
+                  </div>
+
+                  {reviews.length > 0 ? (
+                    <div className="space-y-5 divide-y divide-slate-100">
+                      {reviews.map((rev) => (
+                        <div key={rev.id || rev._id} className="pt-5 first:pt-0">
+                          <div className="flex items-center justify-between gap-3 mb-2.5">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0745F2] to-[#0428AE] text-white flex items-center justify-center text-xs font-extrabold shrink-0">
+                                {rev.user?.name
+                                  ? rev.user.name.charAt(0).toUpperCase()
+                                  : "S"}
+                              </div>
+                              <div>
+                                <h4 className="text-sm font-bold text-[#0D133D]">
+                                  {rev.user?.name || "Verified Learner"}
+                                </h4>
+                                <span className="text-xs text-slate-500">
+                                  {new Date(
+                                    rev.date || rev.createdAt || Date.now()
+                                  ).toLocaleDateString("en-US", {
+                                    month: "short",
+                                    day: "numeric",
+                                    year: "numeric",
+                                  })}
                                 </span>
                               </div>
                             </div>
-                          );
-                        })}
-                      </AccordionContent>
-                    </AccordionItem>
-                  );
-                })}
-              </Accordion>
-            </section>
 
-            {/* Prerequisites & Requirements Section */}
-            <section
-              id="requirements"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
-            >
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-neutral-100">
-                <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
-                  <Shield className="h-4 w-4" />
-                </div>
-                <h2 className="text-xl font-bold tracking-tight text-neutral-950">
-                  Prerequisites & Requirements
-                </h2>
-              </div>
+                            <RatingStars rating={rev.rating || 5} />
+                          </div>
 
-              {course.requirements && course.requirements.length > 0 ? (
-                <ul className="space-y-3">
-                  {course.requirements.map((req, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <div className="w-1.5 h-1.5 rounded-full bg-neutral-900 mt-2 shrink-0"></div>
-                      <span className="text-sm text-neutral-700 leading-relaxed font-normal">
-                        {req}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-neutral-600">
-                  Basic computer literacy and a motivated mindset. No prior advanced domain experience required.
-                </p>
-              )}
-            </section>
-
-            {/* Instructor Profile Section */}
-            {course.instructor && (
-              <section
-                id="instructor"
-                className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
-              >
-                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-neutral-100">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
-                    <Users className="h-4 w-4" />
-                  </div>
-                  <h2 className="text-xl font-bold tracking-tight text-neutral-950">
-                    Lead Faculty
-                  </h2>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-start gap-6">
-                  <div className="w-20 h-20 rounded-2xl bg-neutral-950 text-white flex items-center justify-center text-2xl font-bold font-mono shrink-0 shadow-md">
-                    {course.instructor.name
-                      ? course.instructor.name.charAt(0)
-                      : "F"}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-bold text-neutral-950">
-                        {course.instructor.name || "Senior Faculty"}
-                      </h3>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-neutral-100 text-neutral-700">
-                        Verified
-                      </span>
+                          <p className="text-sm text-slate-600 leading-relaxed pl-[52px]">
+                            {rev.comment}
+                          </p>
+                        </div>
+                      ))}
                     </div>
-
-                    <p className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      {course.instructor.title || "Senior Educator"}
-                    </p>
-
-                    <p className="text-sm text-neutral-600 leading-relaxed pt-2">
-                      {course.instructor.bio ||
-                        "Devoted to conceptual clarity, rigorous pedagogical structure, and empowering students to achieve academic excellence."}
-                    </p>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {/* Student Reviews Section */}
-            <section
-              id="reviews"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-neutral-100">
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
-                    <Star className="h-4 w-4" />
-                  </div>
-                  <h2 className="text-xl font-bold tracking-tight text-neutral-950">
-                    Student Reviews & Feedback
-                  </h2>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center">
-                    {renderStars(course.rating)}
-                  </div>
-                  <span className="text-2xl font-bold text-neutral-950 font-mono">
-                    {(course.rating || 5.0).toFixed(1)}
-                  </span>
-                  <span className="text-xs text-neutral-500 font-mono uppercase">
-                    / 5.0 Rating
-                  </span>
-                </div>
-              </div>
-
-              {reviews.length > 0 ? (
-                <div className="space-y-6 divide-y divide-neutral-100">
-                  {reviews.map((rev) => (
-                    <div key={rev.id || rev._id} className="pt-6 first:pt-0">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-mono font-bold">
-                            {rev.user?.name ? rev.user.name.charAt(0) : "S"}
-                          </div>
-                          <div>
-                            <h4 className="text-sm font-semibold text-neutral-900">
-                              {rev.user?.name || "Verified Student"}
-                            </h4>
-                            <span className="text-[11px] text-neutral-500 font-mono">
-                              {new Date(rev.date || rev.createdAt || Date.now()).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              })}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center">
-                          {renderStars(rev.rating || 5)}
-                        </div>
+                  ) : (
+                    <div className="text-center py-10 px-4 bg-[#F8FAFF] rounded-2xl border border-blue-100">
+                      <div className="w-12 h-12 rounded-2xl bg-amber-50 text-[#F59E0B] border border-amber-200/80 flex items-center justify-center mx-auto mb-3">
+                        <Star className="h-6 w-6 fill-current" />
                       </div>
-
-                      <p className="text-sm text-neutral-700 leading-relaxed font-normal">
-                        {rev.comment}
+                      <p className="font-[family-name:var(--font-display)] text-base font-extrabold text-[#0D133D]">
+                        Be the First to Review
+                      </p>
+                      <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+                        Enroll today and share your learning experience with the{" "}
+                        {displayBrand} community.
                       </p>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-10 bg-neutral-50 rounded-xl border border-neutral-100">
-                  <Star className="h-8 w-8 text-neutral-400 mx-auto mb-2" />
-                  <p className="text-sm font-medium text-neutral-800">
-                    Be the First to Review
-                  </p>
-                  <p className="text-xs text-neutral-500 mt-1">
-                    Enroll today and share your academic feedback with the community.
-                  </p>
-                </div>
-              )}
-            </section>
-          </div>
+                  )}
+                </section>
 
-          {/* ===================================================================== */}
-          {/* STICKY DESKTOP CHECKOUT & SPECIFICATION SIDEBAR (4 Cols) */}
-          {/* ===================================================================== */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="sticky top-28 rounded-2xl bg-white border border-neutral-200 shadow-xl overflow-hidden">
-              {/* Header Pricing Box */}
-              <div className="p-6 bg-[#090B0C] text-white border-b border-white/10">
-                <div className="flex items-baseline justify-between">
-                  <div className="flex items-baseline gap-2">
-                    {course.isFree || course.price === 0 ? (
-                      <span className="text-3xl font-extrabold tracking-tight font-mono text-white">
-                        FREE
-                      </span>
-                    ) : (
-                      <>
-                        <span className="text-3xl font-extrabold tracking-tight font-mono text-white">
-                          {currencySymbol}
-                          {(course.discountPrice ?? course.price)?.toLocaleString()}
-                        </span>
-                        {hasDiscount && (
-                          <span className="text-sm font-mono text-neutral-400 line-through">
-                            {currencySymbol}
-                            {course.price?.toLocaleString()}
-                          </span>
-                        )}
-                      </>
-                    )}
+                {/* 6. Program Specifications & Skills Cloud */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="p-6 rounded-3xl bg-white border border-blue-200/75 shadow-[0_14px_36px_-18px_rgba(13,19,61,0.12)] space-y-4">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0745F2] pb-2.5 border-b border-slate-100">
+                      Program Specifications
+                    </h3>
+
+                    <dl className="space-y-3 text-xs sm:text-[13px]">
+                      <div className="flex justify-between items-center gap-2">
+                        <dt className="text-slate-500 font-medium">
+                          Skill Level
+                        </dt>
+                        <dd className="font-bold text-[#0D133D] capitalize">
+                          {course.level}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between items-center gap-2">
+                        <dt className="text-slate-500 font-medium">Language</dt>
+                        <dd className="font-bold text-[#0D133D] capitalize">
+                          {course.language}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between items-center gap-2">
+                        <dt className="text-slate-500 font-medium">Lessons</dt>
+                        <dd className="font-bold text-[#0D133D]">
+                          {totalLessons}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between items-center gap-2">
+                        <dt className="text-slate-500 font-medium">
+                          Enrolled Learners
+                        </dt>
+                        <dd className="font-bold text-[#0D133D]">
+                          {(course.enrolledCount || 0).toLocaleString()}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between items-center gap-2">
+                        <dt className="text-slate-500 font-medium">
+                          Certificate
+                        </dt>
+                        <dd className="font-bold text-[#0745F2]">
+                          {course.certificateEnabled ? "Included" : "No"}
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
 
-                  {hasDiscount && (
-                    <span className="px-2.5 py-1 rounded text-xs font-mono uppercase tracking-wider bg-white text-black font-bold">
-                      Save {course.discountPercent}%
-                    </span>
+                  {course.tags && course.tags.length > 0 ? (
+                    <div className="p-6 rounded-3xl bg-white border border-blue-200/75 shadow-[0_14px_36px_-18px_rgba(13,19,61,0.12)] space-y-4">
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0745F2] pb-2.5 border-b border-slate-100">
+                        Skills &amp; Topics Covered
+                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {course.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#F4F7FF] text-[#0745F2] border border-blue-200/80"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-6 rounded-3xl bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white shadow-lg flex flex-col justify-between gap-4">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#FFE066]">
+                          Career Guidance
+                        </span>
+                        <h3 className="font-[family-name:var(--font-display)] text-lg font-extrabold mt-1">
+                          Need Syllabus Counseling?
+                        </h3>
+                        <p className="text-xs text-blue-100/90 mt-1.5 leading-relaxed">
+                          Talk to an academic advisor at {displayBrand} for batch
+                          schedules and scholarship eligibility.
+                        </p>
+                      </div>
+                      <Link
+                        href="/admission"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#0D133D] hover:bg-blue-50 text-xs font-bold transition-colors"
+                      >
+                        <span>Check Admission Eligibility</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#0745F2]" />
+                      </Link>
+                    </div>
                   )}
                 </div>
-
-                <p className="mt-2 text-xs font-mono text-neutral-400 uppercase tracking-wider">
-                  Guaranteed full lifetime access & updates
-                </p>
               </div>
 
-              {/* Action Buttons & Features */}
-              <div className="p-6 space-y-6">
-                <Button
-                  onClick={handleEnroll}
-                  size="lg"
-                  className="w-full bg-neutral-950 hover:bg-neutral-800 text-white font-semibold py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm font-mono uppercase tracking-wider cursor-pointer"
-                >
-                  {course.isFree ? "Start Learning Free" : "Enroll in Course"}
-                </Button>
+              {/* =============================================================== */}
+              {/* RIGHT STICKY ENROLLMENT SIDEBAR (4 Cols) */}
+              {/* =============================================================== */}
+              <aside className="lg:col-span-4 lg:sticky lg:top-[132px]">
+                <div className="rounded-3xl bg-white border border-blue-200/80 shadow-[0_24px_56px_-18px_rgba(7,69,242,0.22)] overflow-hidden">
+                  {/* Royal Blue Pricing Header */}
+                  <div className="relative p-6 bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white overflow-hidden">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px]"
+                    />
+                    <div className="relative z-10">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">
+                        Program Tuition &amp; Access
+                      </span>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 mt-1.5">
+                        <div className="flex items-baseline gap-2.5">
+                          {course.isFree || course.price === 0 ? (
+                            <span className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-white">
+                              100% Free
+                            </span>
+                          ) : (
+                            <>
+                              <span className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-white">
+                                {currencySymbol}
+                                {displayPriceValue?.toLocaleString()}
+                              </span>
+                              {hasDiscount && (
+                                <span className="text-sm text-blue-200/80 line-through">
+                                  {currencySymbol}
+                                  {course.price?.toLocaleString()}
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </div>
 
-                {/* Guarantee Banner */}
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-100 text-xs text-neutral-600">
-                  <ShieldCheck className="h-5 w-5 text-neutral-900 shrink-0" />
-                  <span>
-                    <strong>30-Day Money-Back Guarantee.</strong> No questions asked.
-                  </span>
+                        {hasDiscount && (
+                          <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#FFB800] text-[#0D133D] shadow-sm">
+                            Save {course.discountPercent}%
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-2 text-xs text-blue-100/90 font-medium">
+                        Full lifetime access, mentor support &amp; curriculum
+                        updates
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons & Feature Checklist */}
+                  <div className="p-6 space-y-5">
+                    <div className="space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={handleEnroll}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-sm font-bold shadow-[0_12px_28px_-8px_rgba(7,69,242,0.5)] hover:-translate-y-0.5 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#0745F2]"
+                      >
+                        <span>
+                          {course.isFree
+                            ? "Start Learning Free"
+                            : "Enroll in Course"}
+                        </span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+
+                      <Link
+                        href="/contact"
+                        className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl border border-blue-200/90 bg-[#F8FAFF] hover:bg-[#EEF4FF] text-[#0D133D] text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        <PhoneCall className="w-4 h-4 text-[#0745F2]" />
+                        <span>Talk to Program Advisor</span>
+                      </Link>
+                    </div>
+
+                    {/* Guarantee Banner */}
+                    <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F4F7FF] border border-blue-200/70 text-xs text-slate-700">
+                      <ShieldCheck className="h-5 w-5 text-[#0745F2] shrink-0" />
+                      <span>
+                        <strong className="text-[#0D133D]">
+                          30-Day Money-Back Guarantee.
+                        </strong>{" "}
+                        Risk-free enrollment.
+                      </span>
+                    </div>
+
+                    {/* Includes List */}
+                    <div className="space-y-3 pt-2 border-t border-slate-100">
+                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        This Program Includes
+                      </h3>
+
+                      <ul className="space-y-2.5 text-xs sm:text-[13px] text-slate-700 font-medium">
+                        <li className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                            <Clock className="h-3.5 w-3.5" />
+                          </span>
+                          <span>
+                            {formatDuration(course.totalDuration || 0)} Video
+                            &amp; Guided Lessons
+                          </span>
+                        </li>
+                        <li className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                            <FileText className="h-3.5 w-3.5" />
+                          </span>
+                          <span>
+                            {totalLessons} Structured Modules &amp; Practice
+                            Labs
+                          </span>
+                        </li>
+                        <li className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                            <Download className="h-3.5 w-3.5" />
+                          </span>
+                          <span>Downloadable Notes &amp; Project Files</span>
+                        </li>
+                        <li className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                            <Smartphone className="h-3.5 w-3.5" />
+                          </span>
+                          <span>Mobile, Tablet &amp; Desktop Access</span>
+                        </li>
+                        <li className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-lg bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                            <Zap className="h-3.5 w-3.5" />
+                          </span>
+                          <span>Dedicated Mentor &amp; Doubt Support</span>
+                        </li>
+                        {course.certificateEnabled && (
+                          <li className="flex items-center gap-2.5">
+                            <span className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                              <Award className="h-3.5 w-3.5" />
+                            </span>
+                            <span>Verifiable Completion Certificate</span>
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={handleShare}
+                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-[#F8FAFF] text-xs font-bold text-[#0D133D] transition-colors cursor-pointer"
+                      >
+                        <Share2 className="h-3.5 w-3.5 text-[#0745F2]" />
+                        <span>Share Course Link</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
-
-                {/* Course Includes Checklist */}
-                <div className="space-y-3 pt-2 border-t border-neutral-100">
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-semibold">
-                    This Course Includes
-                  </h4>
-
-                  <ul className="space-y-2.5 text-xs text-neutral-700">
-                    <li className="flex items-center gap-2.5">
-                      <Clock className="h-4 w-4 text-neutral-900 shrink-0" />
-                      <span>{formatDuration(course.totalDuration || 0)} On-Demand Video</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <FileText className="h-4 w-4 text-neutral-900 shrink-0" />
-                      <span>{totalLessons} Practical Modules & Resources</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <Download className="h-4 w-4 text-neutral-900 shrink-0" />
-                      <span>Source Code & Downloadable Files</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <Smartphone className="h-4 w-4 text-neutral-900 shrink-0" />
-                      <span>Access on Mobile, Tablet & Desktop</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <Zap className="h-4 w-4 text-neutral-900 shrink-0" />
-                      <span>Direct Faculty Mentorship Channel</span>
-                    </li>
-                    {course.certificateEnabled && (
-                      <li className="flex items-center gap-2.5">
-                        <Award className="h-4 w-4 text-neutral-900 shrink-0" />
-                        <span>Verifiable Digital Certificate</span>
-                      </li>
-                    )}
-                  </ul>
-                </div>
-
-                {/* Quick Share Action */}
-                <div className="pt-2 border-t border-neutral-100">
-                  <Button
-                    variant="outline"
-                    onClick={handleShare}
-                    className="w-full text-xs font-mono uppercase tracking-wider border-neutral-300 hover:bg-neutral-100 cursor-pointer"
-                  >
-                    <Share2 className="h-3.5 w-3.5 mr-2" />
-                    Share with Classmates
-                  </Button>
-                </div>
-              </div>
+              </aside>
             </div>
-
-            {/* Course Specifications Card */}
-            <div className="p-6 rounded-2xl bg-white border border-neutral-200 shadow-sm space-y-4">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-semibold pb-2 border-b border-neutral-100">
-                Specifications
-              </h4>
-
-              <div className="space-y-3 text-xs font-mono">
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Skill Level</span>
-                  <span className="font-semibold text-neutral-950">
-                    {course.level}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Language</span>
-                  <span className="font-semibold text-neutral-950">
-                    {course.language}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Lectures</span>
-                  <span className="font-semibold text-neutral-950">{totalLessons}</span>
-                </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Enrolled Learners</span>
-                  <span className="font-semibold text-neutral-950">
-                    {(course.enrolledCount || 0).toLocaleString()}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Certificate</span>
-                  <span className="font-semibold text-neutral-950">
-                    {course.certificateEnabled ? "Yes" : "No"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Tags Cloud */}
-            {course.tags && course.tags.length > 0 && (
-              <div className="p-6 rounded-2xl bg-white border border-neutral-200 shadow-sm space-y-3">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-semibold">
-                  Course Tags
-                </h4>
-                <div className="flex flex-wrap gap-1.5">
-                  {course.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-mono uppercase bg-neutral-100 text-neutral-800 border border-neutral-200 hover:bg-neutral-200 transition-colors"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
-      </div>
+      </main>
 
-      {/* ========================================================================= */}
+      {/* ================================================================= */}
       {/* MOBILE STICKY BOTTOM ACTION DOCK */}
-      {/* ========================================================================= */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090B0C]/95 backdrop-blur-xl border-t border-white/10 px-4 py-3">
-        <div className="flex items-center justify-between gap-4 max-w-md mx-auto">
+      {/* ================================================================= */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#021982]/95 backdrop-blur-xl border-t border-white/15 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] shadow-[0_-10px_30px_-10px_rgba(2,10,45,0.45)]">
+        <div className="flex items-center justify-between gap-4 max-w-lg mx-auto">
           <div>
-            <div className="text-[11px] font-mono uppercase text-neutral-400">Total Tuition</div>
-            <div className="text-xl font-bold font-mono text-white">
+            <span className="text-[11px] font-semibold text-blue-200 block">
+              Program Fee
+            </span>
+            <div className="font-[family-name:var(--font-display)] text-xl font-extrabold text-white">
               {course.isFree || course.price === 0 ? (
-                "FREE"
+                "100% Free"
               ) : (
                 <>
                   {currencySymbol}
-                  {(course.discountPrice ?? course.price)?.toLocaleString()}
+                  {displayPriceValue?.toLocaleString()}
                 </>
               )}
             </div>
           </div>
 
-          <Button
+          <button
+            type="button"
             onClick={handleEnroll}
-            className="flex-1 bg-white text-black hover:bg-neutral-200 font-semibold font-mono text-xs uppercase tracking-wider py-3 rounded-xl cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-[#FFB800] hover:bg-[#F59E0B] text-[#0D133D] font-extrabold text-xs sm:text-sm shadow-lg transition-colors cursor-pointer"
           >
-            {course.isFree ? "Start Learning Free" : "Enroll in Course"}
-          </Button>
+            <span>
+              {course.isFree ? "Start Learning Free" : "Enroll in Course"}
+            </span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
 

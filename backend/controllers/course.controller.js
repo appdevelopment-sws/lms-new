@@ -1,8 +1,17 @@
 const Course = require("../models/course.model");
 const CourseCategory = require("../models/courseCategory.model");
+const User = require("../models/user.model");
 const mongoose = require("mongoose");
 const Enrollment = require("../models/enrollment.model");
 const path = require("path");
+
+const toStringArray = (val) => {
+  if (Array.isArray(val)) return val.map((v) => String(v).trim()).filter(Boolean);
+  if (typeof val === "string" && val.trim()) return [val.trim()];
+  return [];
+};
+
+const toBoolean = (val) => val === true || val === "true";
 
 const getAllCourses = async (req, res) => {
   try {
@@ -503,6 +512,22 @@ const createCourse = async (req, res) => {
       thumbnailUrl = `/uploads/${req.files.thumbnail[0].filename}`;
     }
 
+    if (!thumbnailUrl) {
+      return res.status(400).json({ message: "Course thumbnail is required" });
+    }
+
+    const parsedIsFree = toBoolean(isFree);
+    const parsedIsPublished = toBoolean(isPublished);
+    const parsedCertificateEnabled = toBoolean(certificateEnabled);
+    const parsedTags = toStringArray(tags);
+    const parsedRequirements = toStringArray(requirements);
+    const parsedOutcomes = toStringArray(whatYouWillLearn);
+    const parsedPrice = parsedIsFree ? 0 : Number(price) || 0;
+    const parsedDiscountPrice =
+      !parsedIsFree && discountPrice !== undefined && discountPrice !== "" && Number(discountPrice) > 0
+        ? Number(discountPrice)
+        : undefined;
+
     // Handle lesson video uploads
     const uploadedVideos = req.files?.lessonVideos || [];
     let videoIndex = 0;
@@ -555,22 +580,22 @@ const createCourse = async (req, res) => {
       description,
       thumbnail: thumbnailUrl,
       category,
-      tags,
-      price,
-      discountPrice,
-      templateName: certificateEnabled ? req.body.templateName : undefined,
-      isFree,
-      isPublished,
+      tags: parsedTags,
+      price: parsedPrice,
+      discountPrice: parsedDiscountPrice,
+      templateName: parsedCertificateEnabled ? req.body.templateName : undefined,
+      isFree: parsedIsFree,
+      isPublished: parsedIsPublished,
       instructor: instructor || req.user?.id,
-      certificateEnabled,
+      certificateEnabled: parsedCertificateEnabled,
       createdBy: req.user?.id || instructor,
       sections: processedSections,
       summaryQuiz,
       totalDuration,
       level,
       language,
-      requirements,
-      whatYouWillLearn,
+      requirements: parsedRequirements,
+      whatYouWillLearn: parsedOutcomes,
     });
 
     // Populate for response
@@ -585,10 +610,14 @@ const createCourse = async (req, res) => {
   } catch (error) {
     console.error("Course creation failed:", error);
 
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "A course with this URL slug already exists" });
+    }
+
     // Validation errors
     if (error.name === "ValidationError") {
       const errors = Object.values(error.errors).map((err) => err.message);
-      return res.status(400).json({ message: "Validation error", errors });
+      return res.status(400).json({ message: errors[0] || "Validation error", errors });
     }
 
     res.status(500).json({ message: "Server error while creating course" });
@@ -749,13 +778,17 @@ const getallcoursesforpublisher = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const search = req.query.search || "";
 
+    const userDoc = await User.findById(userId).populate("role", "name");
+    const isAdmin = userDoc?.role?.name === "admin";
+
     const query = {
-      instructor: new mongoose.Types.ObjectId(userId),
       title: { $regex: search, $options: "i" },
+      ...(isAdmin ? {} : { instructor: new mongoose.Types.ObjectId(userId) }),
     };
 
     const courses = await Course.aggregate([
       { $match: query },
+      { $sort: { createdAt: -1 } },
       {
         $lookup: {
           from: "enrollments",
@@ -779,14 +812,28 @@ const getallcoursesforpublisher = async (req, res) => {
       },
       { $unwind: { path: "$categoryData", preserveNullAndEmptyArrays: true } },
       {
+        $lookup: {
+          from: "users",
+          localField: "instructor",
+          foreignField: "_id",
+          as: "instructorData",
+        },
+      },
+      { $unwind: { path: "$instructorData", preserveNullAndEmptyArrays: true } },
+      {
         $project: {
           title: 1,
+          slug: 1,
           price: 1,
+          isFree: 1,
+          isPublished: 1,
           visibility: {
             $cond: { if: "$isPublished", then: "Published", else: "Draft" },
           },
           enrolledNumbers: 1,
           category: "$categoryData.name",
+          instructorName: "$instructorData.name",
+          createdAt: 1,
         },
       },
       { $skip: (page - 1) * limit },

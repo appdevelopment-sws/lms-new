@@ -37,17 +37,17 @@ import { logout } from "@/lib/store/features/authSlice";
 // menuItems can contain children for collapsible menus
 const menuItems = [
   { name: "Dashboard", icon: Home, href: "/admin/dashboard" },
-  // {
-  //   name: "Courses",
-  //   icon: Package,
-  //   children: [
-  //     { name: "My Courses", href: "/admin/dashboard/courses/my-courses" },
-  //     {
-  //       name: "Create Course",
-  //       href: "/admin/dashboard/courses/add-course",
-  //     },
-  //   ],
-  // },
+  {
+    name: "Courses",
+    icon: Package,
+    children: [
+      { name: "All Courses", href: "/admin/dashboard/courses/my-courses" },
+      {
+        name: "Add Course",
+        href: "/admin/dashboard/courses/add-course",
+      },
+    ],
+  },
   // { name: "Total Sales", icon: Coins, href: "/admin/dashboard/earning" },
   {
     name: "Users",

@@ -117,9 +117,7 @@ export default function ImpactBentoSection({ displayBrand, onBookDemo }) {
         {/* Bottom Golden/Amber Callout Banner */}
         <div className="mt-6 rounded-2xl bg-gradient-to-r from-[#FEF08A] via-[#FDE047] to-[#FACC15] p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm border border-amber-300/70">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0F172A] text-[#FACC15] flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5" />
-            </div>
+           
             <div>
               <p className="font-[family-name:var(--font-display)] font-extrabold text-base sm:text-lg text-[#0F172A]">
                 Unsure which career track fits you best?
