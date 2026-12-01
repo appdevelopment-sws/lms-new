@@ -31,9 +31,33 @@ const contactSchema = new mongoose.Schema(
       required: true,
     },
 
-   
+    type: {
+      type: String,
+      enum: ["contact", "callback"],
+      default: "contact",
+      index: true,
+    },
+
+    program: {
+      type: String,
+      trim: true,
+    },
+
+    status: {
+      type: String,
+      enum: ["pending", "contacted", "resolved"],
+      default: "pending",
+      index: true,
+    },
+
+    notes: {
+      type: String,
+      trim: true,
+    },
   },
   { timestamps: true }
 );
+
+contactSchema.index({ type: 1, status: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Contact", contactSchema);

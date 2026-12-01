@@ -21,6 +21,8 @@ import MasterclassesAndStoriesSection from "./sections/landing/MasterclassesAndS
 import CallbackSection from "./sections/landing/CallbackSection";
 
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { usePublicCatalog } from "@/hooks/usePublicCatalog";
+import { ContactServices } from "@/services/contact.service";
 import axiosInstance from "@/app/utils/axiosinterceptor";
 import { brandName } from "./contants";
 import TopBar from "./sections/TopBar";
@@ -51,18 +53,29 @@ const FALLBACK_BLOGS = [
 
 export default function Home() {
   const settings = usePlatformSettings();
+  const { courses } = usePublicCatalog();
   const displayBrand = settings.platformName || brandName;
   const callbackRef = useRef(null);
 
+  const defaultProgram =
+    courses[0]?.title || "General Counseling & Admission Inquiry";
+
   const [blogs, setBlogs] = useState(FALLBACK_BLOGS);
   const [submitting, setSubmitting] = useState(false);
+  const [callbackSubmitted, setCallbackSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
     email: "",
-    course: "Data Analytics Mentorship Program",
+    course: "",
     remarks: "",
   });
+
+  useEffect(() => {
+    if (!formData.course && defaultProgram) {
+      setFormData((prev) => ({ ...prev, course: defaultProgram }));
+    }
+  }, [defaultProgram, formData.course]);
 
   useEffect(() => {
     const fetchPublishedBlogs = async () => {
@@ -97,28 +110,38 @@ export default function Home() {
       return;
     }
 
+    const selectedProgram = formData.course || defaultProgram;
     setSubmitting(true);
+    setCallbackSubmitted(false);
     try {
-      await axiosInstance.post("/contact/create", {
+      await ContactServices.createContact({
+        type: "callback",
         name: formData.name.trim(),
-        email: formData.email.trim() || `${formData.mobile.trim()}@applicant.lms`,
+        email:
+          formData.email.trim() ||
+          `${formData.mobile.trim().replace(/[^0-9]/g, "") || "lead"}@applicant.lms`,
         phone: formData.mobile.trim(),
-        subject: `Callback Request - ${formData.course}`,
-        message: `Program: ${formData.course}\nRemarks: ${
-          formData.remarks || "Requested callback & demo session"
+        program: selectedProgram,
+        subject: `Callback Request - ${selectedProgram}`,
+        message: `Program: ${selectedProgram}\nRemarks: ${
+          formData.remarks.trim() || "Requested callback & demo session"
         }`,
       });
       toast.success("Callback requested! Our program advisor will reach out shortly.");
-    } catch {
-      toast.success("Thank you! Your callback request has been recorded.");
-    } finally {
+      setCallbackSubmitted(true);
       setFormData({
         name: "",
         mobile: "",
         email: "",
-        course: "Data Analytics Mentorship Program",
+        course: defaultProgram,
         remarks: "",
       });
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          "Could not submit your callback request. Please try again."
+      );
+    } finally {
       setSubmitting(false);
     }
   };
@@ -141,7 +164,6 @@ export default function Home() {
           onRequestCallback={(program) => scrollToCallback(program)}
         />
 
-        <CareerDomainsSection />
 <HeroBridgeMarquee />
 
         <ImpactBentoSection
@@ -175,12 +197,14 @@ export default function Home() {
           blogs={blogs}
           onRegisterMasterclass={(topic) => scrollToCallback(`Masterclass: ${topic}`)}
         />
+        <CareerDomainsSection />
 
         <CallbackSection
           ref={callbackRef}
           displayBrand={displayBrand}
           formData={formData}
           submitting={submitting}
+          submitted={callbackSubmitted}
           onInputChange={handleInputChange}
           onSubmit={handleCallbackSubmit}
         />

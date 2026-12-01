@@ -26,6 +26,7 @@ import {
   Settings,
   Briefcase,
   BookOpen,
+  PhoneCall,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,6 +62,7 @@ const menuItems = [
   },
 
   { name: "Student Details", icon: HeartHandshake, href: "/admin/dashboard/students_details" },
+  { name: "Callbacks", icon: PhoneCall, href: "/admin/dashboard/callbacks" },
   { name: "Careers", icon: Briefcase, href: "/admin/dashboard/careers" },
   { name: "Support", icon: HeartHandshake, href: "/admin/dashboard/support" },
   { name: "Categories", icon: Coins, href: "/admin/dashboard/categories" },

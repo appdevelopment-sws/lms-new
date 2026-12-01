@@ -5,9 +5,46 @@ const Contact = require("../models/contactUs.model");
 =================================*/
 exports.createContact = async (req, res) => {
   try {
-    const { name, email, phone, subject, message } = req.body;
+    const {
+      name,
+      email,
+      phone,
+      subject,
+      message,
+      type = "contact",
+      program,
+    } = req.body;
 
-    if (!name || !email || !subject || !message) {
+    const normalizedType = type === "callback" ? "callback" : "contact";
+    const resolvedName = typeof name === "string" ? name.trim() : "";
+    const resolvedPhone = typeof phone === "string" ? phone.trim() : "";
+    const resolvedProgram = typeof program === "string" ? program.trim() : "";
+    const resolvedEmail =
+      typeof email === "string" && email.trim()
+        ? email.trim()
+        : resolvedPhone
+        ? `${resolvedPhone.replace(/[^0-9]/g, "") || "lead"}@applicant.lms`
+        : "";
+    const resolvedSubject =
+      typeof subject === "string" && subject.trim()
+        ? subject.trim()
+        : normalizedType === "callback"
+        ? `Callback Request${resolvedProgram ? ` - ${resolvedProgram}` : ""}`
+        : "";
+    const resolvedMessage =
+      typeof message === "string" && message.trim()
+        ? message.trim()
+        : normalizedType === "callback"
+        ? `Requested callback${resolvedProgram ? ` for ${resolvedProgram}` : ""}`
+        : "";
+
+    if (
+      !resolvedName ||
+      !resolvedEmail ||
+      !resolvedSubject ||
+      !resolvedMessage ||
+      (normalizedType === "callback" && !resolvedPhone)
+    ) {
       return res.status(400).json({
         success: false,
         message: "All required fields must be filled",
@@ -15,16 +52,22 @@ exports.createContact = async (req, res) => {
     }
 
     const newContact = await Contact.create({
-      name,
-      email,
-      phone,
-      subject,
-      message,
+      name: resolvedName,
+      email: resolvedEmail,
+      phone: resolvedPhone || undefined,
+      subject: resolvedSubject,
+      message: resolvedMessage,
+      type: normalizedType,
+      program: resolvedProgram || undefined,
+      status: "pending",
     });
 
     res.status(201).json({
       success: true,
-      message: "Message sent successfully",
+      message:
+        normalizedType === "callback"
+          ? "Callback request submitted successfully"
+          : "Message sent successfully",
       data: newContact,
     });
   } catch (error) {
@@ -41,8 +84,23 @@ exports.createContact = async (req, res) => {
 =================================*/
 exports.getAllContacts = async (req, res) => {
   try {
-    const contacts = await Contact.find()
-      .sort({ createdAt: -1 });
+    const { type, status } = req.query;
+    const filter = {};
+
+    if (type === "callback") {
+      filter.$or = [
+        { type: "callback" },
+        { subject: { $regex: /^Callback Request/i } },
+      ];
+    } else if (type === "contact") {
+      filter.type = "contact";
+    }
+
+    if (status && ["pending", "contacted", "resolved"].includes(status)) {
+      filter.status = status;
+    }
+
+    const contacts = await Contact.find(filter).sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -90,18 +148,33 @@ exports.getContactById = async (req, res) => {
 =================================*/
 exports.updateContactStatus = async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status, notes } = req.body;
+    const updateFields = {};
 
-    if (!["pending", "resolved"].includes(status)) {
+    if (status !== undefined) {
+      if (!["pending", "contacted", "resolved"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid status value",
+        });
+      }
+      updateFields.status = status;
+    }
+
+    if (notes !== undefined) {
+      updateFields.notes = typeof notes === "string" ? notes.trim() : "";
+    }
+
+    if (Object.keys(updateFields).length === 0) {
       return res.status(400).json({
         success: false,
-        message: "Invalid status value",
+        message: "No valid fields provided for update",
       });
     }
 
     const updatedContact = await Contact.findByIdAndUpdate(
       req.params.id,
-      { status },
+      updateFields,
       { new: true }
     );
 

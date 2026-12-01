@@ -7,8 +7,19 @@ getContactById: async (id) => {
     return response.data;
   },
 
-getContact: async () => {
-    const response = await axiosInstance.get("/contact/all");
+  getContact: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await axiosInstance.get(
+      `/contact/all${queryString ? `?${queryString}` : ""}`
+    );
+    return response.data;
+  },
+
+  updateContactStatus: async (id, payload) => {
+    const response = await axiosInstance.put(
+      `/contact/update-status/${id}`,
+      payload
+    );
     return response.data;
   },
 

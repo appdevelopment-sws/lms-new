@@ -64,15 +64,15 @@ export default function LandingChoreographer({ children }) {
         const headings = sec.querySelectorAll("h2, h3");
         if (headings.length > 0) {
           gsap.from(headings, {
-            y: 26,
+            y: 22,
             opacity: 0,
-            duration: 0.75,
-            stagger: 0.08,
+            duration: 0.65,
+            stagger: 0.06,
             ease: "power3.out",
-            clearProps: "transform",
+            clearProps: "opacity,transform",
             scrollTrigger: {
               trigger: sec,
-              start: "top 84%",
+              start: "top 95%",
               once: true,
             },
           });
@@ -84,16 +84,16 @@ export default function LandingChoreographer({ children }) {
         );
         if (cards.length > 0) {
           gsap.from(cards, {
-            y: 30,
+            y: 24,
             opacity: 0,
             scale: 0.98,
-            duration: 0.75,
-            stagger: { amount: 0.35, from: "start" },
+            duration: 0.65,
+            stagger: { amount: 0.25, from: "start" },
             ease: "power3.out",
-            clearProps: "transform",
+            clearProps: "opacity,transform",
             scrollTrigger: {
               trigger: sec,
-              start: "top 80%",
+              start: "top 95%",
               once: true,
             },
           });
@@ -140,7 +140,30 @@ export default function LandingChoreographer({ children }) {
       requestAnimationFrame(() => ScrollTrigger.refresh());
     }, mainRef);
 
-    return () => ctx.revert();
+    const mainEl = mainRef.current;
+    let refreshRaf = null;
+    const scheduleRefresh = () => {
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      refreshRaf = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+    };
+
+    const ro =
+      typeof ResizeObserver !== "undefined" && mainEl
+        ? new ResizeObserver(scheduleRefresh)
+        : null;
+    if (ro && mainEl) {
+      ro.observe(mainEl);
+    }
+    window.addEventListener("load", scheduleRefresh);
+
+    return () => {
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      ro?.disconnect();
+      window.removeEventListener("load", scheduleRefresh);
+      ctx.revert();
+    };
   }, []);
 
   return (

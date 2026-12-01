@@ -13,7 +13,7 @@ const COMMUNITY_FACES = [
 
 export default function ImpactBentoSection({ displayBrand, onBookDemo }) {
   return (
-    <section className="py-20 bg-white">
+    <section className="pb-10 bg-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">

@@ -70,9 +70,9 @@ const getAllCourses = async (req, res) => {
 
     const courses = await Course.find(query)
       .select(
-        "title slug description thumbnail price discountPrice isFree rating category instructor"
+        "title slug description thumbnail price discountPrice isFree rating category instructor tags level totalDuration whatYouWillLearn language sections.title sections.lessons.title enrolledUsers"
       )
-      .populate("category", "name slug icon")
+      .populate("category", "name slug icon description")
       .populate("instructor", "name email profileImage")
       .sort(sort)
       .skip(skip)

@@ -228,7 +228,7 @@ async function seed() {
         slug: "free-foundation-science-mental-ability",
         description:
           "Free foundational crash series for Class 8th, 9th & 10th students to eliminate science fear and strengthen analytical speed.",
-        thumbnail: "/uploads/sample_foundation.jpg",
+        thumbnail: "/uploads/workshops.jpg",
         category: categoryMap["free-series"],
         price: 0,
         discountPrice: 0,

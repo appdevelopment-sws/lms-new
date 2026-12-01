@@ -124,10 +124,10 @@ export default function AlumniSpotlightShowcase({ displayBrand, onTalkToAdvisor 
           duration: 0.75,
           stagger: 0.09,
           ease: "power3.out",
-          clearProps: "transform",
+          clearProps: "opacity,transform",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 80%",
+            start: "top 95%",
             once: true,
           },
         });
@@ -142,25 +142,24 @@ export default function AlumniSpotlightShowcase({ displayBrand, onTalkToAdvisor 
       ref={sectionRef}
       id="alumni-showcase"
       aria-label="Flagship Cohort & Alumni Placements"
-      className="py-12 sm:py-16 bg-white"
+      className="relative w-full overflow-hidden bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="relative rounded-[28px] sm:rounded-[36px] bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white overflow-hidden shadow-[0_32px_80px_-24px_rgba(2,25,130,0.45)] border border-white/15">
-          {/* Architectural Grid & Ambient Glows */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:44px_44px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-28 -left-20 w-[420px] h-[420px] rounded-full bg-[#38BDF8]/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-32 right-10 w-[460px] h-[460px] rounded-full bg-[#0D133D]/55 blur-3xl"
-          />
+      {/* Architectural Grid & Ambient Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:44px_44px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 -left-20 w-[420px] h-[420px] rounded-full bg-[#38BDF8]/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 right-10 w-[460px] h-[460px] rounded-full bg-[#0D133D]/55 blur-3xl"
+      />
 
-          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center px-5 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-0">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-12 sm:py-14 lg:py-0">
             {/* Left Content Column */}
             <div className="lg:col-span-6 space-y-6 lg:py-14">
               {/* Split Live Pill */}
@@ -257,7 +256,6 @@ export default function AlumniSpotlightShowcase({ displayBrand, onTalkToAdvisor 
                 />
               </div>
             </div>
-          </div>
         </div>
       </div>
     </section>

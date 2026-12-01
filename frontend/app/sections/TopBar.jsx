@@ -9,7 +9,7 @@ export default function TopBar() {
   const settings = usePlatformSettings();
 
   return (
-    <div className="relative z-50 w-full bg-[#09123B] text-white border-b border-white/10">
+    <div className="relative z-50 w-full bg-[#0745F2] text-white border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           {/* Left: Live Cohort Announcement */}

@@ -7,49 +7,20 @@ import {
   Menu,
   X,
   ChevronDown,
-  Code2,
-  BarChart3,
-  Megaphone,
-  ShieldCheck,
   Sparkles,
   LogIn,
   ArrowRight,
   Phone,
+  BookOpen,
 } from "lucide-react";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import {
+  usePublicCatalog,
+  getCategoryIcon,
+  formatCoursePrice,
+} from "@/hooks/usePublicCatalog";
 import { getMediaUrl } from "@/app/utils/getAssetsUrl";
 import { brandName } from "@/app/contants";
-
-const ONLINE_PROGRAMS = [
-  {
-    title: "Data Analytics & GenAI",
-    subtitle: "Python, SQL, Power BI & Live Case Studies",
-    badge: "Most Popular",
-    href: "/courses",
-    icon: BarChart3,
-  },
-  {
-    title: "Full Stack Development",
-    subtitle: "MERN, Next.js, System Design & Cloud",
-    badge: "Job Track",
-    href: "/courses",
-    icon: Code2,
-  },
-  {
-    title: "Digital Growth & Performance",
-    subtitle: "SEO, Paid Media, Automation & AI Tools",
-    badge: "AI-Ready",
-    href: "/courses",
-    icon: Megaphone,
-  },
-  {
-    title: "Cyber Security & Ethical Hacking",
-    subtitle: "Network Defense, VAPT & Cloud Security",
-    badge: "Hands-on Labs",
-    href: "/courses",
-    icon: ShieldCheck,
-  },
-];
 
 const Navbar = ({ sticky = false }) => {
   const [open, setOpen] = useState(false);
@@ -58,7 +29,25 @@ const Navbar = ({ sticky = false }) => {
   const hoverTimerRef = useRef(null);
   const pathname = usePathname();
   const settings = usePlatformSettings();
+  const { courses, categories, isLoading: catalogLoading } = usePublicCatalog();
   const displayBrand = settings.platformName || brandName;
+
+  const navPrograms =
+    courses.length > 0
+      ? courses.slice(0, 4).map((c) => ({
+          id: c._id,
+          title: c.title,
+          subtitle: `${c.category?.name || "Program"} · ${formatCoursePrice(c)}`,
+          href: `/courses/${c._id}`,
+          icon: getCategoryIcon(c.category?.name || c.title),
+        }))
+      : categories.slice(0, 4).map((cat) => ({
+          id: cat._id || cat.name,
+          title: cat.name,
+          subtitle: cat.description || "Explore courses in this category",
+          href: `/courses?category=${encodeURIComponent(cat.name)}`,
+          icon: getCategoryIcon(cat.name),
+        }));
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 18);
@@ -208,31 +197,47 @@ const Navbar = ({ sticky = false }) => {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
-                    {ONLINE_PROGRAMS.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <Link
-                          key={item.title}
-                          href={item.href}
-                          onClick={() => setProgramsOpen(false)}
-                          className="flex items-start gap-3 p-3 rounded-xl border border-transparent hover:border-slate-200/80 hover:bg-slate-50/90 transition-all group"
-                        >
-                          <div className="w-9 h-9 rounded-xl bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0 group-hover:bg-[#0745F2] group-hover:text-white transition-colors">
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
+                    {catalogLoading ? (
+                      [1, 2, 3, 4].map((i) => (
+                        <div
+                          key={i}
+                          className="h-16 rounded-xl bg-slate-100 animate-pulse"
+                        />
+                      ))
+                    ) : navPrograms.length > 0 ? (
+                      navPrograms.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.id}
+                            href={item.href}
+                            onClick={() => setProgramsOpen(false)}
+                            className="flex items-start gap-3 p-3 rounded-xl border border-transparent hover:border-slate-200/80 hover:bg-slate-50/90 transition-all group"
+                          >
+                            <div className="w-9 h-9 rounded-xl bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0 group-hover:bg-[#0745F2] group-hover:text-white transition-colors">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0 flex-1">
                               <p className="text-xs font-bold text-[#0D133D] leading-snug truncate">
                                 {item.title}
                               </p>
+                              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                                {item.subtitle}
+                              </p>
                             </div>
-                            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
-                              {item.subtitle}
-                            </p>
-                          </div>
-                        </Link>
-                      );
-                    })}
+                          </Link>
+                        );
+                      })
+                    ) : (
+                      <Link
+                        href="/courses"
+                        onClick={() => setProgramsOpen(false)}
+                        className="col-span-2 flex items-center justify-center gap-2 p-4 rounded-xl bg-slate-50 text-xs font-bold text-[#0745F2]"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        <span>Browse Course Catalog</span>
+                      </Link>
+                    )}
                   </div>
 
                   <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-3 px-2">
