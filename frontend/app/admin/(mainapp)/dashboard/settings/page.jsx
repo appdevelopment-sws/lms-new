@@ -46,16 +46,48 @@ const Settings = () => {
 
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState("");
+  const [newBannerUrl, setNewBannerUrl] = useState("");
+
+  const addHeroBanner = () => {
+    if (!newBannerUrl.trim()) return;
+    setBasicInfo((prev) => ({
+      ...prev,
+      heroBanners: [...(prev.heroBanners || []), newBannerUrl.trim()],
+    }));
+    setNewBannerUrl("");
+  };
+
+  const removeHeroBanner = (indexToRemove) => {
+    setBasicInfo((prev) => ({
+      ...prev,
+      heroBanners: (prev.heroBanners || []).filter((_, i) => i !== indexToRemove),
+    }));
+  };
 
   const [basicInfo, setBasicInfo] = useState({
     platformName: "",
+    tagline: "",
     platformUrl: "",
     contactEmail: "",
     supportPhone: "",
+    whatsappNumber: "",
     address: "",
+    heroBanners: [],
+    announcement: "",
+    aboutTitle: "",
+    aboutDescription: "",
     branding: {
       logoUrl: "",
       faviconUrl: "",
+      primaryColor: "#0D133D",
+    },
+    seo: {
+      socialLinks: {
+        facebook: "",
+        instagram: "",
+        youtube: "",
+        linkedin: "",
+      },
     },
   });
 
@@ -118,13 +150,28 @@ const Settings = () => {
           });
           setBasicInfo({
             platformName: s.platformName || "",
+            tagline: s.tagline || "",
             platformUrl: s.platformUrl || "",
             contactEmail: s.contactEmail || "",
             supportPhone: s.supportPhone || "",
+            whatsappNumber: s.whatsappNumber || "",
             address: s.address || "",
+            heroBanners: s.heroBanners || [],
+            announcement: s.announcement || "",
+            aboutTitle: s.aboutTitle || "",
+            aboutDescription: s.aboutDescription || "",
             branding: {
               logoUrl: s.branding?.logoUrl || "",
               faviconUrl: s.branding?.faviconUrl || "",
+              primaryColor: s.branding?.primaryColor || "#0D133D",
+            },
+            seo: {
+              socialLinks: {
+                facebook: s.seo?.socialLinks?.facebook || "",
+                instagram: s.seo?.socialLinks?.instagram || "",
+                youtube: s.seo?.socialLinks?.youtube || "",
+                linkedin: s.seo?.socialLinks?.linkedin || "",
+              },
             },
           });
           if (s.branding?.logoUrl) {
@@ -189,12 +236,23 @@ const Settings = () => {
 
       // Append all fields individually
       formData.append("platformName", basicInfo.platformName);
+      formData.append("tagline", basicInfo.tagline || "");
       formData.append("platformUrl", basicInfo.platformUrl);
       formData.append("contactEmail", basicInfo.contactEmail);
       formData.append("supportPhone", basicInfo.supportPhone);
+      formData.append("whatsappNumber", basicInfo.whatsappNumber || "");
       formData.append("address", basicInfo.address);
+      formData.append("heroBanners", JSON.stringify(basicInfo.heroBanners || []));
+      formData.append("announcement", basicInfo.announcement || "");
+      formData.append("aboutTitle", basicInfo.aboutTitle || "");
+      formData.append("aboutDescription", basicInfo.aboutDescription || "");
       formData.append("branding[logoUrl]", basicInfo.branding.logoUrl);
       formData.append("branding[faviconUrl]", basicInfo.branding.faviconUrl);
+      formData.append("branding[primaryColor]", basicInfo.branding.primaryColor || "#0D133D");
+      formData.append("seo[socialLinks][facebook]", basicInfo.seo?.socialLinks?.facebook || "");
+      formData.append("seo[socialLinks][instagram]", basicInfo.seo?.socialLinks?.instagram || "");
+      formData.append("seo[socialLinks][youtube]", basicInfo.seo?.socialLinks?.youtube || "");
+      formData.append("seo[socialLinks][linkedin]", basicInfo.seo?.socialLinks?.linkedin || "");
 
       if (logoFile) {
         formData.append("logo", logoFile);
@@ -212,13 +270,28 @@ const Settings = () => {
         const updatedSettings = res.data.settings;
         setBasicInfo({
           platformName: updatedSettings.platformName,
+          tagline: updatedSettings.tagline || "",
           platformUrl: updatedSettings.platformUrl,
           contactEmail: updatedSettings.contactEmail,
           supportPhone: updatedSettings.supportPhone,
+          whatsappNumber: updatedSettings.whatsappNumber || "",
           address: updatedSettings.address,
+          heroBanners: updatedSettings.heroBanners || [],
+          announcement: updatedSettings.announcement || "",
+          aboutTitle: updatedSettings.aboutTitle || "",
+          aboutDescription: updatedSettings.aboutDescription || "",
           branding: {
             logoUrl: updatedSettings.branding?.logoUrl || "",
             faviconUrl: updatedSettings.branding?.faviconUrl || "",
+            primaryColor: updatedSettings.branding?.primaryColor || "#0D133D",
+          },
+          seo: {
+            socialLinks: {
+              facebook: updatedSettings.seo?.socialLinks?.facebook || "",
+              instagram: updatedSettings.seo?.socialLinks?.instagram || "",
+              youtube: updatedSettings.seo?.socialLinks?.youtube || "",
+              linkedin: updatedSettings.seo?.socialLinks?.linkedin || "",
+            },
           },
         });
 
@@ -533,10 +606,27 @@ const Settings = () => {
                           platformName: e.target.value,
                         }))
                       }
-                      placeholder="e.g. Pramil Academy"
+                      placeholder="e.g. Pramil Academy Business College"
                     />
                   </div>
 
+                  <div className="grid gap-2">
+                    <Label htmlFor="tagline">Tagline / Accreditation</Label>
+                    <Input
+                      id="tagline"
+                      value={basicInfo.tagline}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          tagline: e.target.value,
+                        }))
+                      }
+                      placeholder="e.g. AICTE Approved · Premier Higher Education"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div className="grid gap-2">
                     <Label htmlFor="platformUrl">Website URL</Label>
                     <Input
@@ -551,9 +641,24 @@ const Settings = () => {
                       placeholder="https://yourdomain.com"
                     />
                   </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="announcement">Top Bar Announcement</Label>
+                    <Input
+                      id="announcement"
+                      value={basicInfo.announcement}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          announcement: e.target.value,
+                        }))
+                      }
+                      placeholder="e.g. Admissions Open for Academic Session 2026-27"
+                    />
+                  </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-3">
                   <div className="grid gap-2">
                     <Label htmlFor="contactEmail">Contact Email</Label>
                     <Input
@@ -565,11 +670,12 @@ const Settings = () => {
                           contactEmail: e.target.value,
                         }))
                       }
+                      placeholder="info@example.com"
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label htmlFor="supportPhone">Support Phone</Label>
+                    <Label htmlFor="supportPhone">Call / Phone Number</Label>
                     <Input
                       id="supportPhone"
                       value={basicInfo.supportPhone}
@@ -579,19 +685,135 @@ const Settings = () => {
                           supportPhone: e.target.value,
                         }))
                       }
+                      placeholder="+91 74794 99718"
+                    />
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="whatsappNumber">WhatsApp Helpline</Label>
+                    <Input
+                      id="whatsappNumber"
+                      value={basicInfo.whatsappNumber}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          whatsappNumber: e.target.value,
+                        }))
+                      }
+                      placeholder="+91 91555 78520"
                     />
                   </div>
                 </div>
 
                 <div className="grid gap-2">
-                  <Label htmlFor="address">Address</Label>
+                  <Label htmlFor="address">Official Campus Address</Label>
                   <Input
                     id="address"
                     value={basicInfo.address}
                     onChange={(e) =>
                       setBasicInfo((s) => ({ ...s, address: e.target.value }))
                     }
+                    placeholder="3rd Floor, Parvati Tower, Phulwari Rd, Jagdeo Path, Patna, Bihar 800014"
                   />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t">
+                  <div className="grid gap-2 sm:col-span-2">
+                    <Label htmlFor="aboutTitle">About Us Section Title</Label>
+                    <Input
+                      id="aboutTitle"
+                      value={basicInfo.aboutTitle}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          aboutTitle: e.target.value,
+                        }))
+                      }
+                      placeholder="About Pramil Academy Business College"
+                    />
+                  </div>
+
+                  <div className="grid gap-2 sm:col-span-2">
+                    <Label htmlFor="aboutDescription">About Us Story & Description</Label>
+                    <textarea
+                      id="aboutDescription"
+                      rows={3}
+                      className="w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      value={basicInfo.aboutDescription}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          aboutDescription: e.target.value,
+                        }))
+                      }
+                      placeholder="Detailed background about courses, affiliation, faculty excellence, and campus amenities..."
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-3 pt-2 border-t">
+                  <div className="grid gap-2">
+                    <Label htmlFor="fbLink">Facebook Link</Label>
+                    <Input
+                      id="fbLink"
+                      value={basicInfo.seo?.socialLinks?.facebook || ""}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          seo: {
+                            ...s.seo,
+                            socialLinks: {
+                              ...s.seo?.socialLinks,
+                              facebook: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      placeholder="https://facebook.com/..."
+                    />
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="instaLink">Instagram Link</Label>
+                    <Input
+                      id="instaLink"
+                      value={basicInfo.seo?.socialLinks?.instagram || ""}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          seo: {
+                            ...s.seo,
+                            socialLinks: {
+                              ...s.seo?.socialLinks,
+                              instagram: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      placeholder="https://instagram.com/..."
+                    />
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="ytLink">YouTube Link</Label>
+                    <Input
+                      id="ytLink"
+                      value={basicInfo.seo?.socialLinks?.youtube || ""}
+                      onChange={(e) =>
+                        setBasicInfo((s) => ({
+                          ...s,
+                          seo: {
+                            ...s.seo,
+                            socialLinks: {
+                              ...s.seo?.socialLinks,
+                              youtube: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      placeholder="https://youtube.com/..."
+                    />
+                  </div>
                 </div>
 
                 {/* Updated Logo Upload Section */}
@@ -658,6 +880,57 @@ const Settings = () => {
                       className="text-sm"
                     />
                   </div> */}
+                </div>
+
+                {/* Hero Banners Management */}
+                <div className="grid gap-3 pt-4 border-t">
+                  <div>
+                    <Label className="text-sm font-semibold">Hero Slider Banners</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Upload or enter image URLs for the homepage hero carousel. If none are provided, default sample banners will be displayed.
+                    </p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Paste image URL or /images/banner1.png"
+                      value={newBannerUrl}
+                      onChange={(e) => setNewBannerUrl(e.target.value)}
+                    />
+                    <Button type="button" onClick={addHeroBanner} variant="secondary">
+                      Add Banner
+                    </Button>
+                  </div>
+
+                  {basicInfo.heroBanners && basicInfo.heroBanners.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-2">
+                      {basicInfo.heroBanners.map((bUrl, idx) => (
+                        <div key={idx} className="relative group rounded-lg overflow-hidden border bg-neutral-50 p-1">
+                          <img
+                            src={bUrl.startsWith("http") || bUrl.startsWith("/") ? bUrl : getMediaUrl(bUrl)}
+                            alt={`Banner ${idx + 1}`}
+                            className="w-full h-24 object-cover rounded"
+                          />
+                          <div className="p-1 flex items-center justify-between text-xs">
+                            <span className="truncate max-w-[150px] font-mono text-[10px] text-muted-foreground">
+                              {bUrl}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeHeroBanner(idx)}
+                              className="text-red-500 hover:text-red-700 font-bold px-1.5 py-0.5 rounded text-xs"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground italic">
+                      No custom banners added yet. The homepage will display high-resolution fallback banners.
+                    </p>
+                  )}
                 </div>
 
                 <Button type="submit" disabled={basicSaving}>

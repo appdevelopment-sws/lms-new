@@ -1,333 +1,273 @@
 "use client";
 
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Nav from "../sections/Nav";
 import Footer from "../sections/Footer";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Calendar, Sparkles, X } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import axiosInstance from "@/app/utils/axiosinterceptor";
+import { getMediaUrl } from "@/app/utils/getAssetsUrl";
 
 export default function Blog() {
+  const fallbackBlogs = [
+    {
+      _id: "1",
+      title: "How to Build Real Projects That Impress Recruiters",
+      category: "Development",
+      excerpt: "Practical advice on creating portfolio-ready applications that demonstrate real skill and production standards.",
+      content: "Building real-world applications requires understanding user workflows, database optimization, and scalable API architecture. Rather than building tutorial clones, focus on solving actual operational challenges such as student lifecycle tracking, attendance engines, or billing automation...",
+      thumbnail: "/images/blog1.png",
+      readTime: "5 min read",
+      createdAt: "2026-05-15",
+    },
+    {
+      _id: "2",
+      title: "UI/UX Principles Every Software Engineer Should Master",
+      category: "Design",
+      excerpt: "Learn the core design fundamentals that make digital products intuitive, accessible, and high-converting.",
+      content: "Great software is not just about clean code—it is about how easily end-users can navigate and achieve their goals without cognitive friction. From typographic hierarchy to deliberate contrast ratios, engineering and design must work in complete harmony...",
+      thumbnail: "/images/blog2.png",
+      readTime: "6 min read",
+      createdAt: "2026-05-10",
+    },
+    {
+      _id: "3",
+      title: "How to Crack Technical & Campus Placement Interviews in 2026",
+      category: "Career",
+      excerpt: "Smart strategies to prepare for coding rounds, live aptitude evaluations, and technical rounds effectively.",
+      content: "Campus hiring teams evaluate candidates on problem structuring, analytical clarity, and communication under pressure. Regular mock rounds, timed problem solving, and hands-on project reviews form the cornerstone of our college placement cell mentorship...",
+      thumbnail: "/images/blog3.png",
+      readTime: "7 min read",
+      createdAt: "2026-04-20",
+    },
+    {
+      _id: "4",
+      title: "Why BCA & Cloud Computing is the Top Undergraduate Choice",
+      category: "Technology",
+      excerpt: "Explore the growing demand for software developers, cloud architects, and full-stack engineers in India.",
+      content: "With corporate tech hubs expanding rapidly, graduates holding Bachelor of Computer Applications paired with hands-on skills in Python, JavaScript, and cloud infrastructure command premier entry-level packages...",
+      thumbnail: "/images/blog4.png",
+      readTime: "4 min read",
+      createdAt: "2026-04-05",
+    },
+    {
+      _id: "5",
+      title: "Business Analytics & Leadership Strategies in Modern Enterprise",
+      category: "Management",
+      excerpt: "Stay ahead with data-driven decision frameworks and modern corporate marketing techniques.",
+      content: "Undergraduate business administration (BBA) today encompasses financial modeling, data analytics, and digital brand positioning. Hands-on case studies prepare students for managerial roles from day one...",
+      thumbnail: "/images/blog5.png",
+      readTime: "5 min read",
+      createdAt: "2026-03-22",
+    },
+    {
+      _id: "6",
+      title: "How to Maintain Academic Discipline & Excel in Competitive Tests",
+      category: "Academics",
+      excerpt: "Proven techniques to maintain study cadence, master NCERT fundamentals, and achieve top percentile scores.",
+      content: "Consistency beats sporadic cramming every single time. By setting weekly milestones, reviewing OMR diagnostic heatmaps, and participating in regular doubt resolution clinics, students consistently secure dream ranks...",
+      thumbnail: "/images/blog6.png",
+      readTime: "3 min read",
+      createdAt: "2026-03-12",
+    },
+  ];
 
-    const blogPosts = [
-  {
-    id: 1,
-    img: "/images/blog1.png",
-    category: "Development",
-    title: "How to Build Real Projects That Impress Recruiters",
-    excerpt:
-      "Practical advice on creating portfolio-ready applications that demonstrate real skill.",
-    readTime: "5 min read",
-    date: "May 2026",
-  },
-  {
-    id: 2,
-    img: "/images/blog2.png",
-    category: "Design",
-    title: "UI/UX Principles Every Beginner Should Know",
-    excerpt:
-      "Learn the core design fundamentals that make digital products intuitive and beautiful.",
-    readTime: "6 min read",
-    date: "May 2026",
-  },
-  {
-    id: 3,
-    img: "/images/blog3.png",
-    category: "Career",
-    title: "How to Crack Technical Interviews in 2026",
-    excerpt:
-      "Smart strategies to prepare for coding rounds and technical discussions effectively.",
-    readTime: "7 min read",
-    date: "April 2026",
-  },
-  {
-    id: 4,
-    img: "/images/blog4.png",
-    category: "Data",
-    title: "Why Data Science Is Still a Top Career Choice",
-    excerpt:
-      "Explore the growing demand and opportunities in the data-driven world.",
-    readTime: "4 min read",
-    date: "April 2026",
-  },
-  {
-    id: 5,
-    img: "/images/blog5.png",
-    category: "Marketing",
-    title: "Digital Marketing Trends You Shouldn’t Ignore",
-    excerpt:
-      "Stay ahead with the latest growth strategies and online marketing techniques.",
-    readTime: "5 min read",
-    date: "March 2026",
-  },
-  {
-    id: 6,
-    img: "/images/blog6.png",
-    category: "Productivity",
-    title: "How to Stay Consistent While Learning Online",
-    excerpt:
-      "Proven techniques to maintain discipline and complete your online courses.",
-    readTime: "3 min read",
-    date: "March 2026",
-  },
-];
+  const [blogs, setBlogs] = useState(fallbackBlogs);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [activeArticle, setActiveArticle] = useState(null);
+  const [articleDialogOpen, setArticleDialogOpen] = useState(false);
 
-const popularPosts = [
-  {
-    id: 1,
-    title: "Top 15 React Interview Questions in 2026",
-    img : '/images/popular1.png',
-    excerpt:
-      "A curated list of frequently asked interview questions with practical answers.",
-  },
-  {
-    id: 2,
-    title: "Next.js vs React: What Should You Learn in 2026?",
-    img : '/images/popular2.png',
-    excerpt:
-       "A practical comparison of Next.js and React to help you choose the right path for your career.",
-  },
-];
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const res = await axiosInstance.get("/blogs?limit=50");
+        if (res.data?.success && Array.isArray(res.data.blogs) && res.data.blogs.length > 0) {
+          setBlogs(res.data.blogs);
+        }
+      } catch (err) {
+        // keep fallback
+      }
+    };
+    fetchBlogs();
+  }, []);
+
+  const categories = ["all", "Education", "Placements", "Technology", "Career", "Design", "Academics"];
+
+  const filteredBlogs =
+    selectedCategory === "all"
+      ? blogs
+      : blogs.filter(
+          (b) =>
+            b.category?.toLowerCase() === selectedCategory.toLowerCase() ||
+            b.tags?.some((t) => t.toLowerCase() === selectedCategory.toLowerCase())
+        );
+
+  const openArticle = (blog) => {
+    setActiveArticle(blog);
+    setArticleDialogOpen(true);
+  };
 
   return (
-    <main className="bg-[#F4FDFE] text-[#0F6F7C] overflow-hidden">
-
+    <main className="min-h-screen bg-white text-[#0D133D] font-sans antialiased overflow-x-hidden">
       <Nav />
 
       {/* ================= HERO ================= */}
-<section className="relative pt-36 pb-28 px-6 bg-[#0F6F7C] text-[#F4FDFE] overflow-hidden">
+      <section className="relative pt-36 pb-20 px-6 sm:px-12 bg-[#0D133D] text-white overflow-hidden border-b-4 border-[#FFB800]">
+        <div className="relative max-w-[1600px] mx-auto text-center sm:text-left">
+          <Badge className="bg-[#FFB800] text-[#0D133D] font-black uppercase tracking-wider mb-4 px-3 py-1">
+            Institutional Blog &amp; Insights
+          </Badge>
 
-  {/* Soft Background Glow */}
-  <motion.div
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 0.2 }}
-    transition={{ duration: 2 }}
-    className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-[#178F9E] blur-[150px] rounded-full"
-  />
+          <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-tight mb-4">
+            Academic Insights &amp; Campus Chronicles.
+          </h1>
 
-  <div className="relative max-w-7xl mx-auto">
-
-    <motion.p
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-      className="uppercase tracking-widest text-white text-md mb-6"
-    >
-      Educational Blog
-    </motion.p>
-
-    <motion.h1
-      initial={{ opacity: 0, y: 80 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1.3, ease: [0.16,1,0.3,1] }}
-      className="text-6xl font-extrabold leading-tight mb-8"
-    >
-      Practical insights for
-      <br />
-      disciplined learners.
-    </motion.h1>
-
-    <motion.p
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1.4, delay: 0.2 }}
-      className="text-[#F4FDFE]/80 text-lg max-w-2xl"
-    >
-      Career guidance, structured learning roadmaps,
-      and industry-focused strategies for real growth.
-    </motion.p>
-
-  </div>
-</section>
-
-      {/* ================= FEATURED POST ================= */}
-<section className="py-16 px-6 bg-[#F4FDFE] text-[#0F6F7C]">
-  <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-20 items-center">
-
-    <motion.div
-      initial={{ opacity: 0, x: -80 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      transition={{ duration: 1.2, ease: [0.16,1,0.3,1] }}
-      viewport={{ once: true }}
-      className="rounded-3xl overflow-hidden shadow-2xl group"
-    >
-      <img
-        src="/images/featuredev.png"
-        className="w-full h-[500px] object-cover transition-transform duration-[2000ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
-      />
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0, x: 80 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      transition={{ duration: 1.2 }}
-      viewport={{ once: true }}
-    >
-      <p className="text-[#178F9E] text-sm mb-4 uppercase tracking-wide">
-        Featured
-      </p>
-
-      <h2 className="text-4xl font-bold mb-6">
-        The Complete Roadmap to Becoming
-        a Full Stack Developer in 2026
-      </h2>
-
-      <p className="text-[#178F9E] mb-8 leading-relaxed">
-        A structured, step-by-step guide covering frontend,
-        backend, deployment, and portfolio building.
-      </p>
-
-      <button className="flex items-center gap-2 text-[#178F9E] hover:gap-4 transition-all duration-500">
-        Read Article <ArrowRight size={18} />
-      </button>
-    </motion.div>
-
-  </div>
-</section>
-
-
-      {/* ================= LATEST ARTICLES GRID ================= */}
-<section className="py-16 px-6 bg-[#0F6F7C] text-[#F4FDFE]">
-  <div className="max-w-7xl mx-auto">
-
-    <motion.h2
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-      viewport={{ once: true }}
-      className="text-4xl font-bold mb-20 text-center text-white"
-    >
-      Latest Articles
-    </motion.h2>
-
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.2 } }
-      }}
-      className="grid md:grid-cols-2 lg:grid-cols-3 gap-16"
-    >
-
-      {blogPosts.map((item) => (
-        <motion.article
-          key={item.id}
-          variants={{
-            hidden: { opacity: 0, y: 80 },
-            visible: { opacity: 1, y: 0 }
-          }}
-          transition={{ duration: 1, ease: [0.16,1,0.3,1] }}
-          whileHover={{ y: -12 }}
-          className="group"
-        >
-          <div className="rounded-3xl overflow-hidden mb-6 shadow-xl">
-            <img
-              src={item.img}
-              className="w-full h-[260px] object-cover transition-transform duration-[2000ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
-            />
-          </div>
-
-          <p className="text-[#46B7C3] text-xs mb-3 uppercase">
-            {item.category}
+          <p className="text-neutral-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Stay updated with corporate recruitment drives, technical seminars, examination strategies, and student achievements.
           </p>
-
-          <h3 className="text-xl font-semibold mb-4">
-            {item.title}
-          </h3>
-
-          <p className="text-[#F4FDFE]/75 text-sm mb-4">
-            {item.excerpt}
-          </p>
-
-          <span className="text-[#F4FDFE]/50 text-xs">
-            {item.readTime} • {item.date}
-          </span>
-        </motion.article>
-      ))}
-
-    </motion.div>
-
-  </div>
-</section>
-
-      {/* ================= POPULAR POSTS ================= */}
-      <section className="py-12 px-6 bg-[#0F6F7C] text-[#F4FDFE]">
-        <div className="max-w-7xl mx-auto">
-
-          <h2 className="text-3xl font-bold mb-12">
-            Popular This Month
-          </h2>
-
-          <div className="grid md:grid-cols-2 gap-10">
-
-            {popularPosts.map((item) => (
-              <div key={item.id} className="flex gap-6 items-center">
-                <div className="w-80 h-60 rounded-xl overflow-hidden">
-                  <img
-                    src={item.img}
-                    className="w-full h-full object-contain"
-                    alt="Popular"
-                  />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-white mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-gray-300 text-sm">
-                    {item.excerpt}
-                    </p>
-                </div>
-              </div>
-            ))}
-
-          </div>
-
         </div>
       </section>
 
-      {/* ================= NEWSLETTER ================= */}
-<section className="relative py-32 px-6 bg-[#F4FDFE] text-[#0F6F7C] text-center overflow-hidden">
+      {/* ================= CATEGORY FILTER TABS ================= */}
+      <section className="py-8 px-6 sm:px-12 bg-neutral-50 border-b border-neutral-200">
+        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center gap-2">
+          {categories.map((cat) => (
+            <Button
+              key={cat}
+              variant={selectedCategory === cat ? "default" : "outline"}
+              onClick={() => setSelectedCategory(cat)}
+              className={
+                selectedCategory === cat
+                  ? "bg-[#0D133D] text-[#FFB800] font-bold text-xs capitalize"
+                  : "bg-white text-[#0D133D] border-neutral-300 font-medium text-xs capitalize"
+              }
+            >
+              {cat}
+            </Button>
+          ))}
+        </div>
+      </section>
 
-  <motion.div
-    initial={{ opacity: 0 }}
-    whileInView={{ opacity: 0.15 }}
-    transition={{ duration: 2 }}
-    viewport={{ once: true }}
-    className="absolute left-1/2 -translate-x-1/2 top-0 w-[500px] h-[500px] bg-[#178F9E] blur-[150px] rounded-full"
-  />
+      {/* ================= BLOG ARTICLES GRID ================= */}
+      <section className="py-16 px-6 sm:px-12 max-w-[1600px] mx-auto">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredBlogs.map((item) => {
+            const blogThumb = item.thumbnail || item.img || "/images/blog1.png";
+            const thumbUrl =
+              blogThumb.startsWith("http") || blogThumb.startsWith("/")
+                ? blogThumb
+                : getMediaUrl(blogThumb);
+            const dateStr = item.createdAt
+              ? new Date(item.createdAt).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : item.date || "Recent";
 
-  <div className="relative max-w-4xl mx-auto">
+            return (
+              <Card
+                key={item._id || item.id}
+                className="rounded-2xl border-neutral-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="aspect-[16/10] overflow-hidden bg-neutral-100 border-b border-neutral-200">
+                    <img
+                      src={thumbUrl}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "/images/blog1.png";
+                      }}
+                    />
+                  </div>
 
-    <motion.h2
-      initial={{ opacity: 0, y: 60 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-      className="text-5xl font-bold mb-8"
-    >
-      Get smarter every week.
-    </motion.h2>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between text-xs text-neutral-500 mb-2">
+                      <Badge variant="outline" className="text-[#0D133D] border-[#0D133D]/25 font-bold uppercase tracking-wider text-[10px]">
+                        {item.category || "Education"}
+                      </Badge>
+                      <span className="flex items-center gap-1 font-medium">
+                        <Clock className="w-3 h-3" />
+                        {item.readTime || "5 min read"}
+                      </span>
+                    </div>
 
-    <p className="text-[#178F9E] mb-12">
-      Join our newsletter for structured learning resources.
-    </p>
+                    <h3 className="text-lg font-bold text-[#0D133D] mb-3 leading-snug line-clamp-2 group-hover:text-[#B45309] transition-colors">
+                      {item.title}
+                    </h3>
 
-    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-      <input
-        type="email"
-        placeholder="Enter your email"
-        className="px-6 py-3 rounded-full border border-[#178F9E]/40 outline-none"
-      />
-      <button className="px-8 py-3 bg-[#178F9E] hover:bg-[#46B7C3] text-white rounded-full transition-all duration-500 hover:scale-105">
-        Subscribe
-      </button>
-    </div>
+                    <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed mb-4 line-clamp-3">
+                      {item.excerpt || (item.content ? item.content.substring(0, 140) + "..." : "")}
+                    </p>
+                  </CardContent>
+                </div>
 
-  </div>
-</section>
+                <div className="px-6 pb-6 pt-0 border-t border-neutral-100 flex items-center justify-between mt-2">
+                  <span className="text-xs text-neutral-500 font-medium">{dateStr}</span>
+                  <button
+                    onClick={() => openArticle(item)}
+                    className="inline-flex items-center gap-1 text-xs font-black text-[#0D133D] hover:underline"
+                  >
+                    <span>Read Article</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  </button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ================= ARTICLE READER DIALOG ================= */}
+      <Dialog open={articleDialogOpen} onOpenChange={setArticleDialogOpen}>
+        {activeArticle && (
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <div className="flex items-center gap-2 mb-2">
+                <Badge className="bg-[#FFB800] text-[#0D133D] font-black uppercase text-[10px]">
+                  {activeArticle.category || "Education"}
+                </Badge>
+                <span className="text-xs text-muted-foreground">
+                  {activeArticle.readTime || "5 min read"}
+                </span>
+              </div>
+              <DialogTitle className="text-2xl sm:text-3xl font-black text-[#0D133D] leading-snug">
+                {activeArticle.title}
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground pt-1">
+                Published by {activeArticle.author || "Academic Editorial Team"}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-4 space-y-4">
+              <div className="aspect-[16/9] rounded-xl overflow-hidden bg-neutral-100">
+                <img
+                  src={
+                    activeArticle.thumbnail?.startsWith("http") || activeArticle.thumbnail?.startsWith("/")
+                      ? activeArticle.thumbnail
+                      : getMediaUrl(activeArticle.thumbnail || "/images/blog1.png")
+                  }
+                  alt={activeArticle.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div className="text-sm leading-relaxed text-neutral-800 whitespace-pre-line pt-2">
+                {activeArticle.content}
+              </div>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
 
       <Footer />
-
     </main>
   );
 }

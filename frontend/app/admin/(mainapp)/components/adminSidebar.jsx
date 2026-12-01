@@ -25,6 +25,7 @@ import {
   User,
   Settings,
   Briefcase,
+  BookOpen,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,6 +64,7 @@ const menuItems = [
   { name: "Careers", icon: Briefcase, href: "/admin/dashboard/careers" },
   { name: "Support", icon: HeartHandshake, href: "/admin/dashboard/support" },
   { name: "Categories", icon: Coins, href: "/admin/dashboard/categories" },
+  { name: "Blogs", icon: BookOpen, href: "/admin/dashboard/blogs" },
   { name: "Settings", icon: Settings, href: "/admin/dashboard/settings" },
 
   // {<HeartHandshake />
