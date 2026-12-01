@@ -33,7 +33,11 @@ export default function ImpactBentoSection({ displayBrand, onBookDemo }) {
                 <Briefcase className="w-5 h-5" />
               </div>
               <div className="mt-4">
-                <p className="font-[family-name:var(--font-display)] text-4xl font-extrabold tracking-tight">
+                <p
+                  data-count-to="350"
+                  data-count-suffix="+"
+                  className="font-[family-name:var(--font-display)] text-4xl font-extrabold tracking-tight"
+                >
                   350+
                 </p>
                 <p className="text-sm text-blue-100 font-medium mt-1">
@@ -45,7 +49,11 @@ export default function ImpactBentoSection({ displayBrand, onBookDemo }) {
             <div className="grid grid-cols-2 gap-5">
               <div className="rounded-3xl bg-gradient-to-br from-[#F97316] to-[#EA580C] text-white p-6 shadow-md">
                 <Award className="w-6 h-6 mb-3 opacity-90" />
-                <p className="font-[family-name:var(--font-display)] text-3xl font-extrabold">
+                <p
+                  data-count-to="94"
+                  data-count-suffix="%"
+                  className="font-[family-name:var(--font-display)] text-3xl font-extrabold"
+                >
                   94%
                 </p>
                 <p className="text-xs text-orange-100 font-medium mt-1">
@@ -88,7 +96,12 @@ export default function ImpactBentoSection({ displayBrand, onBookDemo }) {
             </div>
 
             <div className="text-center sm:text-left">
-              <p className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight">
+              <p
+                data-count-to="1.2"
+                data-count-suffix="M+"
+                data-count-decimals="1"
+                className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight"
+              >
                 1.2M+
               </p>
               <p className="text-sm sm:text-base font-bold text-slate-800 mt-1">

@@ -29,9 +29,7 @@ export default function HeroSection({ displayBrand, settings }) {
   }, [rawBanners.length]);
 
   const currentBanner = rawBanners[activeSlide] || FALLBACK_BANNERS[0];
-  const resolvedSrc = currentBanner.startsWith("http")
-    ? currentBanner
-    : currentBanner.startsWith("/images/")
+  const resolvedSrc = currentBanner.startsWith("/images/")
     ? currentBanner
     : getMediaUrl(currentBanner);
 
@@ -43,13 +41,13 @@ export default function HeroSection({ displayBrand, settings }) {
   return (
     <section
       aria-label="Featured Banners"
-      className="relative w-full pt-[65px] bg-[#031D8A]"
+      className="relative w-full bg-white border-b border-slate-200/70"
     >
-      <div className="relative w-full aspect-[16/5] min-h-[200px] max-h-[600px] overflow-hidden bg-[#031D8A]">
+      <div className="relative w-full h-[220px] sm:h-[320px] md:h-[390px] lg:h-[550px] overflow-hidden">
         <img
           src={resolvedSrc}
           alt={`${displayBrand} Banner ${activeSlide + 1}`}
-          className="w-full h-full object-cover object-center transition-opacity duration-500"
+          className="w-full h-full object-fill block transition-opacity duration-500"
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = "/images/banner1.png";

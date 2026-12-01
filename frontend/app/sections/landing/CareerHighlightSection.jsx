@@ -167,6 +167,7 @@ export default function CareerHighlightSection({ displayBrand, onRequestCallback
             {HERO_AVATARS.map((avatar, idx) => (
               <div
                 key={idx}
+                data-gsap-float
                 className={`absolute rounded-full overflow-hidden border-[3px] border-white shadow-xl bg-slate-800 ${avatar.pos}`}
               >
                 <img
@@ -184,6 +185,7 @@ export default function CareerHighlightSection({ displayBrand, onRequestCallback
             {SKILL_PILLS.map((pill) => (
               <div
                 key={pill.label}
+                data-gsap-float
                 className={`absolute z-10 px-3.5 py-2 rounded-xl bg-white text-[#0F172A] text-xs font-bold shadow-xl border border-slate-100 whitespace-nowrap ${pill.pos}`}
               >
                 {pill.label}

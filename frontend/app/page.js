@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import Nav from "./sections/Nav";
 import Footer from "./sections/Footer";
 import HeroSection from "./sections/landing/HeroSection";
+import HeroBridgeMarquee from "./sections/landing/HeroBridgeMarquee";
+import LandingChoreographer from "./sections/landing/LandingChoreographer";
 import MentorshipSpotlightSection from "./sections/landing/MentorshipSpotlightSection";
 import CareerDomainsSection from "./sections/landing/CareerDomainsSection";
 import ImpactBentoSection from "./sections/landing/ImpactBentoSection";
@@ -20,6 +22,7 @@ import CallbackSection from "./sections/landing/CallbackSection";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import axiosInstance from "@/app/utils/axiosinterceptor";
 import { brandName } from "./contants";
+import TopBar from "./sections/TopBar";
 
 const FALLBACK_BLOGS = [
   {
@@ -124,20 +127,21 @@ export default function Home() {
     : "https://wa.me/919155578520";
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] font-sans antialiased overflow-x-hidden selection:bg-[#0745F2] selection:text-white">
-      <Nav />
+    <div className="min-h-screen bg-white text-[#0F172A] font-sans antialiased overflow-x-clip selection:bg-[#0745F2] selection:text-white">
+      <TopBar />
+      <Nav sticky />
 
-      <main>
+      <LandingChoreographer>
         <HeroSection
           displayBrand={displayBrand}
           settings={settings}
         />
-
         <MentorshipSpotlightSection
           onRequestCallback={(program) => scrollToCallback(program)}
         />
 
         <CareerDomainsSection />
+<HeroBridgeMarquee />
 
         <ImpactBentoSection
           displayBrand={displayBrand}
@@ -174,7 +178,7 @@ export default function Home() {
           onInputChange={handleInputChange}
           onSubmit={handleCallbackSubmit}
         />
-      </main>
+      </LandingChoreographer>
 
       <Footer />
 

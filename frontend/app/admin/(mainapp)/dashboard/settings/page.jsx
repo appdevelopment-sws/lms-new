@@ -919,7 +919,7 @@ const Settings = () => {
                   <div>
                     <Label className="text-sm font-semibold">Hero Slider Banners</Label>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Recommended dimensions: <span className="font-semibold text-foreground">1920 × 600 px</span> (16:5 widescreen ratio, JPG/PNG/WebP). Keeping this ratio prevents cropping or zooming on desktop and mobile.
+                      Recommended dimensions: <span className="font-semibold text-foreground">1450 × 409 px</span> (16:5 widescreen ratio, JPG/PNG/WebP). Keeping this ratio prevents cropping or zooming on desktop and mobile.
                     </p>
                   </div>
 
@@ -936,7 +936,7 @@ const Settings = () => {
                       />
                     </div>
                     <span className="text-[11px] text-muted-foreground shrink-0">
-                      1920 × 600 px (16:5) · Click Save Basic Info after selecting
+                      1450 × 409 px · Click Save Basic Info after selecting
                     </span>
                   </div>
 
@@ -989,7 +989,7 @@ const Settings = () => {
                       {basicInfo.heroBanners.map((bUrl, idx) => (
                         <div key={idx} className="relative group rounded-lg overflow-hidden border bg-neutral-50 p-1">
                           <img
-                            src={bUrl.startsWith("http") || bUrl.startsWith("/") ? bUrl : getMediaUrl(bUrl)}
+                            src={bUrl.startsWith("/images/") ? bUrl : getMediaUrl(bUrl)}
                             alt={`Banner ${idx + 1}`}
                             className="w-full aspect-[16/5] object-cover rounded"
                           />
