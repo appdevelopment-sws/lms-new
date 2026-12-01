@@ -23,7 +23,8 @@ const getSettings = async (req, res) => {
 // PUT /api/settings
 const updateSettings = async (req, res) => {
   try {
-    const logoFile = req.file;
+    const logoFile = req.files?.logo?.[0] || req.file;
+    const bannerFiles = req.files?.banners || [];
     // Whitelist fields to avoid arbitrary updates
     const allowed = [
       "platformName",
@@ -79,6 +80,14 @@ const updateSettings = async (req, res) => {
 
     if (logoFile) {
       update.branding.logoUrl = `/uploads/${logoFile.filename}`;
+    }
+
+    if (bannerFiles.length > 0) {
+      const existingBanners = Array.isArray(update.heroBanners)
+        ? update.heroBanners
+        : currentDoc.heroBanners || [];
+      const uploadedPaths = bannerFiles.map((f) => `/uploads/${f.filename}`);
+      update.heroBanners = [...existingBanners, ...uploadedPaths];
     }
 
     if (!update.seo) {

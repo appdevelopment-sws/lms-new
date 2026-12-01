@@ -90,7 +90,7 @@ const UserNavbar = () => {
             <div className="relative">
               <button
                 onClick={toggleProfile}
-                className="flex items-center space-x-2 p-1 rounded-full hover:bg-gray-100 transition-colors duration-200"
+                className="flex items-center space-x-2 p-1 rounded-full  duration-200"
               >
                 <div className="w-8 h-8 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center">
                   {user?.profileImage ? (

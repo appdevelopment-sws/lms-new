@@ -9,7 +9,14 @@ const { upload } = require("../helpers/multer");
 router.get("/", getSettings);
 
 // Protected: update settings (limit to authenticated admins if you have permission middleware)
-router.put("/", upload.single('logo'), 
-authenticateToken, /* authorizePermission("manage_settings"), */ updateSettings);
+router.put(
+  "/",
+  upload.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "banners", maxCount: 10 },
+  ]),
+  authenticateToken,
+  /* authorizePermission("manage_settings"), */ updateSettings
+);
 
 module.exports = router;
