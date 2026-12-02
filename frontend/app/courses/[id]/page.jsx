@@ -9,6 +9,7 @@ import {
   useScroll,
   useSpring,
   useMotionValue,
+  useReducedMotion,
 } from "framer-motion";
 import {
   Star,
@@ -28,12 +29,8 @@ import {
   Lock,
   Layers,
   Globe,
-  Calendar,
-  Download,
   Smartphone,
   Zap,
-  Eye,
-  HelpCircle,
   X,
   Briefcase,
   Rocket,
@@ -43,7 +40,6 @@ import { toast } from "sonner";
 import TopBar from "../../sections/TopBar";
 import Nav from "../../sections/Nav";
 import Footer from "../../sections/Footer";
-import CardPatternOverlay from "../../sections/landing/CardPatternOverlay";
 import CallbackSection from "../../sections/landing/CallbackSection";
 import { ContactServices } from "@/services/contact.service";
 import {
@@ -60,11 +56,11 @@ import { brandName } from "@/app/contants";
 import { staticCoursesList } from "../staticCoursesData";
 
 const SECTION_LINKS = [
-  { id: "overview", label: "What You'll Learn" },
-  { id: "curriculum", label: "Curriculum" },
+  { id: "overview", label: "Overview" },
+  { id: "curriculum", label: "Syllabus" },
   { id: "requirements", label: "Prerequisites" },
-  { id: "instructor", label: "Lead Mentor" },
-  { id: "reviews", label: "Student Reviews" },
+  { id: "instructor", label: "Mentor" },
+  { id: "reviews", label: "Reviews" },
 ];
 
 function resolveMediaSrc(path, fallback = "/images/smartLearning.png") {
@@ -104,13 +100,13 @@ function RatingStars({ rating = 0, tone = "dark" }) {
   );
 }
 
-/* 3D Interactive Media Card for Hero */
 function HeroMediaCard({
   course,
   currentVideoUrl,
   activePreviewTitle,
   videoPlayerRef,
   onBookDemo,
+  prefersReducedMotion,
 }) {
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
@@ -118,12 +114,12 @@ function HeroMediaCard({
   const springRY = useSpring(rotateY, { stiffness: 180, damping: 20 });
 
   const handleMove = (e) => {
-    if (currentVideoUrl) return;
+    if (currentVideoUrl || prefersReducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rotateX.set(-py * 10);
-    rotateY.set(px * 10);
+    rotateX.set(-py * 8);
+    rotateY.set(px * 8);
   };
 
   const handleLeave = () => {
@@ -136,14 +132,18 @@ function HeroMediaCard({
       <motion.div
         onMouseMove={handleMove}
         onMouseLeave={handleLeave}
-        style={{
-          rotateX: springRX,
-          rotateY: springRY,
-          transformStyle: "preserve-3d",
-        }}
-        className="rounded-[28px] bg-white/12 backdrop-blur-xl border border-white/25 p-3.5 shadow-[0_32px_70px_-15px_rgba(2,25,130,0.55)]"
+        style={
+          prefersReducedMotion
+            ? undefined
+            : {
+                rotateX: springRX,
+                rotateY: springRY,
+                transformStyle: "preserve-3d",
+              }
+        }
+        className="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-3 shadow-[0_32px_70px_-15px_rgba(2,25,130,0.55)]"
       >
-        <div className="relative aspect-video rounded-2xl overflow-hidden bg-[#0D133D]">
+        <div className="relative aspect-video rounded-2xl overflow-clip bg-[#0D133D]">
           {currentVideoUrl ? (
             <VideoPlayer
               url={currentVideoUrl}
@@ -154,19 +154,19 @@ function HeroMediaCard({
               <img
                 src={resolveMediaSrc(course.thumbnail)}
                 alt={course.title}
-                className="w-full h-full object-cover"
+                className="block w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D133D]/80 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0D133D]/85 via-[#0D133D]/20 to-transparent" />
               <button
                 type="button"
                 onClick={onBookDemo}
-                className="absolute inset-0 flex flex-col items-center justify-center gap-2 group cursor-pointer"
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE066]"
               >
                 <span className="w-16 h-16 rounded-full bg-[#FFB800] text-[#0D133D] flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
                   <PlayCircle className="w-8 h-8" />
                 </span>
-                <span className="px-3.5 py-1 rounded-full bg-white/90 text-[#0D133D] text-xs font-extrabold shadow">
-                  Book a Free Live Demo
+                <span className="px-4 py-1.5 rounded-full bg-white text-[#0D133D] text-xs font-extrabold shadow-lg">
+                  Watch / Book Free Live Demo
                 </span>
               </button>
             </>
@@ -174,12 +174,12 @@ function HeroMediaCard({
         </div>
 
         <div className="mt-3 flex items-center justify-between px-2 text-xs text-blue-100">
-          <span className="inline-flex items-center gap-1.5 font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Next Cohort Enrolling Now</span>
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span>Admissions Open · Live + Recorded</span>
           </span>
           <span className="font-bold text-[#FFE066]">
-            {course.certificateEnabled ? "Certificate Included" : "Mentor-Led"}
+            {course.certificateEnabled ? "Verified Certificate" : "Mentor-Led"}
           </span>
         </div>
       </motion.div>
@@ -191,6 +191,7 @@ export default function CourseDetailPage() {
   const params = useParams();
   const id = params?.id;
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
 
   const { isAuthenticated } = useSelector((state) => state.auth);
   const { settings } = useSelector((state) => state.appSettings || {});
@@ -216,6 +217,7 @@ export default function CourseDetailPage() {
     remarks: "",
   });
 
+  const dialogRef = useRef(null);
   const videoPlayerRef = useRef(null);
   const currencySymbol = settings?.currency?.symbol || "₹";
 
@@ -225,6 +227,17 @@ export default function CourseDetailPage() {
     damping: 24,
     restDelta: 0.001,
   });
+
+  // Sync native <dialog> modal open/close
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (demoModalOpen) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [demoModalOpen]);
 
   useEffect(() => {
     let isMounted = true;
@@ -260,11 +273,6 @@ export default function CourseDetailPage() {
                 (acc, s) => acc + (s.lessons?.length || 0),
                 0
               ) || 0;
-            const totalQuizzes =
-              (backendDoc.sections?.reduce(
-                (acc, s) => acc + (s.quizzes?.length || 0),
-                0
-              ) || 0) + (backendDoc.summaryQuiz ? 1 : 0);
             const totalResources =
               backendDoc.sections?.reduce(
                 (acc, s) => acc + (s.resources?.length || 0),
@@ -297,17 +305,8 @@ export default function CourseDetailPage() {
               category: categoryName,
               level: backendDoc.level || "All Levels",
               language: backendDoc.language || "English",
-              target:
-                backendDoc.target ||
-                (backendDoc.level
-                  ? `${
-                      backendDoc.level.charAt(0).toUpperCase() +
-                      backendDoc.level.slice(1)
-                    } Level`
-                  : "All Learners"),
               totalDuration: durationMinutes,
               totalLectures,
-              totalQuizzes,
               totalResources,
               rating:
                 typeof backendDoc.rating === "object"
@@ -328,7 +327,6 @@ export default function CourseDetailPage() {
                 backendDoc.description ||
                 "Comprehensive structured learning program designed by experienced faculty and industry practitioners.",
               sections: backendDoc.sections || [],
-              summaryQuiz: backendDoc.summaryQuiz || null,
               whatYouWillLearn: backendDoc.whatYouWillLearn || [],
               requirements:
                 backendDoc.requirements?.length > 0
@@ -346,8 +344,6 @@ export default function CourseDetailPage() {
                 backendDoc.certificateEnabled !== false
               ),
               tags: backendDoc.tags || [],
-              updatedAt:
-                backendDoc.updatedAt || backendDoc.createdAt || Date.now(),
               isBackend: true,
             });
 
@@ -357,9 +353,7 @@ export default function CourseDetailPage() {
 
             try {
               const revRes = await courseService.getCourseReviews(backendDoc._id);
-              if (revRes?.reviews) {
-                setReviews(revRes.reviews);
-              }
+              if (revRes?.reviews) setReviews(revRes.reviews);
             } catch {
               setReviews([]);
             }
@@ -395,10 +389,8 @@ export default function CourseDetailPage() {
               category: staticMatch.category || "Foundation",
               level: staticMatch.target || "All Levels",
               language: "English",
-              target: staticMatch.target || "All Learners",
               totalDuration: 1200,
               totalLectures: mappedSections.length * 2,
-              totalQuizzes: 0,
               totalResources: 0,
               rating: staticMatch.rating || 4.9,
               reviewsCount: staticMatch.reviewsCount || 85,
@@ -410,7 +402,6 @@ export default function CourseDetailPage() {
               thumbnail: staticMatch.img,
               description: staticMatch.description,
               sections: mappedSections,
-              summaryQuiz: null,
               whatYouWillLearn:
                 staticMatch.whatYouWillLearn || staticMatch.curriculum || [],
               requirements: staticMatch.requirements || [
@@ -424,7 +415,6 @@ export default function CourseDetailPage() {
               },
               certificateEnabled: true,
               tags: staticMatch.subjects || ["Foundation", "Mentorship"],
-              updatedAt: Date.now(),
               isBackend: false,
             });
             if (mappedSections.length > 0) {
@@ -516,7 +506,7 @@ export default function CourseDetailPage() {
 
       if (videoPlayerRef.current) {
         videoPlayerRef.current.scrollIntoView({
-          behavior: "smooth",
+          behavior: prefersReducedMotion ? "auto" : "smooth",
           block: "center",
         });
       }
@@ -538,23 +528,22 @@ export default function CourseDetailPage() {
     setOpenSections(allSectionsExpanded ? [] : allSectionIds);
   };
 
-  const demoModalElement = demoModalOpen && (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto"
-      onClick={() => setDemoModalOpen(false)}
-      role="dialog"
-      aria-modal="true"
+  const demoDialogElement = (
+    <dialog
+      ref={dialogRef}
       aria-label="Book a Free Demo"
+      onClose={() => setDemoModalOpen(false)}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) setDemoModalOpen(false);
+      }}
+      className="m-auto w-full max-w-5xl max-h-[90dvh] rounded-[28px] bg-transparent p-0 backdrop:bg-[#0D133D]/65 backdrop:backdrop-blur-sm overscroll-contain open:block"
     >
-      <div
-        className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-[28px] shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative w-full rounded-[28px] overflow-y-auto max-h-[90dvh] shadow-2xl">
         <button
           type="button"
           onClick={() => setDemoModalOpen(false)}
           aria-label="Close demo modal"
-          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 flex items-center justify-center shadow-md transition cursor-pointer"
+          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#0D133D] flex items-center justify-center shadow-md transition cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -599,12 +588,12 @@ export default function CourseDetailPage() {
           }}
         />
       </div>
-    </div>
+    </dialog>
   );
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] text-[#0D133D] flex flex-col">
+      <div className="min-h-screen bg-white text-[#0D133D] flex flex-col">
         <TopBar />
         <Nav sticky />
         <main className="flex-1">
@@ -621,7 +610,7 @@ export default function CourseDetailPage() {
             </div>
           </div>
         </main>
-        {demoModalElement}
+        {demoDialogElement}
         <Footer />
       </div>
     );
@@ -633,29 +622,26 @@ export default function CourseDetailPage() {
         <TopBar />
         <Nav sticky />
         <main className="flex-1 flex items-center justify-center px-4 py-20">
-          <div className="relative overflow-hidden max-w-md w-full rounded-3xl bg-white border border-blue-200/80 shadow-xl p-8 text-center">
-            <CardPatternOverlay variant="showcase" accent="blue" />
-            <div className="relative z-10">
-              <div className="w-14 h-14 rounded-2xl bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center mx-auto mb-4">
-                <BookOpen className="h-7 w-7" />
-              </div>
-              <h1 className="text-2xl font-extrabold text-[#0D133D] mb-2">
-                Course Not Found
-              </h1>
-              <p className="text-sm text-slate-600 mb-7">
-                The course you are looking for does not exist or may have been unlisted.
-              </p>
-              <Link
-                href="/courses"
-                className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-sm font-bold shadow-lg transition-all"
-              >
-                <span>Browse All Courses</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+          <div className="max-w-md w-full rounded-3xl bg-white border border-slate-200 shadow-xl p-8 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center mx-auto mb-4">
+              <BookOpen className="h-7 w-7" />
             </div>
+            <h1 className="text-2xl font-extrabold text-[#0D133D] mb-2">
+              Course Not Found
+            </h1>
+            <p className="text-sm text-slate-600 mb-7">
+              The course you are looking for does not exist or may have been unlisted.
+            </p>
+            <Link
+              href="/courses"
+              className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-sm font-bold shadow-lg transition-all"
+            >
+              <span>Browse All Courses</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </main>
-        {demoModalElement}
+        {demoDialogElement}
         <Footer />
       </div>
     );
@@ -665,12 +651,6 @@ export default function CourseDetailPage() {
   const totalLessons =
     course.totalLectures ||
     sections.reduce((sum, s) => sum + (s.lessons?.length || 0), 0);
-
-  const totalFreeLessons = sections.reduce(
-    (acc, section) =>
-      acc + (section.lessons?.filter((l) => l.isFree)?.length || 0),
-    0
-  );
 
   const hasDiscount =
     Boolean(course.discountPrice) &&
@@ -687,7 +667,7 @@ export default function CourseDetailPage() {
   const displayPriceValue = course.discountPrice ?? course.price;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0D133D] font-sans antialiased overflow-x-clip selection:bg-[#0745F2] selection:text-white pb-24 lg:pb-0">
+    <div className="min-h-screen bg-white text-[#0D133D] font-sans antialiased overflow-x-clip selection:bg-[#0745F2] selection:text-white pb-24 lg:pb-0">
       {/* Global Scroll Progress Bar */}
       <motion.div
         style={{ scaleX }}
@@ -699,29 +679,24 @@ export default function CourseDetailPage() {
 
       <main>
         {/* ================================================================= */}
-        {/* PREMIUM COURSE LANDING HERO                                       */}
+        {/* 1. FLAGSHIP ROYAL BLUE HERO                                       */}
         {/* ================================================================= */}
-        <section className="relative bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white pt-10 pb-20 sm:pt-14 sm:pb-24 overflow-hidden">
+        <section className="relative bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white pt-10 pb-20 sm:pt-14 sm:pb-24 overflow-clip">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:44px_44px]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:48px_48px]"
           />
-          <motion.div
-            animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
-            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#38BDF8]/20 blur-3xl"
+            className="pointer-events-none absolute -top-28 -left-24 w-[420px] h-[420px] rounded-full bg-[#38BDF8]/20 blur-3xl"
           />
-          <motion.div
-            animate={{ x: [0, -25, 0], y: [0, 20, 0] }}
-            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 right-6 w-[400px] h-[400px] rounded-full bg-[#FFB800]/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-28 right-6 w-[380px] h-[380px] rounded-full bg-[#FFB800]/15 blur-3xl"
           />
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Breadcrumb & Share */}
-            <div className="flex items-center justify-between gap-4 mb-8 text-xs font-semibold text-blue-100/80">
+            <div className="flex items-center justify-between gap-4 mb-8 text-xs font-semibold text-blue-100/85">
               <nav
                 aria-label="Breadcrumb"
                 className="flex items-center gap-1.5 min-w-0 overflow-hidden whitespace-nowrap"
@@ -748,11 +723,10 @@ export default function CourseDetailPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Left Landing Headline & Dual CTAs */}
               <motion.div
-                initial={{ opacity: 0, y: 24 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.55 }}
                 className="lg:col-span-7 space-y-6"
               >
                 <div className="flex flex-wrap items-center gap-2">
@@ -788,7 +762,6 @@ export default function CourseDetailPage() {
                   </p>
                 </div>
 
-                {/* Primary & Demo Hero CTAs */}
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button
                     type="button"
@@ -811,7 +784,6 @@ export default function CourseDetailPage() {
                   </button>
                 </div>
 
-                {/* 4 Glassmorphic Metric Tiles */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                   <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-3">
                     <RatingStars rating={course.rating} tone="hero" />
@@ -848,7 +820,7 @@ export default function CourseDetailPage() {
                   <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-3">
                     <div className="flex items-center gap-1.5 text-[#FFE066] text-xs font-bold">
                       <BookOpen className="h-3.5 w-3.5" />
-                      <span>Curriculum</span>
+                      <span>Syllabus</span>
                     </div>
                     <p className="mt-1 text-sm font-extrabold text-white">
                       {totalLessons} Lessons
@@ -857,11 +829,10 @@ export default function CourseDetailPage() {
                 </div>
               </motion.div>
 
-              {/* Right 3D Tilt Media Card */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.94 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.7, delay: 0.1 }}
+                transition={{ duration: 0.6, delay: 0.08 }}
                 className="lg:col-span-5"
               >
                 <HeroMediaCard
@@ -870,6 +841,7 @@ export default function CourseDetailPage() {
                   activePreviewTitle={activePreviewTitle}
                   videoPlayerRef={videoPlayerRef}
                   onBookDemo={openDemoModal}
+                  prefersReducedMotion={prefersReducedMotion}
                 />
               </motion.div>
             </div>
@@ -877,10 +849,10 @@ export default function CourseDetailPage() {
         </section>
 
         {/* ================================================================= */}
-        {/* FLOATING VALUE PROPOSITION STRIP                                  */}
+        {/* 2. FLOATING TRUST HIGHLIGHTS                                      */}
         {/* ================================================================= */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
-          <div className="rounded-2xl bg-white border border-blue-100 shadow-xl p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_20px_50px_-15px_rgba(13,19,61,0.12)] p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { icon: Zap, title: "Live Mentor Sessions", sub: "Interactive doubt solving" },
               { icon: Briefcase, title: "Real Capstones", sub: "Portfolio-ready projects" },
@@ -890,7 +862,7 @@ export default function CourseDetailPage() {
               const Icon = item.icon;
               return (
                 <div key={item.title} className="flex items-center gap-3 p-2">
-                  <div className="w-11 h-11 rounded-xl bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#0745F2]/8 text-[#0745F2] flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
@@ -906,9 +878,9 @@ export default function CourseDetailPage() {
         </section>
 
         {/* ================================================================= */}
-        {/* STICKY SUB-NAVIGATION BAR                                         */}
+        {/* 3. STICKY EDITORIAL SUB-NAV                                       */}
         {/* ================================================================= */}
-        <div className="sticky top-[64px] z-30 mt-8 bg-white/95 backdrop-blur-md border-y border-slate-200/80 shadow-xs">
+        <div className="sticky top-[64px] z-30 mt-8 bg-white/95 backdrop-blur-md border-y border-slate-200/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 py-2.5 overflow-x-auto">
             <nav className="flex items-center gap-1.5">
               {SECTION_LINKS.map((s) => {
@@ -940,7 +912,7 @@ export default function CourseDetailPage() {
               <button
                 type="button"
                 onClick={openDemoModal}
-                className="px-4 py-1.5 rounded-full border border-[#0745F2]/30 text-[#0745F2] hover:bg-[#0745F2]/5 text-xs font-bold transition cursor-pointer"
+                className="px-4 py-1.5 rounded-full border border-slate-300 text-[#0D133D] hover:border-[#0745F2] hover:text-[#0745F2] text-xs font-bold transition cursor-pointer"
               >
                 Book Free Demo
               </button>
@@ -956,27 +928,21 @@ export default function CourseDetailPage() {
         </div>
 
         {/* ================================================================= */}
-        {/* MAIN CONTENT + STICKY SIDEBAR                                     */}
+        {/* 4. EDITORIAL CONTENT + STICKY ENROLLMENT RAIL                     */}
         {/* ================================================================= */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Left Content Column */}
-          <div className="lg:col-span-8 space-y-12">
-            {/* Overview / What You'll Learn */}
-            <motion.div
-              id="overview"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.55 }}
-              className="scroll-mt-36 rounded-3xl bg-white border border-blue-100 p-6 sm:p-8 shadow-sm"
-            >
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0745F2] mb-2">
-                <Sparkles className="w-4 h-4" />
-                <span>Course Outcomes</span>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-8 space-y-14">
+            {/* Overview */}
+            <div id="overview" className="scroll-mt-36 space-y-6">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0745F2]">
+                  Course Outcomes
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-[#0D133D] tracking-tight mt-1">
+                  What You&apos;ll Master
+                </h2>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-[#0D133D] mb-6">
-                What You&apos;ll Master
-              </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {(course.whatYouWillLearn?.length > 0
@@ -988,49 +954,42 @@ export default function CourseDetailPage() {
                       "Prepare for technical interviews with mock reviews",
                     ]
                 ).map((item, idx) => (
-                  <motion.div
+                  <div
                     key={idx}
-                    whileHover={{ y: -3 }}
-                    className="flex items-start gap-3 p-4 rounded-2xl bg-[#F8FAFF] border border-blue-100/80"
+                    className="flex items-start gap-3.5 p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 hover:border-[#0745F2]/35 transition-colors"
                   >
                     <CheckCircle2 className="w-5 h-5 text-[#0745F2] shrink-0 mt-0.5" />
-                    <span className="text-sm font-semibold text-[#0D133D] leading-snug">
+                    <span className="text-sm font-semibold text-[#0D133D] leading-relaxed">
                       {item}
                     </span>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
 
               {course.tags?.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-slate-100 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 pt-1">
                   {course.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-3 py-1 rounded-full bg-slate-100 text-xs font-bold text-[#0D133D]"
+                      className="px-3.5 py-1 rounded-full bg-[#0745F2]/6 border border-[#0745F2]/15 text-xs font-bold text-[#0745F2]"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
               )}
-            </motion.div>
+            </div>
 
-            {/* Curriculum Section */}
-            <motion.div
-              id="curriculum"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.55 }}
-              className="scroll-mt-36 rounded-3xl bg-white border border-blue-100 p-6 sm:p-8 shadow-sm"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <hr className="border-slate-200/80" />
+
+            {/* Curriculum */}
+            <div id="curriculum" className="scroll-mt-36 space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0745F2] mb-1">
-                    <BookOpen className="w-4 h-4" />
-                    <span>Detailed Syllabus</span>
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-[#0D133D]">
+                  <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0745F2]">
+                    Detailed Syllabus
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#0D133D] tracking-tight mt-1">
                     Program Curriculum
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -1043,7 +1002,7 @@ export default function CourseDetailPage() {
                   <button
                     type="button"
                     onClick={toggleAllSections}
-                    className="px-4 py-2 rounded-full bg-[#0745F2]/10 hover:bg-[#0745F2] text-[#0745F2] hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-slate-100 hover:bg-[#0745F2] text-[#0D133D] hover:text-white text-xs font-bold transition-colors cursor-pointer"
                   >
                     {allSectionsExpanded ? "Collapse All" : "Expand All"}
                   </button>
@@ -1063,12 +1022,12 @@ export default function CourseDetailPage() {
                     <AccordionItem
                       key={secId}
                       value={secId}
-                      className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] px-4 overflow-hidden"
+                      className="rounded-2xl border border-slate-200 bg-[#F8FAFC] px-5 overflow-hidden"
                     >
                       <AccordionTrigger className="hover:no-underline py-4">
-                        <div className="flex items-center gap-3 text-left">
-                          <span className="w-7 h-7 rounded-lg bg-[#0745F2] text-white text-xs font-black flex items-center justify-center shrink-0">
-                            {sIdx + 1}
+                        <div className="flex items-center gap-3.5 text-left">
+                          <span className="w-8 h-8 rounded-xl bg-[#0745F2] text-white text-xs font-black flex items-center justify-center shrink-0">
+                            {String(sIdx + 1).padStart(2, "0")}
                           </span>
                           <div>
                             <div className="text-sm sm:text-base font-extrabold text-[#0D133D]">
@@ -1086,7 +1045,7 @@ export default function CourseDetailPage() {
                             key={lesson._id || lIdx}
                             type="button"
                             onClick={() => handleLessonClick(lesson)}
-                            className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200/70 hover:border-[#0745F2]/40 transition text-left cursor-pointer"
+                            className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 hover:border-[#0745F2]/40 transition text-left cursor-pointer"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               {lesson.isFree ? (
@@ -1100,7 +1059,7 @@ export default function CourseDetailPage() {
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                               {lesson.isFree && (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
                                   Free Preview
                                 </span>
                               )}
@@ -1115,21 +1074,21 @@ export default function CourseDetailPage() {
                   );
                 })}
               </Accordion>
-            </motion.div>
+            </div>
+
+            <hr className="border-slate-200/80" />
 
             {/* Prerequisites */}
-            <motion.div
-              id="requirements"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.55 }}
-              className="scroll-mt-36 rounded-3xl bg-white border border-blue-100 p-6 sm:p-8 shadow-sm"
-            >
-              <h2 className="text-2xl font-black text-[#0D133D] mb-4">
-                Prerequisites &amp; Eligibility
-              </h2>
-              <ul className="space-y-3">
+            <div id="requirements" className="scroll-mt-36 space-y-4">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0745F2]">
+                  Before You Start
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-[#0D133D] tracking-tight mt-1">
+                  Prerequisites &amp; Eligibility
+                </h2>
+              </div>
+              <ul className="space-y-3 pt-1">
                 {course.requirements.map((req, idx) => (
                   <li
                     key={idx}
@@ -1140,19 +1099,15 @@ export default function CourseDetailPage() {
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
 
-            {/* Instructor Spotlight */}
-            <motion.div
+            {/* Lead Mentor Spotlight */}
+            <div
               id="instructor"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.55 }}
-              className="scroll-mt-36 rounded-3xl bg-gradient-to-br from-[#021982] to-[#0745F2] text-white p-6 sm:p-8 shadow-lg"
+              className="scroll-mt-36 rounded-3xl bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white p-7 sm:p-9 shadow-xl"
             >
               <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                <div className="w-16 h-16 rounded-2xl bg-[#FFB800] text-[#0D133D] flex items-center justify-center shrink-0 font-black text-2xl">
+                <div className="w-16 h-16 rounded-2xl bg-[#FFB800] text-[#0D133D] flex items-center justify-center shrink-0">
                   <GraduationCap className="w-8 h-8" />
                 </div>
                 <div>
@@ -1170,27 +1125,20 @@ export default function CourseDetailPage() {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             {/* Student Reviews */}
-            <motion.div
-              id="reviews"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.55 }}
-              className="scroll-mt-36 rounded-3xl bg-white border border-blue-100 p-6 sm:p-8 shadow-sm"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div id="reviews" className="scroll-mt-36 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-2xl font-black text-[#0D133D]">
-                    Student Outcomes &amp; Reviews
+                  <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#0745F2]">
+                    Verified Outcomes
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#0D133D] tracking-tight mt-1">
+                    Student Reviews
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                    Verified feedback from enrolled learners
-                  </p>
                 </div>
-                <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#F8FAFF] border border-blue-100">
+                <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#F8FAFC] border border-slate-200">
                   <RatingStars rating={course.rating} />
                   <span className="text-sm font-black text-[#0D133D]">
                     {Number(course.rating || 4.9).toFixed(1)} / 5.0
@@ -1203,7 +1151,7 @@ export default function CourseDetailPage() {
                   {reviews.slice(0, 4).map((rev, idx) => (
                     <div
                       key={rev._id || idx}
-                      className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-2"
+                      className="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-2.5"
                     >
                       <RatingStars rating={rev.rating || 5} />
                       <p className="text-sm text-slate-700 leading-relaxed">
@@ -1216,22 +1164,22 @@ export default function CourseDetailPage() {
                   ))}
                 </div>
               ) : (
-                <div className="p-5 rounded-2xl bg-[#F8FAFF] border border-blue-100 text-sm text-slate-600">
+                <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 text-sm text-slate-600">
                   Rated <strong className="text-[#0D133D]">{Number(course.rating || 4.9).toFixed(1)}/5</strong> by learners for hands-on projects, live mentorship, and placement readiness.
                 </div>
               )}
-            </motion.div>
+            </div>
           </div>
 
           {/* Right Sticky Conversion Card */}
-          <div className="lg:col-span-4">
-            <div className="sticky top-36 rounded-3xl bg-white border border-blue-200/80 shadow-[0_24px_60px_-15px_rgba(7,69,242,0.18)] p-6 space-y-5">
+          <aside className="lg:col-span-4 lg:sticky lg:top-32">
+            <div className="rounded-3xl bg-white border border-slate-200 shadow-[0_24px_60px_-15px_rgba(13,19,61,0.14)] p-6 sm:p-7 space-y-5">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-[#0745F2] mb-1">
-                  Program Fee
+                  Program Tuition
                 </div>
-                <div className="flex items-baseline gap-3">
-                  <span className="text-3xl font-black text-[#0D133D]">
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <span className="text-3xl sm:text-4xl font-black text-[#0D133D]">
                     {course.isFree
                       ? "Free"
                       : `${currencySymbol}${Number(displayPriceValue || 0).toLocaleString("en-IN")}`}
@@ -1265,14 +1213,14 @@ export default function CourseDetailPage() {
                 <button
                   type="button"
                   onClick={openDemoModal}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl border border-blue-200/90 bg-[#F8FAFF] hover:bg-[#EEF4FF] text-[#0D133D] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-slate-100 text-[#0D133D] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                 >
                   <PlayCircle className="w-4 h-4 text-[#0745F2]" />
                   <span>Book a Free Demo</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F4F7FF] border border-blue-200/70 text-xs text-slate-700">
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#F4F7FF] border border-blue-100 text-xs text-slate-700">
                 <ShieldCheck className="h-5 w-5 text-[#0745F2] shrink-0" />
                 <span>
                   <strong className="text-[#0D133D]">
@@ -1310,11 +1258,11 @@ export default function CourseDetailPage() {
                 </ul>
               </div>
             </div>
-          </div>
+          </aside>
         </section>
 
         {/* ================================================================= */}
-        {/* BOTTOM COURSE CONVERSION BANNER                                   */}
+        {/* 5. BOTTOM CONVERSION BANNER                                       */}
         {/* ================================================================= */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
           <div className="rounded-[28px] bg-gradient-to-r from-[#021982] via-[#0745F2] to-[#1D35EC] text-white p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl">
@@ -1366,7 +1314,7 @@ export default function CourseDetailPage() {
         </button>
       </div>
 
-      {demoModalElement}
+      {demoDialogElement}
       <Footer />
     </div>
   );

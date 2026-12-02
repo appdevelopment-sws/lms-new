@@ -58,6 +58,7 @@ export function usePlatformSettings() {
         : DEFAULT_SETTINGS.heroBanners,
     announcement: current.announcement || DEFAULT_SETTINGS.announcement,
     aboutTitle: current.aboutTitle || DEFAULT_SETTINGS.aboutTitle,
+    currency: current.currency || { code: "INR", symbol: "₹", position: "prefix" },
     aboutDescription: current.aboutDescription || DEFAULT_SETTINGS.aboutDescription,
     aboutVideoUrl: current.aboutVideoUrl || DEFAULT_SETTINGS.aboutVideoUrl,
     branding: {

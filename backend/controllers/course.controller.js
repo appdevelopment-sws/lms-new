@@ -373,7 +373,9 @@ const updateCourse = async (req, res) => {
     if (typeof req.body.isPublished !== "undefined") update.isPublished = req.body.isPublished === true || req.body.isPublished === "true";
     if (typeof req.body.certificateEnabled !== "undefined") update.certificateEnabled = req.body.certificateEnabled === true || req.body.certificateEnabled === "true";
     assignIfDefined("level", req.body.level);
-    assignIfDefined("language", req.body.language);
+    if (typeof req.body.language === "string" && req.body.language.trim()) {
+      update.language = req.body.language.trim();
+    }
     if (thumbnailUrl) update.thumbnail = thumbnailUrl;
     if (processedSections) update.sections = processedSections;
     if (typeof summaryQuiz !== "undefined") update.summaryQuiz = summaryQuiz;
@@ -593,7 +595,7 @@ const createCourse = async (req, res) => {
       summaryQuiz,
       totalDuration,
       level,
-      language,
+      language: typeof language === "string" && language.trim() ? language.trim() : "English",
       requirements: parsedRequirements,
       whatYouWillLearn: parsedOutcomes,
     });

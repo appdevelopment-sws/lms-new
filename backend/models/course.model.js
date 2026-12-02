@@ -266,7 +266,10 @@ const courseSchema = new mongoose.Schema(
 );
 
 // Add index for better search performance
-courseSchema.index({ title: "text", description: "text", tags: "text" });
+courseSchema.index(
+  { title: "text", description: "text", tags: "text" },
+  { language_override: "textLanguage" }
+);
 courseSchema.index({ category: 1, isPublished: 1 });
 courseSchema.index({ instructor: 1 });
 courseSchema.index({ slug: 1 });

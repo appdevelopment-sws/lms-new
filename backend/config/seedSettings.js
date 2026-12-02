@@ -9,7 +9,7 @@ async function seedSettings() {
       platformName: "My LMS",
       platformUrl: "",
       contactEmail: "support@example.com",
-      currency: { code: "USD", symbol: "$", name: "US Dollar", position: "prefix" },
+      currency: { code: "INR", symbol: "₹", name: "Indian Rupee", position: "prefix" },
       supportedCurrencies: ["USD", "EUR", "INR"],
       commissionPercent: 15,
       taxPercent: 0,

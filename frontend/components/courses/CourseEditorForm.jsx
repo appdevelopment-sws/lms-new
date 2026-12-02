@@ -23,6 +23,16 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { X, Plus, Trash2, Upload, Video, FileText, GripVertical, File } from "lucide-react";
 
+const SUPPORTED_LANGUAGES = ["English", "Spanish", "French", "German"];
+
+const normalizeLanguage = (value) => {
+  if (!value || typeof value !== "string") return "English";
+  const matched = SUPPORTED_LANGUAGES.find(
+    (lang) => lang.toLowerCase() === value.trim().toLowerCase()
+  );
+  return matched || "English";
+};
+
 export default function CourseEditorForm({
   basePath = "/admin/dashboard/courses",
 }) {
@@ -86,7 +96,7 @@ export default function CourseEditorForm({
     setDescription(currentCourse.description || "");
     setCategory(currentCourse.category?._id || currentCourse.category || "");
     setLevel(currentCourse.level || "beginner");
-    setLanguage(currentCourse.language || "English");
+    setLanguage(normalizeLanguage(currentCourse.language));
     setIsFree(!!currentCourse.isFree);
     setPrice(String(currentCourse.price ?? ""));
     setDiscountPrice(String(currentCourse.discountPrice ?? ""));
@@ -535,15 +545,21 @@ export default function CourseEditorForm({
 
                   <div className="space-y-2">
                     <Label>Language</Label>
-                    <Select value={language} onValueChange={setLanguage}>
+                    <Select
+                      value={language}
+                      onValueChange={(val) => {
+                        if (val) setLanguage(val);
+                      }}
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="English">English</SelectItem>
-                        <SelectItem value="Spanish">Spanish</SelectItem>
-                        <SelectItem value="French">French</SelectItem>
-                        <SelectItem value="German">German</SelectItem>
+                        {SUPPORTED_LANGUAGES.map((lang) => (
+                          <SelectItem key={lang} value={lang}>
+                            {lang}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
