@@ -1,5 +1,6 @@
 "use client";
 import { courseService } from "@/services/course.service";
+import { getMediaUrl } from "@/app/utils/getAssetsUrl";
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,11 +41,13 @@ const AllCategories = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", slug: "", description: "" });
+  const [form, setForm] = useState({ name: "", slug: "", description: "", icon: "" });
+  const [imageFile, setImageFile] = useState(null);
   const [slugEdited, setSlugEdited] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ id: null, name: "", slug: "", description: "" });
+  const [editForm, setEditForm] = useState({ id: null, name: "", slug: "", description: "", icon: "" });
+  const [editImageFile, setEditImageFile] = useState(null);
   const [editSlugEdited, setEditSlugEdited] = useState(false);
   const [editSubmitting, setEditSubmitting] = useState(false);
 
@@ -80,7 +83,8 @@ const AllCategories = () => {
 
   const startEdit = (cat) => {
     setError(null);
-    setEditForm({ id: cat._id || cat.id, name: cat.name || "", slug: cat.slug || "", description: cat.description || "" });
+    setEditForm({ id: cat._id || cat.id, name: cat.name || "", slug: cat.slug || "", description: cat.description || "", icon: cat.icon || "" });
+    setEditImageFile(null);
     setEditSlugEdited(false);
     setEditOpen(true);
   };
@@ -109,13 +113,24 @@ const AllCategories = () => {
     }
     try {
       setEditSubmitting(true);
-      await courseService.updateCategory(editForm.id, {
-        name: editForm.name.trim(),
-        slug: (editForm.slug?.trim() || slugify(editForm.name.trim())),
-        description: editForm.description?.trim() || "",
-      });
+      if (editImageFile) {
+        const fd = new FormData();
+        fd.append("name", editForm.name.trim());
+        fd.append("slug", editForm.slug?.trim() || slugify(editForm.name.trim()));
+        fd.append("description", editForm.description?.trim() || "");
+        fd.append("image", editImageFile);
+        await courseService.updateCategory(editForm.id, fd);
+      } else {
+        await courseService.updateCategory(editForm.id, {
+          name: editForm.name.trim(),
+          slug: editForm.slug?.trim() || slugify(editForm.name.trim()),
+          description: editForm.description?.trim() || "",
+          icon: editForm.icon?.trim() || "",
+        });
+      }
       setEditOpen(false);
-      setEditForm({ id: null, name: "", slug: "", description: "" });
+      setEditForm({ id: null, name: "", slug: "", description: "", icon: "" });
+      setEditImageFile(null);
       setEditSlugEdited(false);
       await reloadCategories();
     } catch (err) {
@@ -171,12 +186,23 @@ const AllCategories = () => {
       name: form.name.trim(),
       slug: (form.slug?.trim() || slugify(form.name.trim())),
       description: form.description?.trim() || "",
+      icon: form.icon?.trim() || "",
     };
     try {
       setSubmitting(true);
-      await courseService.createCategory(payload);
+      if (imageFile) {
+        const fd = new FormData();
+        fd.append("name", form.name.trim());
+        fd.append("slug", form.slug?.trim() || slugify(form.name.trim()));
+        fd.append("description", form.description?.trim() || "");
+        fd.append("image", imageFile);
+        await courseService.createCategory(fd);
+      } else {
+        await courseService.createCategory(payload);
+      }
       setOpen(false);
-      setForm({ name: "", slug: "", description: "" });
+      setForm({ name: "", slug: "", description: "", icon: "" });
+      setImageFile(null);
       setSlugEdited(false);
       await reloadCategories();
     } catch (err) {
@@ -243,6 +269,30 @@ const AllCategories = () => {
                   rows={3}
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="icon">Illustration / Image</Label>
+                <Input
+                  id="icon-file"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                  className="cursor-pointer"
+                />
+                <Input
+                  id="icon"
+                  name="icon"
+                  placeholder="Or paste image URL (/images/py.png)"
+                  value={form.icon}
+                  onChange={onChange}
+                />
+                {(imageFile || form.icon) && (
+                  <img
+                    src={imageFile ? URL.createObjectURL(imageFile) : getMediaUrl(form.icon)}
+                    alt="Category preview"
+                    className="w-12 h-12 object-contain rounded border p-1 bg-slate-50"
+                  />
+                )}
+              </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   Cancel
@@ -290,6 +340,30 @@ const AllCategories = () => {
                   onChange={onEditChange}
                   rows={3}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-icon">Illustration / Image</Label>
+                <Input
+                  id="edit-icon-file"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setEditImageFile(e.target.files?.[0] || null)}
+                  className="cursor-pointer"
+                />
+                <Input
+                  id="edit-icon"
+                  name="icon"
+                  placeholder="Or paste image URL (/images/py.png)"
+                  value={editForm.icon}
+                  onChange={onEditChange}
+                />
+                {(editImageFile || editForm.icon) && (
+                  <img
+                    src={editImageFile ? URL.createObjectURL(editImageFile) : getMediaUrl(editForm.icon)}
+                    alt="Category preview"
+                    className="w-12 h-12 object-contain rounded border p-1 bg-slate-50"
+                  />
+                )}
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>

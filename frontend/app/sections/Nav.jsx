@@ -92,11 +92,9 @@ const Navbar = ({ sticky = false }) => {
   };
 
   const links = [
-    { name: "On Campus", path: "/gallery" },
-    { name: "Masterclasses", path: "/#masterclasses" },
-    { name: "Free Resources", path: "/blog" },
-    { name: "Placements", path: "/career" },
-    { name: "Contact", path: "/contact" },
+    { name: "Placement", path: "/career" },
+    { name: "About Us", path: "/about" },
+    { name: "Contact Us", path: "/contact" },
   ];
 
   return (
@@ -137,15 +135,44 @@ const Navbar = ({ sticky = false }) => {
             <span className="font-[family-name:var(--font-display)] text-base sm:text-[18px] font-extrabold tracking-tight text-[#0D133D] leading-none">
               {displayBrand}
             </span>
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-[0.09em] mt-1">
-              Skill &amp; Career Institution
+            <span className="text-[10px] font-semibold text-slate-600 tracking-wide mt-1">
+              Learn • Practice • Build Career
             </span>
           </div>
         </Link>
 
-        {/* Centered Pill Navigation Rail (Desktop) */}
-        <div className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-100/80 border border-slate-200/80">
-          {/* Online Programs Mega-Menu Trigger */}
+        {/* Clean Horizontal Navigation (Desktop) */}
+        <div className="hidden lg:flex items-center gap-6">
+          <Link
+            href="/"
+            className={`relative py-1 text-sm font-semibold transition-colors ${
+              pathname === "/"
+                ? "text-[#7C3AED]"
+                : "text-[#0D133D] hover:text-[#7C3AED]"
+            }`}
+          >
+            <span>Home</span>
+            {pathname === "/" && (
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-[#7C3AED]"
+              />
+            )}
+          </Link>
+
+          <Link
+            href="/courses"
+            className={`inline-flex items-center gap-1 py-1 text-sm font-semibold transition-colors ${
+              pathname.startsWith("/courses")
+                ? "text-[#7C3AED]"
+                : "text-[#0D133D] hover:text-[#7C3AED]"
+            }`}
+          >
+            <span>Courses</span>
+            <ChevronDown className="w-3.5 h-3.5" />
+          </Link>
+
+          {/* Programs Mega-Menu Trigger */}
           <div
             className="relative"
             onMouseEnter={openProgramsHover}
@@ -157,13 +184,13 @@ const Navbar = ({ sticky = false }) => {
               onClick={() => setProgramsOpen((prev) => !prev)}
               aria-expanded={programsOpen}
               aria-controls="online-programs-menu"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2] ${
+              className={`inline-flex items-center gap-1 py-1 text-sm font-semibold transition-colors focus-visible:outline-none ${
                 programsOpen
-                  ? "bg-[#0745F2] text-white shadow-sm shadow-[#0745F2]/30"
-                  : "bg-white text-[#0D133D] hover:text-[#0745F2] shadow-xs border border-slate-200/70"
+                  ? "text-[#7C3AED]"
+                  : "text-[#0D133D] hover:text-[#7C3AED]"
               }`}
             >
-              <span>Online Programs</span>
+              <span>Programs</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-200 ${
                   programsOpen ? "rotate-180" : ""
@@ -266,17 +293,17 @@ const Navbar = ({ sticky = false }) => {
                 key={item.name}
                 href={item.path}
                 aria-current={active ? "page" : undefined}
-                className={`relative px-3.5 py-1.5 rounded-full text-[13px] tracking-[-0.01em] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2] ${
+                className={`relative py-1 text-sm font-semibold transition-colors ${
                   active
-                    ? "text-[#0745F2] bg-white font-bold shadow-xs"
-                    : "text-slate-600 hover:text-[#0D133D] hover:bg-white/70 font-medium"
+                    ? "text-[#7C3AED]"
+                    : "text-[#0D133D] hover:text-[#7C3AED]"
                 }`}
               >
                 <span>{item.name}</span>
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-3.5 h-[2px] rounded-full bg-[#0745F2]"
+                    className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-[#7C3AED]"
                   />
                 )}
               </Link>
@@ -287,19 +314,11 @@ const Navbar = ({ sticky = false }) => {
         {/* Right Actions */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
-            href="/user/login"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 text-[#0D133D] text-xs sm:text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2]"
-          >
-            <LogIn className="w-3.5 h-3.5 text-slate-500" />
-            <span>Login</span>
-          </Link>
-
-          <Link
             href="/admission"
-            className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0745F2] hover:bg-[#0535C4] text-white text-xs sm:text-[13px] font-semibold shadow-[0_6px_18px_-4px_rgba(7,69,242,0.45)] hover:shadow-[0_8px_22px_-4px_rgba(7,69,242,0.55)] hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2] focus-visible:ring-offset-2"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(124,58,237,0.45)] hover:-translate-y-0.5 transition-all duration-200"
           >
-            <span>Apply Now</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <span>Enquire Now</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
 

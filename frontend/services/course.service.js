@@ -22,7 +22,14 @@ export const courseService = {
     return response.data;
   },
   // Create a new category
-  createCategory: async ({ name, slug, description = "", icon }) => {
+  createCategory: async (data) => {
+    if (data instanceof FormData) {
+      const response = await axiosInstance.post(`/course/category`, data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      return response.data;
+    }
+    const { name, slug, description = "", icon } = data;
     const payload = { name, slug };
     if (description !== undefined) payload.description = description;
     if (icon !== undefined) payload.icon = icon;
@@ -30,7 +37,14 @@ export const courseService = {
     return response.data;
   },
   // Update an existing category
-  updateCategory: async (id, { name, slug, description, icon, isActive }) => {
+  updateCategory: async (id, data) => {
+    if (data instanceof FormData) {
+      const response = await axiosInstance.put(`/course/category/${id}`, data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      return response.data;
+    }
+    const { name, slug, description, icon, isActive } = data;
     const payload = {};
     if (name !== undefined) payload.name = name;
     if (slug !== undefined) payload.slug = slug;

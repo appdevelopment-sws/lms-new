@@ -684,6 +684,7 @@ const getAllCategories = async (req, res) => {
 const addNewCategory = async (req, res) => {
   try {
     const { name, slug, icon, description } = req.body;
+    const resolvedIcon = req.file ? `/uploads/${req.file.filename}` : icon;
 
     if (!name || !slug) {
       return res.status(400).json({ message: "Name and slug are required" });
@@ -697,7 +698,7 @@ const addNewCategory = async (req, res) => {
         .status(409)
         .json({ message: "Category with same name or slug already exists" });
     }
-    const newCategory = new CourseCategory({ name, slug, icon, description });
+    const newCategory = new CourseCategory({ name, slug, icon: resolvedIcon, description });
     await newCategory.save();
     res.status(201).json({
       message: "Category created successfully",
@@ -714,6 +715,7 @@ const updateCategory = async (req, res) => {
   try {
     const { id } = req.params;
     const { name, slug, description, icon, isActive } = req.body;
+    const resolvedIcon = req.file ? `/uploads/${req.file.filename}` : icon;
 
     // Ensure uniqueness for name/slug if they are being updated
     if (name || slug) {
@@ -733,7 +735,7 @@ const updateCategory = async (req, res) => {
 
     const updated = await CourseCategory.findByIdAndUpdate(
       id,
-      { name, slug, description, icon, isActive },
+      { name, slug, description, icon: resolvedIcon, isActive },
       { new: true, runValidators: true }
     );
     if (!updated) return res.status(404).json({ message: "Category not found" });

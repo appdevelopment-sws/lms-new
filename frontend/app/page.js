@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 import { toast } from "sonner";
 
 import Nav from "./sections/Nav";
@@ -64,6 +64,21 @@ export default function Home() {
   const [blogs, setBlogs] = useState(FALLBACK_BLOGS);
   const [submitting, setSubmitting] = useState(false);
   const [callbackSubmitted, setCallbackSubmitted] = useState(false);
+  const [showCallbackModal, setShowCallbackModal] = useState(false);
+
+  useEffect(() => {
+    if (callbackSubmitted) return;
+    if (typeof window !== "undefined" && sessionStorage.getItem("callbackPopupShown")) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setShowCallbackModal(true);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("callbackPopupShown", "1");
+      }
+    }, 15000);
+    return () => clearTimeout(timer);
+  }, [callbackSubmitted]);
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
@@ -167,9 +182,9 @@ export default function Home() {
           courses={courses}
           onRegisterBatch={(program) => scrollToCallback(program)}
         />
-        <MentorshipSpotlightSection
+        {/* <MentorshipSpotlightSection
           onRequestCallback={(program) => scrollToCallback(program)}
-        />
+        /> */}
 
 <HeroBridgeMarquee />
 
@@ -218,6 +233,39 @@ export default function Home() {
       </LandingChoreographer>
 
       <Footer />
+
+      {/* 15-Second Callback Popup Modal */}
+      {showCallbackModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto"
+          onClick={() => setShowCallbackModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Request a Callback"
+        >
+          <div
+            className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-[28px] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowCallbackModal(false)}
+              aria-label="Close callback popup"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 flex items-center justify-center shadow-md transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <CallbackSection
+              displayBrand={displayBrand}
+              formData={formData}
+              submitting={submitting}
+              submitted={callbackSubmitted}
+              onInputChange={handleInputChange}
+              onSubmit={handleCallbackSubmit}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Floating WhatsApp & Callback Pill */}
       <div className="fixed right-4 bottom-5 z-40 flex flex-col items-end gap-2.5">

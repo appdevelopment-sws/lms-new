@@ -62,11 +62,7 @@ const CallbackSection = forwardRef(function CallbackSection(
             />
 
             <div className="relative z-10 space-y-5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-100 backdrop-blur-md">
-                <PhoneCall className="w-3.5 h-3.5 text-[#FFE066]" />
-                <span>1-on-1 Career Guidance</span>
-              </span>
-
+             
               <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-[34px] font-extrabold leading-[1.15] tracking-tight">
                 Request a Callback from{" "}
                 <span className="text-[#FFE066]">{displayBrand}</span>
@@ -136,10 +132,7 @@ const CallbackSection = forwardRef(function CallbackSection(
                     Fill in your contact details and preferred program below.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#0745F2]/10 text-[#0745F2] text-[11px] font-bold">
-                  <Sparkles className="w-3 h-3" />
-                  <span>Fast Response</span>
-                </span>
+               
               </div>
 
               {submitted && (
