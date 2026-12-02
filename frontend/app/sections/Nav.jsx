@@ -14,7 +14,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
-import {
+import {  
   usePublicCatalog,
   getCategoryIcon,
   formatCoursePrice,
@@ -25,8 +25,10 @@ import { brandName } from "@/app/contants";
 const Navbar = ({ sticky = false }) => {
   const [open, setOpen] = useState(false);
   const [programsOpen, setProgramsOpen] = useState(false);
+  const [coursesOpen, setCoursesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const hoverTimerRef = useRef(null);
+  const coursesHoverTimerRef = useRef(null);
   const pathname = usePathname();
   const settings = usePlatformSettings();
   const { courses, categories, isLoading: catalogLoading } = usePublicCatalog();
@@ -60,11 +62,12 @@ const Navbar = ({ sticky = false }) => {
     const closeAll = () => {
       setOpen(false);
       setProgramsOpen(false);
+      setCoursesOpen(false);
     };
     const handleKeyDown = (e) => {
       if (e.key === "Escape") closeAll();
     };
-    if (open || programsOpen) {
+    if (open || programsOpen || coursesOpen) {
       document.addEventListener("click", closeAll);
       document.addEventListener("keydown", handleKeyDown);
     }
@@ -72,16 +75,18 @@ const Navbar = ({ sticky = false }) => {
       document.removeEventListener("click", closeAll);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, programsOpen]);
+  }, [open, programsOpen, coursesOpen]);
 
   useEffect(() => {
     return () => {
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+      if (coursesHoverTimerRef.current) clearTimeout(coursesHoverTimerRef.current);
     };
   }, []);
 
   const openProgramsHover = () => {
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    setCoursesOpen(false);
     setProgramsOpen(true);
   };
 
@@ -91,8 +96,20 @@ const Navbar = ({ sticky = false }) => {
     }, 140);
   };
 
+  const openCoursesHover = () => {
+    if (coursesHoverTimerRef.current) clearTimeout(coursesHoverTimerRef.current);
+    setProgramsOpen(false);
+    setCoursesOpen(true);
+  };
+
+  const closeCoursesHover = () => {
+    coursesHoverTimerRef.current = setTimeout(() => {
+      setCoursesOpen(false);
+    }, 140);
+  };
+
   const links = [
-    { name: "Placement", path: "/career" },
+    // { name: "Placement", path: "/career" },
     { name: "About Us", path: "/about" },
     { name: "Contact Us", path: "/contact" },
   ];
@@ -132,10 +149,10 @@ const Navbar = ({ sticky = false }) => {
           </div>
 
           <div className="flex flex-col">
-            <span className="font-[family-name:var(--font-display)] text-base sm:text-[18px] font-extrabold tracking-tight text-[#0D133D] leading-none">
+            <span className="font-[family-name:var(--font-display)] text-base sm:text-[18px] font-extrabold tracking-tight text-primary leading-none">
               {displayBrand}
             </span>
-            <span className="text-[10px] font-semibold text-slate-600 tracking-wide mt-1">
+            <span className="text-[10px] font-semibold text-indigo-700 tracking-wide mt-1">
               Learn • Practice • Build Career
             </span>
           </div>
@@ -160,17 +177,90 @@ const Navbar = ({ sticky = false }) => {
             )}
           </Link>
 
-          <Link
-            href="/courses"
-            className={`inline-flex items-center gap-1 py-1 text-sm font-semibold transition-colors ${
-              pathname.startsWith("/courses")
-                ? "text-primary"
-                : "text-[#0D133D] hover:text-primary"
-            }`}
+          {/* Courses Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={openCoursesHover}
+            onMouseLeave={closeCoursesHover}
+            onClick={(e) => e.stopPropagation()}
           >
-            <span>Courses</span>
-            <ChevronDown className="w-3.5 h-3.5" />
-          </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setProgramsOpen(false);
+                setCoursesOpen((prev) => !prev);
+              }}
+              aria-expanded={coursesOpen}
+              aria-controls="courses-dropdown-menu"
+              className={`inline-flex items-center gap-1 py-1 text-sm font-semibold transition-colors focus-visible:outline-none ${
+                pathname.startsWith("/courses") || coursesOpen
+                  ? "text-primary"
+                  : "text-[#0D133D] hover:text-primary"
+              }`}
+            >
+              <span>Courses</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  coursesOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {coursesOpen && (
+              <div
+                id="courses-dropdown-menu"
+                className="absolute left-0 top-full pt-3 z-50"
+              >
+                <div className="w-72 rounded-2xl bg-white/98 backdrop-blur-xl border border-slate-200/90 shadow-[0_24px_60px_-12px_rgba(13,19,61,0.18)] p-3">
+                  <div className="px-2 pb-2 mb-2 border-b border-slate-100 flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                      Course Categories
+                    </span>
+                    <Link
+                      href="/courses"
+                      onClick={() => setCoursesOpen(false)}
+                      className="text-xs font-bold text-[#0D133D] hover:text-primary inline-flex items-center gap-1"
+                    >
+                      <span>All</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+
+                  <div className="space-y-1 max-h-72 overflow-y-auto">
+                    {categories.length > 0 ? (
+                      categories.map((cat) => {
+                        const Icon = getCategoryIcon(cat.name);
+                        return (
+                          <Link
+                            key={cat._id || cat.name}
+                            href={`/courses?category=${encodeURIComponent(cat.name)}`}
+                            onClick={() => setCoursesOpen(false)}
+                            className="flex items-center gap-3 px-2.5 py-2 rounded-xl hover:bg-slate-50 transition-colors group"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <span className="text-xs font-bold text-[#0D133D] group-hover:text-primary truncate">
+                              {cat.name}
+                            </span>
+                          </Link>
+                        );
+                      })
+                    ) : (
+                      <Link
+                        href="/courses"
+                        onClick={() => setCoursesOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-50 text-xs font-bold text-primary"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        <span>Browse All Courses</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Programs Mega-Menu Trigger */}
           <div
@@ -313,13 +403,20 @@ const Navbar = ({ sticky = false }) => {
 
         {/* Right Actions */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
-          <Link
-            href="/admission"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-[#0535C4] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(7,69,242,0.45)] hover:-translate-y-0.5 transition-all duration-200"
+          <button
+            type="button"
+            onClick={() => {
+              if (pathname === "/") {
+                window.dispatchEvent(new CustomEvent("open-enquire-modal"));
+              } else {
+                window.location.href = "/?enquire=1";
+              }
+            }}
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-[#0535C4] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(7,69,242,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
           >
             <span>Enquire Now</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-          </Link>
+          </button>
         </div>
 
         {/* Mobile Menu Button */}

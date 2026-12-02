@@ -29,12 +29,15 @@ import {
   Eye,
   HelpCircle,
   PhoneCall,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import TopBar from "../../sections/TopBar";
 import Nav from "../../sections/Nav";
 import Footer from "../../sections/Footer";
 import CardPatternOverlay from "../../sections/landing/CardPatternOverlay";
+import CallbackSection from "../../sections/landing/CallbackSection";
+import { ContactServices } from "@/services/contact.service";
 import {
   Accordion,
   AccordionItem,
@@ -110,6 +113,16 @@ export default function CourseDetailPage() {
   const [previewVideoUrl, setPreviewVideoUrl] = useState("");
   const [activePreviewTitle, setActivePreviewTitle] = useState("");
   const [activeSection, setActiveSection] = useState("overview");
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
+  const [demoSubmitted, setDemoSubmitted] = useState(false);
+  const [demoForm, setDemoForm] = useState({
+    name: "",
+    mobile: "",
+    email: "",
+    course: "",
+    remarks: "",
+  });
 
   const videoPlayerRef = useRef(null);
   const currencySymbol = settings?.currency?.symbol || "₹";
@@ -460,7 +473,71 @@ export default function CourseDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        {demoModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto"
+          onClick={() => setDemoModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Book a Free Demo"
+        >
+          <div
+            className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-[28px] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setDemoModalOpen(false)}
+              aria-label="Close demo modal"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 flex items-center justify-center shadow-md transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <CallbackSection
+              isModal
+              displayBrand={brandName}
+              formData={demoForm}
+              submitting={demoSubmitting}
+              submitted={demoSubmitted}
+              onInputChange={(e) =>
+                setDemoForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+              }
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!demoForm.name.trim() || !demoForm.mobile.trim()) {
+                  toast.error("Please enter your name and mobile number.");
+                  return;
+                }
+                setDemoSubmitting(true);
+                try {
+                  const res = await ContactServices.createContact({
+                    name: demoForm.name.trim(),
+                    mobile: demoForm.mobile.trim(),
+                    email: demoForm.email.trim(),
+                    subject: `Demo Request: ${demoForm.course}`,
+                    course: demoForm.course,
+                    message: demoForm.remarks,
+                    type: "callback",
+                    source: "course_demo_modal",
+                  });
+                  if (res?.success) {
+                    setDemoSubmitted(true);
+                    toast.success("Demo request submitted! Our advisor will contact you soon.");
+                  } else {
+                    toast.error("Could not submit demo request. Please try again.");
+                  }
+                } catch {
+                  toast.error("Could not submit demo request. Please try again.");
+                } finally {
+                  setDemoSubmitting(false);
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <Footer />
       </div>
     );
   }
@@ -494,7 +571,71 @@ export default function CourseDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        {demoModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto"
+          onClick={() => setDemoModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Book a Free Demo"
+        >
+          <div
+            className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-[28px] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setDemoModalOpen(false)}
+              aria-label="Close demo modal"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 flex items-center justify-center shadow-md transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <CallbackSection
+              isModal
+              displayBrand={brandName}
+              formData={demoForm}
+              submitting={demoSubmitting}
+              submitted={demoSubmitted}
+              onInputChange={(e) =>
+                setDemoForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+              }
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!demoForm.name.trim() || !demoForm.mobile.trim()) {
+                  toast.error("Please enter your name and mobile number.");
+                  return;
+                }
+                setDemoSubmitting(true);
+                try {
+                  const res = await ContactServices.createContact({
+                    name: demoForm.name.trim(),
+                    mobile: demoForm.mobile.trim(),
+                    email: demoForm.email.trim(),
+                    subject: `Demo Request: ${demoForm.course}`,
+                    course: demoForm.course,
+                    message: demoForm.remarks,
+                    type: "callback",
+                    source: "course_demo_modal",
+                  });
+                  if (res?.success) {
+                    setDemoSubmitted(true);
+                    toast.success("Demo request submitted! Our advisor will contact you soon.");
+                  } else {
+                    toast.error("Could not submit demo request. Please try again.");
+                  }
+                } catch {
+                  toast.error("Could not submit demo request. Please try again.");
+                } finally {
+                  setDemoSubmitting(false);
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <Footer />
       </div>
     );
   }
@@ -1494,13 +1635,22 @@ export default function CourseDetailPage() {
                         <ArrowRight className="w-4 h-4" />
                       </button>
 
-                      <Link
-                        href="/contact"
-                        className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl border border-blue-200/90 bg-[#F8FAFF] hover:bg-[#EEF4FF] text-[#0D133D] text-xs sm:text-sm font-bold transition-colors"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDemoSubmitted(false);
+                          setDemoForm((prev) => ({
+                            ...prev,
+                            course: course.title || "",
+                            remarks: `I want to book a free demo for ${course.title || "this course"}.`,
+                          }));
+                          setDemoModalOpen(true);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl border border-blue-200/90 bg-[#F8FAFF] hover:bg-[#EEF4FF] text-[#0D133D] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                       >
-                        <PhoneCall className="w-4 h-4 text-[#0745F2]" />
-                        <span>Talk to Program Advisor</span>
-                      </Link>
+                        <PlayCircle className="w-4 h-4 text-[#0745F2]" />
+                        <span>Book a Free Demo</span>
+                      </button>
                     </div>
 
                     {/* Guarantee Banner */}
@@ -1619,6 +1769,70 @@ export default function CourseDetailPage() {
           </button>
         </div>
       </div>
+
+      {demoModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 overflow-y-auto"
+          onClick={() => setDemoModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Book a Free Demo"
+        >
+          <div
+            className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-[28px] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setDemoModalOpen(false)}
+              aria-label="Close demo modal"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 hover:text-slate-950 flex items-center justify-center shadow-md transition cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <CallbackSection
+              isModal
+              displayBrand={brandName}
+              formData={demoForm}
+              submitting={demoSubmitting}
+              submitted={demoSubmitted}
+              onInputChange={(e) =>
+                setDemoForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+              }
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!demoForm.name.trim() || !demoForm.mobile.trim()) {
+                  toast.error("Please enter your name and mobile number.");
+                  return;
+                }
+                setDemoSubmitting(true);
+                try {
+                  const res = await ContactServices.createContact({
+                    name: demoForm.name.trim(),
+                    mobile: demoForm.mobile.trim(),
+                    email: demoForm.email.trim(),
+                    subject: `Demo Request: ${demoForm.course}`,
+                    course: demoForm.course,
+                    message: demoForm.remarks,
+                    type: "callback",
+                    source: "course_demo_modal",
+                  });
+                  if (res?.success) {
+                    setDemoSubmitted(true);
+                    toast.success("Demo request submitted! Our advisor will contact you soon.");
+                  } else {
+                    toast.error("Could not submit demo request. Please try again.");
+                  }
+                } catch {
+                  toast.error("Could not submit demo request. Please try again.");
+                } finally {
+                  setDemoSubmitting(false);
+                }
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>

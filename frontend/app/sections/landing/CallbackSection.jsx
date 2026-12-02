@@ -18,7 +18,7 @@ import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { usePublicCatalog } from "@/hooks/usePublicCatalog";
 
 const CallbackSection = forwardRef(function CallbackSection(
-  { displayBrand, formData, submitting, submitted, onInputChange, onSubmit },
+  { displayBrand, formData, submitting, submitted, onInputChange, onSubmit, isModal = false },
   ref
 ) {
   const settings = usePlatformSettings();
@@ -36,20 +36,8 @@ const CallbackSection = forwardRef(function CallbackSection(
     return Array.from(base);
   }, [courses, formData.course]);
 
-  return (
-    <section
-      ref={ref}
-      id="callback-section"
-      className="relative py-16 sm:py-20 bg-[#F8FAFC] border-t border-slate-200/80 scroll-mt-24 overflow-hidden"
-    >
-      {/* Subtle architectural background grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(7,69,242,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(7,69,242,0.03)_1px,transparent_1px)] [background-size:48px_48px]"
-      />
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-[28px] overflow-hidden bg-white border border-blue-200/80 shadow-[0_28px_70px_-20px_rgba(2,25,130,0.24)] grid grid-cols-1 lg:grid-cols-12">
+  const cardContent = (
+    <div className="rounded-[28px] overflow-hidden bg-white border border-blue-200/80 shadow-[0_28px_70px_-20px_rgba(2,25,130,0.24)] grid grid-cols-1 lg:grid-cols-12">
           {/* Left Royal-Blue Brand & Guidance Panel */}
           <div className="lg:col-span-5 relative bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white p-7 sm:p-10 flex flex-col justify-between gap-8 overflow-hidden">
             <div
@@ -275,6 +263,23 @@ const CallbackSection = forwardRef(function CallbackSection(
             </div>
           </div>
         </div>
+  );
+
+  if (isModal) return cardContent;
+
+  return (
+    <section
+      ref={ref}
+      id="callback-section"
+      className="relative py-16 sm:py-20 bg-[#F8FAFC] border-t border-slate-200/80 scroll-mt-24 overflow-hidden"
+    >
+      {/* Subtle architectural background grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(7,69,242,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(7,69,242,0.03)_1px,transparent_1px)] [background-size:48px_48px]"
+      />
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {cardContent}
       </div>
     </section>
   );

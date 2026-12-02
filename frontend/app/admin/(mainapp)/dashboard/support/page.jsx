@@ -30,7 +30,8 @@ export default function SupportRequestsPage() {
     try {
       const res = await ContactServices.getContact();
       const result = res?.data || [];
-      setTickets(Array.isArray(result) ? result : result.data || []);
+      const list = Array.isArray(result) ? result : result.data || [];
+      setTickets(list.filter((item) => (item.type || "").toLowerCase() !== "callback"));
     } catch (error) {
       console.error(error);
       setTickets([]);

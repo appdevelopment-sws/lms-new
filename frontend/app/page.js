@@ -68,6 +68,20 @@ export default function Home() {
   const [showCallbackModal, setShowCallbackModal] = useState(false);
 
   useEffect(() => {
+    const handleOpenEnquire = () => setShowCallbackModal(true);
+    window.addEventListener("open-enquire-modal", handleOpenEnquire);
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("enquire") === "1") {
+        setShowCallbackModal(true);
+      }
+    }
+
+    return () => window.removeEventListener("open-enquire-modal", handleOpenEnquire);
+  }, []);
+
+  useEffect(() => {
     if (callbackSubmitted) return;
     if (typeof window !== "undefined" && sessionStorage.getItem("callbackPopupShown")) {
       return;
@@ -259,6 +273,7 @@ export default function Home() {
               <X className="w-5 h-5" />
             </button>
             <CallbackSection
+              isModal
               displayBrand={displayBrand}
               formData={formData}
               submitting={submitting}
