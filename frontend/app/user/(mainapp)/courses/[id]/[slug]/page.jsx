@@ -308,14 +308,18 @@ const CourseById = () => {
     };
   };
 
-  const renderStars = (rating = 0) => {
+  const renderStars = (rating = 0, tone = "light") => {
     return Array.from({ length: 5 }, (_, i) => (
       <Star
         key={i}
         className={`h-4 w-4 ${
           i < Math.floor(rating)
-            ? "text-neutral-100 fill-neutral-100"
-            : "text-neutral-600"
+            ? tone === "hero"
+              ? "text-[#FFE066] fill-[#FFE066]"
+              : "text-[#F59E0B] fill-[#F59E0B]"
+            : tone === "hero"
+            ? "text-white/25"
+            : "text-slate-200 fill-slate-200"
         }`}
       />
     ));
@@ -331,32 +335,37 @@ const CourseById = () => {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-[#090B0C] flex flex-col items-center justify-center text-white">
-        <div className="relative w-16 h-16">
-          <div className="absolute inset-0 rounded-full border-2 border-white/10 border-t-white animate-spin"></div>
-          <div className="absolute inset-2 rounded-full border-2 border-white/5 border-b-white/80 animate-spin [animation-duration:1.5s]"></div>
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
+        <div className="bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] py-16 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 animate-pulse">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="h-6 w-48 rounded-full bg-white/15" />
+              <div className="h-12 w-4/5 rounded-2xl bg-white/20" />
+              <div className="h-20 w-full max-w-xl rounded-2xl bg-white/10" />
+            </div>
+            <div className="lg:col-span-5">
+              <div className="aspect-video rounded-3xl bg-white/15 border border-white/20" />
+            </div>
+          </div>
         </div>
-        <p className="mt-6 text-xs uppercase tracking-widest text-neutral-400 font-mono">
-          Loading Course Specifications...
-        </p>
       </div>
     );
   }
 
   if (status === "failed") {
     return (
-      <div className="min-h-screen bg-[#090B0C] flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center p-8 rounded-2xl bg-neutral-900/60 border border-white/10 backdrop-blur-xl">
-          <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4 text-neutral-300">
-            <Info className="h-6 w-6" />
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center px-4">
+        <div className="max-w-md w-full text-center p-8 rounded-3xl bg-white border border-slate-200 shadow-xl">
+          <div className="w-14 h-14 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center mx-auto mb-4 text-red-600">
+            <Info className="h-7 w-7" />
           </div>
-          <h2 className="text-xl font-semibold text-white mb-2">
+          <h2 className="text-xl font-extrabold text-[#0D133D] mb-2">
             Unable to Retrieve Course
           </h2>
-          <p className="text-sm text-neutral-400 mb-6">{error || "The requested curriculum could not be loaded."}</p>
+          <p className="text-sm text-slate-600 mb-6">{error || "The requested curriculum could not be loaded."}</p>
           <Button
             onClick={() => router.push("/user/dashboard")}
-            className="w-full bg-white text-black hover:bg-neutral-200 font-medium"
+            className="w-full bg-[#0745F2] hover:bg-[#0D133D] text-white font-bold rounded-xl"
           >
             Return to Dashboard
           </Button>
@@ -367,20 +376,20 @@ const CourseById = () => {
 
   if (!currentCourse) {
     return (
-      <div className="min-h-screen bg-[#090B0C] flex items-center justify-center px-4">
-        <div className="max-w-md w-full text-center p-8 rounded-2xl bg-neutral-900/60 border border-white/10 backdrop-blur-xl">
-          <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4 text-neutral-300">
-            <BookOpen className="h-6 w-6" />
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center px-4">
+        <div className="max-w-md w-full text-center p-8 rounded-3xl bg-white border border-slate-200 shadow-xl">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto mb-4 text-[#0745F2]">
+            <BookOpen className="h-7 w-7" />
           </div>
-          <h2 className="text-xl font-semibold text-white mb-2">
+          <h2 className="text-xl font-extrabold text-[#0D133D] mb-2">
             Course Not Found
           </h2>
-          <p className="text-sm text-neutral-400 mb-6">
+          <p className="text-sm text-slate-600 mb-6">
             The course you are looking for does not exist or may have been unlisted.
           </p>
           <Button
             onClick={() => router.push("/user/dashboard")}
-            className="w-full bg-white text-black hover:bg-neutral-200 font-medium"
+            className="w-full bg-[#0745F2] hover:bg-[#0D133D] text-white font-bold rounded-xl"
           >
             Explore Available Courses
           </Button>
@@ -428,47 +437,49 @@ const CourseById = () => {
     sections.flatMap((s) => s.lessons || []).find((l) => l.isFree)?.videoUrl;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 font-sans selection:bg-neutral-900 selection:text-white">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0D133D] font-sans antialiased selection:bg-[#0745F2] selection:text-white pb-24 lg:pb-0">
       {/* ========================================================================= */}
-      {/* LUXURY MONOCHROME HERO SECTION */}
+      {/* PRAMIL ACADEMY ROYAL BLUE HERO SECTION */}
       {/* ========================================================================= */}
-      <section className="relative bg-[#090B0C] text-white pt-8 pb-14 md:pb-20 overflow-hidden border-b border-white/10">
-        {/* Subtle Geometric Ambient Grid Overlay */}
+      <section className="relative bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white pt-8 pb-14 md:pb-20 overflow-hidden">
+        {/* Subtle Geometric Grid Overlay */}
         <div
-          className="absolute inset-0 pointer-events-none opacity-[0.35]"
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none opacity-45"
           style={{
             backgroundImage:
               "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-            maskImage:
-              "radial-gradient(ellipse 80% 60% at 50% 25%, black 40%, transparent 100%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 80% 60% at 50% 25%, black 40%, transparent 100%)",
+            backgroundSize: "48px 48px",
           }}
         />
-
-        {/* Ambient Radial Spotlight */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-white/[0.03] rounded-full blur-[140px] pointer-events-none" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 -left-24 w-[420px] h-[420px] rounded-full bg-[#38BDF8]/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 right-6 w-[380px] h-[380px] rounded-full bg-[#FFB800]/20 blur-3xl"
+        />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb & Navigation */}
-          <div className="flex items-center justify-between gap-4 mb-8 text-xs font-mono uppercase tracking-widest text-neutral-400">
+          <div className="flex items-center justify-between gap-4 mb-8 text-xs font-semibold text-blue-100/85">
             <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
               <Link
                 href="/user/dashboard"
-                className="hover:text-white transition-colors"
+                className="hover:text-[#FFE066] transition-colors"
               >
                 Academy
               </Link>
-              <ChevronRight className="h-3 w-3 text-neutral-600 shrink-0" />
+              <ChevronRight className="h-3.5 w-3.5 text-blue-300/60 shrink-0" />
               <Link
                 href="/user/dashboard"
-                className="hover:text-white transition-colors"
+                className="hover:text-[#FFE066] transition-colors"
               >
                 {categoryName}
               </Link>
-              <ChevronRight className="h-3 w-3 text-neutral-600 shrink-0" />
-              <span className="text-neutral-200 truncate max-w-[200px] sm:max-w-xs">
+              <ChevronRight className="h-3.5 w-3.5 text-blue-300/60 shrink-0" />
+              <span className="text-white truncate max-w-[200px] sm:max-w-xs">
                 {currentCourse.title}
               </span>
             </div>
@@ -476,10 +487,10 @@ const CourseById = () => {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={handleShare}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 transition-all text-xs font-mono uppercase tracking-wider cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-all text-xs font-semibold backdrop-blur-md cursor-pointer"
                 title="Share Course"
               >
-                <Share2 className="h-3.5 w-3.5" />
+                <Share2 className="h-3.5 w-3.5 text-[#FFE066]" />
                 <span className="hidden sm:inline">Share</span>
               </button>
             </div>
@@ -490,74 +501,74 @@ const CourseById = () => {
             <div className="lg:col-span-7 space-y-6">
               {/* Status and Capability Badges */}
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/10 border border-white/15 text-white">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FFB800] text-[#0D133D] shadow-sm">
                   <Layers className="h-3 w-3" />
                   {currentCourse.level || "All Levels"}
                 </span>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/5 border border-white/10 text-neutral-300">
-                  <Globe className="h-3 w-3" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/20 text-white backdrop-blur-sm">
+                  <Globe className="h-3 w-3 text-[#FFE066]" />
                   {currentCourse.language || "English"}
                 </span>
 
                 {courseAccess?.hasAccess ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white text-black font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-sm">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                     Enrolled
                   </span>
                 ) : totalFreeLessons > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/5 border border-white/10 text-neutral-200">
-                    <Eye className="h-3 w-3 text-white" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/20 text-white backdrop-blur-sm">
+                    <Eye className="h-3 w-3 text-[#FFE066]" />
                     {totalFreeLessons} Free Previews
                   </span>
                 ) : null}
 
                 {currentCourse.certificateEnabled && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/5 border border-white/10 text-neutral-300">
-                    <Award className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/20 text-white backdrop-blur-sm">
+                    <Award className="h-3 w-3 text-[#FFE066]" />
                     Verified Certificate
                   </span>
                 )}
               </div>
 
-              {/* Course Title & High-Contrast Typography */}
+              {/* Course Title */}
               <div>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
                   {currentCourse.title}
                 </h1>
-                <p className="mt-4 text-base sm:text-lg text-neutral-300 font-normal leading-relaxed max-w-2xl">
+                <p className="mt-4 text-base sm:text-lg text-blue-100/90 font-normal leading-relaxed max-w-2xl">
                   {currentCourse.description}
                 </p>
               </div>
 
               {/* Course Metrics Ribbon */}
-              <div className="flex flex-wrap items-center gap-6 pt-2 text-sm text-neutral-400 font-mono border-t border-white/10">
+              <div className="flex flex-wrap items-center gap-6 pt-4 text-sm text-blue-100 border-t border-white/15">
                 <div className="flex items-center gap-2">
                   <div className="flex items-center">
-                    {renderStars(currentCourse?.rating?.average || 0)}
+                    {renderStars(currentCourse?.rating?.average || 5, "hero")}
                   </div>
                   <span className="font-bold text-white text-base">
                     {(currentCourse?.rating?.average || 5.0).toFixed(1)}
                   </span>
-                  <span className="text-neutral-500">
+                  <span className="text-blue-200/80">
                     ({currentCourse?.rating?.count || 0})
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-neutral-400" />
+                  <Users className="h-4 w-4 text-[#FFE066]" />
                   <span>
                     {(currentCourse?.enrolledUsers?.length || 0).toLocaleString()} learners
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-neutral-400" />
+                  <Clock className="h-4 w-4 text-[#FFE066]" />
                   <span>{formatDuration(currentCourse.totalDuration || 0)}</span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-neutral-400" />
+                  <Calendar className="h-4 w-4 text-[#FFE066]" />
                   <span>
                     Updated{" "}
                     {new Date(
@@ -573,19 +584,19 @@ const CourseById = () => {
               {/* Instructor Lead Byline */}
               {currentCourse.instructor && (
                 <div className="flex items-center gap-3 pt-2">
-                  <div className="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-sm font-semibold text-white uppercase font-mono">
+                  <div className="w-10 h-10 rounded-full bg-[#FFB800] text-[#0D133D] flex items-center justify-center text-sm font-extrabold uppercase shadow-md">
                     {currentCourse.instructor.name
                       ? currentCourse.instructor.name.charAt(0)
                       : "I"}
                   </div>
                   <div>
-                    <div className="text-xs uppercase font-mono tracking-wider text-neutral-400">
-                      Curated by
+                    <div className="text-[11px] uppercase font-bold tracking-wider text-blue-200/80">
+                      Mentor & Lead Faculty
                     </div>
-                    <div className="text-sm font-medium text-white">
+                    <div className="text-sm font-bold text-white">
                       {currentCourse.instructor.name || "Lead Faculty"}
                       {currentCourse.instructor.title && (
-                        <span className="text-neutral-400 font-normal ml-2">
+                        <span className="text-blue-100/80 font-normal ml-2">
                           · {currentCourse.instructor.title}
                         </span>
                       )}
@@ -597,73 +608,75 @@ const CourseById = () => {
 
             {/* Right Media Preview Flank */}
             <div className="lg:col-span-5" ref={videoPlayerRef}>
-              <div className="relative rounded-2xl overflow-hidden bg-neutral-900 border border-white/15 shadow-2xl shadow-black/80 group">
-                {currentVideoUrl ? (
-                  <div className="relative aspect-video bg-black">
-                    <VideoPlayer
-                      url={getMediaUrl(currentVideoUrl)}
-                      title={activePreviewTitle || currentCourse.title}
-                      className="w-full h-full object-cover"
-                    />
-                    {activePreviewTitle && (
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-20">
-                        <span className="px-2.5 py-1 rounded-md text-[11px] font-mono uppercase tracking-wider bg-black/75 backdrop-blur-md text-white border border-white/20">
-                          Now Playing: {activePreviewTitle}
+              <div className="relative rounded-3xl overflow-hidden bg-white/10 backdrop-blur-xl border border-white/25 p-2.5 shadow-[0_32px_70px_-15px_rgba(2,25,130,0.55)] group">
+                <div className="relative rounded-2xl overflow-hidden bg-[#0D133D]">
+                  {currentVideoUrl ? (
+                    <div className="relative aspect-video bg-[#0D133D]">
+                      <VideoPlayer
+                        url={getMediaUrl(currentVideoUrl)}
+                        title={activePreviewTitle || currentCourse.title}
+                        className="w-full h-full object-cover"
+                      />
+                      {activePreviewTitle && (
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-20">
+                          <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0D133D]/85 backdrop-blur-md text-white border border-white/20">
+                            Now Playing: {activePreviewTitle}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="relative aspect-video">
+                      {currentCourse.thumbnail ? (
+                        <Image
+                          unoptimized
+                          fill
+                          src={getMediaUrl(currentCourse.thumbnail)}
+                          alt={currentCourse.title}
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-[#021982] to-[#0D133D] flex items-center justify-center">
+                          <BookOpen className="h-12 w-12 text-blue-200/60" />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0D133D]/85 via-[#0D133D]/25 to-transparent" />
+
+                      {/* Central Play Trigger Button */}
+                      <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                        <button
+                          onClick={() => {
+                            const firstFree = sections
+                              .flatMap((s) => s.lessons || [])
+                              .find((l) => l.isFree);
+
+                            if (firstFree) {
+                              setPreviewVideoUrl(firstFree.videoUrl);
+                              setActivePreviewTitle(firstFree.title);
+                            } else {
+                              toast.info("Enroll in this course to start watching lessons.");
+                            }
+                          }}
+                          className="h-16 w-16 rounded-full bg-[#FFB800] text-[#0D133D] hover:bg-[#FFE066] transition-all transform hover:scale-110 flex items-center justify-center shadow-xl mb-3 cursor-pointer"
+                          aria-label="Preview Course"
+                        >
+                          <PlayCircle className="h-8 w-8 ml-0.5" />
+                        </button>
+                        <span className="px-4 py-1 rounded-full bg-white text-[#0D133D] text-xs font-extrabold shadow-lg">
+                          Watch Curriculum Preview
                         </span>
                       </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="relative aspect-video">
-                    {currentCourse.thumbnail ? (
-                      <Image
-                        unoptimized
-                        fill
-                        src={getMediaUrl(currentCourse.thumbnail)}
-                        alt={currentCourse.title}
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-neutral-800 to-neutral-950 flex items-center justify-center">
-                        <BookOpen className="h-12 w-12 text-neutral-600" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-
-                    {/* Central Play Trigger Button */}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
-                      <button
-                        onClick={() => {
-                          const firstFree = sections
-                            .flatMap((s) => s.lessons || [])
-                            .find((l) => l.isFree);
-
-                          if (firstFree) {
-                            setPreviewVideoUrl(firstFree.videoUrl);
-                            setActivePreviewTitle(firstFree.title);
-                          } else {
-                            toast.info("Enroll in this course to start watching lessons.");
-                          }
-                        }}
-                        className="h-16 w-16 rounded-full bg-white text-black hover:bg-neutral-200 transition-all transform hover:scale-110 flex items-center justify-center shadow-xl mb-3 cursor-pointer"
-                        aria-label="Preview Course"
-                      >
-                        <PlayCircle className="h-8 w-8 ml-0.5" />
-                      </button>
-                      <span className="text-xs font-mono uppercase tracking-widest text-neutral-200 font-semibold drop-shadow">
-                        Watch Curriculum Preview
-                      </span>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Bottom Media Bar */}
-                <div className="p-4 bg-neutral-950/90 border-t border-white/10 flex items-center justify-between text-xs font-mono text-neutral-400">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-white" />
-                    <span>HD 1080p Studio Architecture</span>
+                  {/* Bottom Media Bar */}
+                  <div className="px-4 py-3 bg-[#0D133D]/90 border-t border-white/10 flex items-center justify-between text-xs font-medium text-blue-100">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-3.5 w-3.5 text-[#FFB800]" />
+                      <span>HD Video Lessons</span>
+                    </div>
+                    <span className="text-[#FFE066] font-semibold">Full Lifetime Access</span>
                   </div>
-                  <span>Full Lifetime Access</span>
                 </div>
               </div>
             </div>
@@ -672,12 +685,12 @@ const CourseById = () => {
       </section>
 
       {/* ========================================================================= */}
-      {/* STICKY LUXURY SUB-NAV BAR */}
+      {/* STICKY SUB-NAV BAR */}
       {/* ========================================================================= */}
-      <div className="sticky top-16 z-30 bg-[#FAF9F6]/90 backdrop-blur-xl border-b border-neutral-200">
+      <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
-            <nav className="flex space-x-8 text-sm font-medium">
+          <div className="flex items-center justify-between h-14 overflow-x-auto">
+            <nav className="flex space-x-7 text-sm font-medium shrink-0">
               {[
                 { id: "overview", label: "Overview" },
                 { id: "curriculum", label: "Curriculum" },
@@ -694,22 +707,28 @@ const CourseById = () => {
                       el.scrollIntoView({ behavior: "smooth", block: "start" });
                     }
                   }}
-                  className={`relative py-4 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                  className={`relative py-4 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
                     activeTab === tab.id
-                      ? "text-black font-bold"
-                      : "text-neutral-500 hover:text-black"
+                      ? "text-[#0745F2]"
+                      : "text-slate-500 hover:text-[#0D133D]"
                   }`}
                 >
                   {tab.label}
                   {activeTab === tab.id && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-black" />
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0745F2] rounded-full" />
                   )}
                 </button>
               ))}
             </nav>
 
-            <div className="hidden md:flex items-center gap-4">
-              <span className="text-xs font-mono text-neutral-500 uppercase">
+            <div className="hidden md:flex items-center gap-4 shrink-0">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                  courseAccess?.hasAccess
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-blue-50 text-[#0745F2] border border-blue-200"
+                }`}
+              >
                 {courseAccess?.hasAccess ? "Status: Enrolled" : "Admission Open"}
               </span>
             </div>
@@ -720,48 +739,48 @@ const CourseById = () => {
       {/* ========================================================================= */}
       {/* MAIN BODY: CURRICULUM, OVERVIEW & STICKY CHECKOUT SIDEBAR */}
       {/* ========================================================================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Main Course Content Flank (8 Cols) */}
-          <div className="lg:col-span-8 space-y-12">
+          <div className="lg:col-span-8 space-y-8">
             {/* Overview / What You'll Learn Section */}
             <section
               id="overview"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
+              className="scroll-mt-36 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm"
             >
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-neutral-100">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
+                  <div className="h-9 w-9 rounded-xl bg-blue-50 text-[#0745F2] border border-blue-100 flex items-center justify-center font-bold text-sm">
                     ✓
                   </div>
-                  <h2 className="text-xl font-bold tracking-tight text-neutral-950">
+                  <h2 className="text-xl font-extrabold tracking-tight text-[#0D133D]">
                     What You Will Master
                   </h2>
                 </div>
-                <span className="text-xs font-mono uppercase tracking-widest text-neutral-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {whatYouWillLearn.length} Core Objectives
                 </span>
               </div>
 
               {whatYouWillLearn.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {whatYouWillLearn.map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-3 p-3.5 rounded-xl bg-neutral-50/80 border border-neutral-100/80 hover:border-neutral-300 transition-colors"
+                      className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 hover:border-blue-200 transition-colors"
                     >
-                      <div className="mt-0.5 w-5 h-5 rounded-full bg-neutral-950 text-white flex items-center justify-center shrink-0">
+                      <div className="mt-0.5 w-5 h-5 rounded-full bg-[#0745F2] text-white flex items-center justify-center shrink-0">
                         <Check className="h-3 w-3 stroke-[3]" />
                       </div>
-                      <span className="text-sm text-neutral-700 leading-relaxed font-normal">
+                      <span className="text-sm text-slate-700 leading-relaxed font-medium">
                         {item}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-neutral-500">
-                  Comprehensive syllabus modules covering core principles and applied development.
+                <p className="text-sm text-slate-500">
+                  Comprehensive syllabus modules covering core principles and applied problem solving.
                 </p>
               )}
             </section>
@@ -769,19 +788,19 @@ const CourseById = () => {
             {/* Course Curriculum Syllabus Section */}
             <section
               id="curriculum"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
+              className="scroll-mt-36 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-neutral-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
                 <div>
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
+                    <div className="h-9 w-9 rounded-xl bg-blue-50 text-[#0745F2] border border-blue-100 flex items-center justify-center">
                       <BookOpen className="h-4 w-4" />
                     </div>
-                    <h2 className="text-xl font-bold tracking-tight text-neutral-950">
+                    <h2 className="text-xl font-extrabold tracking-tight text-[#0D133D]">
                       Curriculum Syllabus
                     </h2>
                   </div>
-                  <p className="mt-1 text-xs font-mono text-neutral-500 uppercase tracking-wider">
+                  <p className="mt-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     {sections.length} Sections · {totalLessons} Lessons ·{" "}
                     {formatDuration(currentCourse.totalDuration || 0)} Total Duration
                   </p>
@@ -791,7 +810,7 @@ const CourseById = () => {
                   variant="outline"
                   size="sm"
                   onClick={toggleAllSections}
-                  className="self-start sm:self-auto text-xs font-mono uppercase tracking-wider border-neutral-300 hover:bg-neutral-100 cursor-pointer"
+                  className="self-start sm:self-auto text-xs font-bold border-slate-200 text-[#0D133D] hover:bg-blue-50 hover:text-[#0745F2] hover:border-blue-200 cursor-pointer"
                 >
                   {openSections.length === sections.length
                     ? "Collapse All"
@@ -817,18 +836,18 @@ const CourseById = () => {
                     <AccordionItem
                       key={section._id || sIdx}
                       value={section._id}
-                      className="border border-neutral-200 rounded-xl overflow-hidden data-[state=open]:border-neutral-900 transition-colors"
+                      className="border border-slate-200 rounded-xl overflow-hidden data-[state=open]:border-[#0745F2]/50 transition-colors"
                     >
-                      <AccordionTrigger className="px-6 py-4 bg-neutral-50 hover:bg-neutral-100/80 transition-colors hover:no-underline">
+                      <AccordionTrigger className="px-5 py-4 bg-slate-50/80 hover:bg-blue-50/50 transition-colors hover:no-underline">
                         <div className="flex items-center gap-4 text-left w-full pr-4">
-                          <span className="w-8 h-8 rounded-lg bg-neutral-950 text-white flex items-center justify-center text-xs font-mono font-bold shrink-0">
+                          <span className="w-8 h-8 rounded-lg bg-[#0D133D] text-[#FFB800] flex items-center justify-center text-xs font-extrabold shrink-0">
                             {String(sIdx + 1).padStart(2, "0")}
                           </span>
                           <div className="flex-1 min-w-0">
-                            <h3 className="text-sm font-semibold text-neutral-950 truncate">
+                            <h3 className="text-sm font-bold text-[#0D133D] truncate">
                               {section.title}
                             </h3>
-                            <span className="text-xs font-mono text-neutral-500 uppercase tracking-wider">
+                            <span className="text-xs font-medium text-slate-500">
                               {sectionLessons.length} Lessons ·{" "}
                               {formatDuration(sectionDuration)}
                             </span>
@@ -836,7 +855,7 @@ const CourseById = () => {
                         </div>
                       </AccordionTrigger>
 
-                      <AccordionContent className="px-6 pt-2 pb-4 bg-white divide-y divide-neutral-100">
+                      <AccordionContent className="px-5 pt-2 pb-4 bg-white divide-y divide-slate-100">
                         {sectionLessons.map((lesson, lIdx) => {
                           const isAccessible =
                             lesson.isFree || courseAccess?.hasAccess;
@@ -847,26 +866,26 @@ const CourseById = () => {
                             <div
                               key={lesson._id || lIdx}
                               onClick={() => handleLessonClick(lesson)}
-                              className={`flex items-center justify-between py-3 px-3 rounded-lg transition-all duration-200 ${
+                              className={`flex items-center justify-between py-3 px-3 rounded-xl transition-all duration-200 ${
                                 isAccessible
                                   ? isSelected
-                                    ? "bg-neutral-950 text-white"
-                                    : "hover:bg-neutral-50 cursor-pointer text-neutral-900"
-                                  : "hover:bg-neutral-50 cursor-not-allowed opacity-60 text-neutral-500"
+                                    ? "bg-[#0745F2] text-white shadow-sm"
+                                    : "hover:bg-blue-50/70 cursor-pointer text-[#0D133D]"
+                                  : "hover:bg-slate-50 cursor-not-allowed opacity-65 text-slate-500"
                               }`}
                             >
                               <div className="flex items-center gap-3 min-w-0 pr-4">
                                 <div
-                                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                                     isSelected
-                                      ? "bg-white text-black"
+                                      ? "bg-white text-[#0745F2]"
                                       : isAccessible
-                                      ? "bg-neutral-100 text-neutral-900"
-                                      : "bg-neutral-100 text-neutral-400"
+                                      ? "bg-blue-50 text-[#0745F2]"
+                                      : "bg-slate-100 text-slate-400"
                                   }`}
                                 >
                                   {isAccessible ? (
-                                    <PlayCircle className="h-3.5 w-3.5" />
+                                    <PlayCircle className="h-4 w-4" />
                                   ) : (
                                     <Lock className="h-3.5 w-3.5" />
                                   )}
@@ -876,8 +895,8 @@ const CourseById = () => {
                                   <span
                                     className={`text-sm truncate block ${
                                       isSelected
-                                        ? "font-semibold text-white"
-                                        : "font-medium text-neutral-900"
+                                        ? "font-bold text-white"
+                                        : "font-semibold text-[#0D133D]"
                                     }`}
                                   >
                                     {lesson.title}
@@ -887,13 +906,13 @@ const CourseById = () => {
 
                               <div className="flex items-center gap-3 shrink-0">
                                 {lesson.isFree && !courseAccess?.hasAccess && (
-                                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-neutral-900 text-white font-semibold">
+                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     Free Preview
                                   </span>
                                 )}
                                 <span
-                                  className={`text-xs font-mono ${
-                                    isSelected ? "text-neutral-300" : "text-neutral-500"
+                                  className={`text-xs font-medium ${
+                                    isSelected ? "text-blue-100" : "text-slate-500"
                                   }`}
                                 >
                                   {formatDuration(lesson.duration || 0)}
@@ -912,13 +931,13 @@ const CourseById = () => {
             {/* Prerequisites & Requirements Section */}
             <section
               id="requirements"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
+              className="scroll-mt-36 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm"
             >
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-neutral-100">
-                <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div className="h-9 w-9 rounded-xl bg-amber-50 text-[#F59E0B] border border-amber-100 flex items-center justify-center">
                   <Shield className="h-4 w-4" />
                 </div>
-                <h2 className="text-xl font-bold tracking-tight text-neutral-950">
+                <h2 className="text-xl font-extrabold tracking-tight text-[#0D133D]">
                   Prerequisites & Requirements
                 </h2>
               </div>
@@ -927,15 +946,15 @@ const CourseById = () => {
                 <ul className="space-y-3">
                   {requirements.map((req, idx) => (
                     <li key={idx} className="flex items-start gap-3">
-                      <div className="w-1.5 h-1.5 rounded-full bg-neutral-900 mt-2 shrink-0"></div>
-                      <span className="text-sm text-neutral-700 leading-relaxed font-normal">
+                      <div className="w-2 h-2 rounded-full bg-[#0745F2] mt-2 shrink-0"></div>
+                      <span className="text-sm text-slate-700 leading-relaxed font-medium">
                         {req}
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-neutral-600">
+                <p className="text-sm text-slate-600">
                   Basic computer literacy and a motivated mindset. No prior advanced domain experience required.
                 </p>
               )}
@@ -945,19 +964,19 @@ const CourseById = () => {
             {currentCourse.instructor && (
               <section
                 id="instructor"
-                className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
+                className="scroll-mt-36 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm"
               >
-                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-neutral-100">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
+                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                  <div className="h-9 w-9 rounded-xl bg-blue-50 text-[#0745F2] border border-blue-100 flex items-center justify-center">
                     <Users className="h-4 w-4" />
                   </div>
-                  <h2 className="text-xl font-bold tracking-tight text-neutral-950">
+                  <h2 className="text-xl font-extrabold tracking-tight text-[#0D133D]">
                     Lead Instructor
                   </h2>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-start gap-6">
-                  <div className="w-20 h-20 rounded-2xl bg-neutral-950 text-white flex items-center justify-center text-2xl font-bold font-mono shrink-0 shadow-md">
+                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#0D133D] to-[#0745F2] text-[#FFB800] flex items-center justify-center text-2xl font-extrabold shrink-0 shadow-md">
                     {currentCourse.instructor.name
                       ? currentCourse.instructor.name.charAt(0)
                       : "I"}
@@ -965,21 +984,21 @@ const CourseById = () => {
 
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-bold text-neutral-950">
+                      <h3 className="text-lg font-extrabold text-[#0D133D]">
                         {currentCourse.instructor.name || "Senior Faculty"}
                       </h3>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-neutral-100 text-neutral-700">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-50 text-[#0745F2] border border-blue-200">
                         Verified
                       </span>
                     </div>
 
-                    <p className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      {currentCourse.instructor.title || "Distinguished Technical Educator"}
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      {currentCourse.instructor.title || "Distinguished Faculty"}
                     </p>
 
-                    <p className="text-sm text-neutral-600 leading-relaxed pt-2">
+                    <p className="text-sm text-slate-600 leading-relaxed pt-1">
                       {currentCourse.instructor.bio ||
-                        "Devoted to conceptual clarity, rigorous pedagogical structure, and empowering students to achieve mastery in core engineering and development."}
+                        "Devoted to conceptual clarity, rigorous pedagogical structure, and empowering students to achieve mastery."}
                     </p>
                   </div>
                 </div>
@@ -989,14 +1008,14 @@ const CourseById = () => {
             {/* Student Reviews Section */}
             <section
               id="reviews"
-              className="scroll-mt-36 p-8 rounded-2xl bg-white border border-neutral-200 shadow-sm"
+              className="scroll-mt-36 p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-neutral-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white flex items-center justify-center font-mono text-xs">
-                    <Star className="h-4 w-4" />
+                  <div className="h-9 w-9 rounded-xl bg-amber-50 text-[#F59E0B] border border-amber-100 flex items-center justify-center">
+                    <Star className="h-4 w-4 fill-amber-400" />
                   </div>
-                  <h2 className="text-xl font-bold tracking-tight text-neutral-950">
+                  <h2 className="text-xl font-extrabold tracking-tight text-[#0D133D]">
                     Student Reviews & Feedback
                   </h2>
                 </div>
@@ -1005,29 +1024,29 @@ const CourseById = () => {
                   <div className="flex items-center">
                     {renderStars(currentCourse?.rating?.average || 5.0)}
                   </div>
-                  <span className="text-2xl font-bold text-neutral-950 font-mono">
+                  <span className="text-2xl font-extrabold text-[#0D133D]">
                     {(currentCourse?.rating?.average || 5.0).toFixed(1)}
                   </span>
-                  <span className="text-xs text-neutral-500 font-mono uppercase">
+                  <span className="text-xs text-slate-500 font-bold uppercase">
                     / 5.0 Rating
                   </span>
                 </div>
               </div>
 
               {reviews.length > 0 ? (
-                <div className="space-y-6 divide-y divide-neutral-100">
+                <div className="space-y-6 divide-y divide-slate-100">
                   {reviews.map((rev) => (
                     <div key={rev.id || rev._id} className="pt-6 first:pt-0">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-neutral-900 text-white flex items-center justify-center text-xs font-mono font-bold">
+                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#0745F2] to-[#0D133D] text-white flex items-center justify-center text-xs font-bold">
                             {rev.user?.name ? rev.user.name.charAt(0) : "S"}
                           </div>
                           <div>
-                            <h4 className="text-sm font-semibold text-neutral-900">
+                            <h4 className="text-sm font-bold text-[#0D133D]">
                               {rev.user?.name || "Verified Student"}
                             </h4>
-                            <span className="text-[11px] text-neutral-500 font-mono">
+                            <span className="text-[11px] text-slate-500">
                               {new Date(rev.date || rev.createdAt || Date.now()).toLocaleDateString("en-US", {
                                 month: "short",
                                 day: "numeric",
@@ -1042,19 +1061,19 @@ const CourseById = () => {
                         </div>
                       </div>
 
-                      <p className="text-sm text-neutral-700 leading-relaxed font-normal">
+                      <p className="text-sm text-slate-700 leading-relaxed">
                         {rev.comment}
                       </p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-10 bg-neutral-50 rounded-xl border border-neutral-100">
-                  <Star className="h-8 w-8 text-neutral-400 mx-auto mb-2" />
-                  <p className="text-sm font-medium text-neutral-800">
+                <div className="text-center py-10 bg-slate-50 rounded-2xl border border-slate-200/70">
+                  <Star className="h-8 w-8 text-amber-400 mx-auto mb-2" />
+                  <p className="text-sm font-bold text-[#0D133D]">
                     Be the First to Review
                   </p>
-                  <p className="text-xs text-neutral-500 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     Enroll now and share your academic feedback with the community.
                   </p>
                 </div>
@@ -1066,23 +1085,23 @@ const CourseById = () => {
           {/* STICKY DESKTOP CHECKOUT & SPECIFICATION SIDEBAR (4 Cols) */}
           {/* ===================================================================== */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="sticky top-28 rounded-2xl bg-white border border-neutral-200 shadow-xl overflow-hidden">
+            <div className="sticky top-28 rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden">
               {/* Header Pricing Box */}
-              <div className="p-6 bg-[#090B0C] text-white border-b border-white/10">
+              <div className="p-6 bg-gradient-to-br from-[#021982] to-[#0745F2] text-white">
                 <div className="flex items-baseline justify-between">
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex items-baseline gap-2.5">
                     {currentCourse.isFree || currentCourse.price === 0 ? (
-                      <span className="text-3xl font-extrabold tracking-tight font-mono text-white">
+                      <span className="text-3xl font-extrabold tracking-tight text-white">
                         FREE
                       </span>
                     ) : (
                       <>
-                        <span className="text-3xl font-extrabold tracking-tight font-mono text-white">
+                        <span className="text-3xl font-extrabold tracking-tight text-white">
                           {currencySymbol}
                           {(currentCourse.discountPrice ?? currentCourse.price)?.toLocaleString()}
                         </span>
                         {hasDiscount && (
-                          <span className="text-sm font-mono text-neutral-400 line-through">
+                          <span className="text-sm text-blue-200/80 line-through">
                             {currencySymbol}
                             {currentCourse.price?.toLocaleString()}
                           </span>
@@ -1092,66 +1111,66 @@ const CourseById = () => {
                   </div>
 
                   {hasDiscount && (
-                    <span className="px-2.5 py-1 rounded text-xs font-mono uppercase tracking-wider bg-white text-black font-bold">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#FFB800] text-[#0D133D]">
                       Save {discountPercentage}%
                     </span>
                   )}
                 </div>
 
-                <p className="mt-2 text-xs font-mono text-neutral-400 uppercase tracking-wider">
+                <p className="mt-2 text-xs font-medium text-blue-100/90">
                   Guaranteed full lifetime access & updates
                 </p>
               </div>
 
               {/* Action Buttons & Features */}
-              <div className="p-6 space-y-6">
+              <div className="p-6 space-y-5">
                 <Button
                   onClick={buttonProps.onClick}
                   disabled={buttonProps.disabled}
                   size="lg"
-                  className="w-full bg-neutral-950 hover:bg-neutral-800 text-white font-semibold py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm font-mono uppercase tracking-wider cursor-pointer"
+                  className="w-full bg-[#0745F2] hover:bg-[#0D133D] text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-600/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-sm uppercase tracking-wider cursor-pointer"
                 >
                   {buttonProps.text}
                 </Button>
 
                 {/* Guarantee Banner */}
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-neutral-50 border border-neutral-100 text-xs text-neutral-600">
-                  <ShieldCheck className="h-5 w-5 text-neutral-900 shrink-0" />
+                <div className="flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 text-xs text-slate-700">
+                  <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0" />
                   <span>
-                    <strong>30-Day Money-Back Guarantee.</strong> No questions asked.
+                    <strong className="text-[#0D133D]">30-Day Money-Back Guarantee.</strong> No questions asked.
                   </span>
                 </div>
 
                 {/* Course Includes Checklist */}
-                <div className="space-y-3 pt-2 border-t border-neutral-100">
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-semibold">
+                <div className="space-y-3 pt-3 border-t border-slate-100">
+                  <h4 className="text-xs uppercase tracking-wider text-slate-500 font-bold">
                     This Course Includes
                   </h4>
 
-                  <ul className="space-y-2.5 text-xs text-neutral-700">
+                  <ul className="space-y-2.5 text-xs text-slate-700 font-medium">
                     <li className="flex items-center gap-2.5">
-                      <Clock className="h-4 w-4 text-neutral-900 shrink-0" />
+                      <Clock className="h-4 w-4 text-[#0745F2] shrink-0" />
                       <span>{formatDuration(currentCourse.totalDuration || 0)} On-Demand Video</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <FileText className="h-4 w-4 text-neutral-900 shrink-0" />
+                      <FileText className="h-4 w-4 text-[#0745F2] shrink-0" />
                       <span>{totalLessons} Practical Modules & Resources</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <Download className="h-4 w-4 text-neutral-900 shrink-0" />
-                      <span>Source Code & Downloadable Files</span>
+                      <Download className="h-4 w-4 text-[#0745F2] shrink-0" />
+                      <span>Study Notes & Downloadable Files</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <Smartphone className="h-4 w-4 text-neutral-900 shrink-0" />
+                      <Smartphone className="h-4 w-4 text-[#0745F2] shrink-0" />
                       <span>Access on Mobile, Tablet & Desktop</span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <Zap className="h-4 w-4 text-neutral-900 shrink-0" />
+                      <Zap className="h-4 w-4 text-[#F59E0B] shrink-0" />
                       <span>Direct Faculty Mentorship Channel</span>
                     </li>
                     {currentCourse.certificateEnabled && (
                       <li className="flex items-center gap-2.5">
-                        <Award className="h-4 w-4 text-neutral-900 shrink-0" />
+                        <Award className="h-4 w-4 text-[#F59E0B] shrink-0" />
                         <span>Verifiable Digital Certificate</span>
                       </li>
                     )}
@@ -1159,11 +1178,11 @@ const CourseById = () => {
                 </div>
 
                 {/* Quick Share Action */}
-                <div className="pt-2 border-t border-neutral-100">
+                <div className="pt-3 border-t border-slate-100">
                   <Button
                     variant="outline"
                     onClick={handleShare}
-                    className="w-full text-xs font-mono uppercase tracking-wider border-neutral-300 hover:bg-neutral-100 cursor-pointer"
+                    className="w-full text-xs font-bold uppercase tracking-wider border-slate-200 text-[#0D133D] hover:bg-blue-50 hover:text-[#0745F2] hover:border-blue-200 cursor-pointer"
                   >
                     <Share2 className="h-3.5 w-3.5 mr-2" />
                     Share with Classmates
@@ -1173,37 +1192,37 @@ const CourseById = () => {
             </div>
 
             {/* Course Specifications Card */}
-            <div className="p-6 rounded-2xl bg-white border border-neutral-200 shadow-sm space-y-4">
-              <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-semibold pb-2 border-b border-neutral-100">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+              <h4 className="text-xs uppercase tracking-wider text-slate-500 font-bold pb-2 border-b border-slate-100">
                 Specifications
               </h4>
 
-              <div className="space-y-3 text-xs font-mono">
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Skill Level</span>
-                  <span className="font-semibold text-neutral-950">
+              <div className="space-y-3 text-xs">
+                <div className="flex justify-between items-center text-slate-600">
+                  <span className="uppercase font-medium">Skill Level</span>
+                  <span className="font-bold text-[#0D133D] capitalize">
                     {currentCourse.level || "All Levels"}
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Language</span>
-                  <span className="font-semibold text-neutral-950">
+                <div className="flex justify-between items-center text-slate-600">
+                  <span className="uppercase font-medium">Language</span>
+                  <span className="font-bold text-[#0D133D]">
                     {currentCourse.language || "English"}
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Lectures</span>
-                  <span className="font-semibold text-neutral-950">{totalLessons}</span>
+                <div className="flex justify-between items-center text-slate-600">
+                  <span className="uppercase font-medium">Lectures</span>
+                  <span className="font-bold text-[#0D133D]">{totalLessons}</span>
                 </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Enrolled Learners</span>
-                  <span className="font-semibold text-neutral-950">
+                <div className="flex justify-between items-center text-slate-600">
+                  <span className="uppercase font-medium">Enrolled Learners</span>
+                  <span className="font-bold text-[#0D133D]">
                     {(currentCourse?.enrolledUsers?.length || 0).toLocaleString()}
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-neutral-600">
-                  <span className="uppercase">Certificate</span>
-                  <span className="font-semibold text-neutral-950">
+                <div className="flex justify-between items-center text-slate-600">
+                  <span className="uppercase font-medium">Certificate</span>
+                  <span className="font-bold text-[#0D133D]">
                     {currentCourse.certificateEnabled ? "Yes" : "No"}
                   </span>
                 </div>
@@ -1212,15 +1231,15 @@ const CourseById = () => {
 
             {/* Tags Cloud */}
             {currentCourse.tags && currentCourse.tags.length > 0 && (
-              <div className="p-6 rounded-2xl bg-white border border-neutral-200 shadow-sm space-y-3">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-semibold">
+              <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
+                <h4 className="text-xs uppercase tracking-wider text-slate-500 font-bold">
                   Course Tags
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   {currentCourse.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-mono uppercase bg-neutral-100 text-neutral-800 border border-neutral-200 hover:bg-neutral-200 transition-colors"
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0745F2] border border-blue-200/70"
                     >
                       #{tag}
                     </span>
@@ -1235,11 +1254,11 @@ const CourseById = () => {
       {/* ========================================================================= */}
       {/* MOBILE STICKY BOTTOM ACTION DOCK */}
       {/* ========================================================================= */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#090B0C]/95 backdrop-blur-xl border-t border-white/10 px-4 py-3">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0D133D]/95 backdrop-blur-xl border-t border-white/15 px-4 py-3">
         <div className="flex items-center justify-between gap-4 max-w-md mx-auto">
           <div>
-            <div className="text-[11px] font-mono uppercase text-neutral-400">Total Tuition</div>
-            <div className="text-xl font-bold font-mono text-white">
+            <div className="text-[11px] uppercase font-semibold text-blue-200">Course Fee</div>
+            <div className="text-xl font-extrabold text-white">
               {currentCourse.isFree || currentCourse.price === 0 ? (
                 "FREE"
               ) : (
@@ -1254,7 +1273,7 @@ const CourseById = () => {
           <Button
             onClick={buttonProps.onClick}
             disabled={buttonProps.disabled}
-            className="flex-1 bg-white text-black hover:bg-neutral-200 font-semibold font-mono text-xs uppercase tracking-wider py-3 rounded-xl cursor-pointer"
+            className="flex-1 bg-[#FFB800] text-[#0D133D] hover:bg-[#FFE066] font-extrabold text-xs uppercase tracking-wider py-3 rounded-xl cursor-pointer"
           >
             {buttonProps.text}
           </Button>

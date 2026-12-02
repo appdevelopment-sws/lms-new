@@ -39,6 +39,27 @@ const getLevelStyles = (level) => {
   }
 };
 
+const isImagePath = (val) =>
+  typeof val === "string" &&
+  (val.startsWith("/") || val.startsWith("http://") || val.startsWith("https://"));
+
+const CategoryIcon = ({ icon }) => {
+  if (!icon) return null;
+  if (isImagePath(icon)) {
+    return (
+      <img
+        src={getMediaUrl(icon)}
+        alt=""
+        className="h-3.5 w-3.5 shrink-0 rounded-full object-cover"
+        onError={(e) => {
+          e.currentTarget.style.display = "none";
+        }}
+      />
+    );
+  }
+  return <span className="shrink-0">{icon}</span>;
+};
+
 const CourseCard = ({ course, isEnrolled = false }) => {
   const {
     _id,
@@ -131,7 +152,7 @@ const CourseCard = ({ course, isEnrolled = false }) => {
         {category?.name && (
           <div className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)]">
             <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#0D133D] shadow-sm backdrop-blur-sm">
-              {category.icon && <span className="shrink-0">{category.icon}</span>}
+              <CategoryIcon icon={category.icon} />
               <span className="truncate uppercase tracking-wide">
                 {category.name}
               </span>
