@@ -219,7 +219,11 @@ export default function CareerTrackExplorerSection({ onApplyClick }) {
                 </div>
 
                 {/* Right Dynamic Course Cards */}
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div
+                  className={`lg:col-span-7 grid grid-cols-1 ${
+                    active.courses.length === 1 ? "" : "sm:grid-cols-2"
+                  } gap-5`}
+                >
                   {active.courses.length === 0 ? (
                     <div className="sm:col-span-2 rounded-2xl border border-blue-200/75 bg-white/85 p-8 text-center">
                       <BookOpen className="w-8 h-8 text-[#0745F2] mx-auto mb-2" />

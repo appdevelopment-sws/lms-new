@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { Phone, X } from "lucide-react";
 import { toast } from "sonner";
 
 import Nav from "./sections/Nav";
@@ -20,6 +20,7 @@ import CareerEngineSection from "./sections/landing/CareerEngineSection";
 import AlumniSpotlightShowcase from "./sections/landing/AlumniSpotlightShowcase";
 import MasterclassesAndStoriesSection from "./sections/landing/MasterclassesAndStoriesSection";
 import CallbackSection from "./sections/landing/CallbackSection";
+import AnimatedSkillsMarquee from "./sections/landing/AnimatedSkillsMarquee";
 
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { usePublicCatalog } from "@/hooks/usePublicCatalog";
@@ -182,6 +183,7 @@ export default function Home() {
           courses={courses}
           onRegisterBatch={(program) => scrollToCallback(program)}
         />
+
         {/* <MentorshipSpotlightSection
           onRequestCallback={(program) => scrollToCallback(program)}
         /> */}
@@ -201,6 +203,7 @@ export default function Home() {
         <CareerTrackExplorerSection
           onApplyClick={(program) => scrollToCallback(program)}
         />
+        <AnimatedSkillsMarquee />
 
         <LearningHubsSection
           displayBrand={displayBrand}
@@ -267,14 +270,15 @@ export default function Home() {
         </div>
       )}
 
-      {/* Floating WhatsApp & Callback Pill */}
+      {/* Floating WhatsApp & Call Buttons */}
       <div className="fixed right-4 bottom-5 z-40 flex flex-col items-end gap-2.5">
         <button
           type="button"
           onClick={() => scrollToCallback()}
-          className="px-4 py-2.5 rounded-full bg-[#0745F2] hover:bg-[#0535C4] text-white text-xs font-bold shadow-xl border border-white/20 transition-transform hover:scale-105"
+          aria-label="Request Callback"
+          className="w-12 h-12 rounded-full bg-[#0745F2] hover:bg-[#0535C4] text-white flex items-center justify-center shadow-xl border border-white/20 transition-transform hover:scale-110 cursor-pointer"
         >
-          Request Callback
+          <Phone className="w-5 h-5" />
         </button>
 
         <a
@@ -282,9 +286,13 @@ export default function Home() {
           target="_blank"
           rel="noreferrer"
           aria-label="Chat on WhatsApp"
-          className="w-12 h-12 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white flex items-center justify-center shadow-xl transition-transform hover:scale-110"
+          className="w-12 h-12 rounded-full flex items-center justify-center transition-transform hover:scale-110"
         >
-          <MessageCircle className="w-6 h-6" />
+          <img
+            src="/images/whatsapp.png"
+            alt="WhatsApp"
+            className="w-12 h-12 object-contain drop-shadow-xl"
+          />
         </a>
       </div>
     </div>

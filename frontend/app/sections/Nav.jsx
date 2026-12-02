@@ -315,7 +315,7 @@ const Navbar = ({ sticky = false }) => {
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
             href="/admission"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(124,58,237,0.45)] hover:-translate-y-0.5 transition-all duration-200"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-[#7C3AED] hover:from-primary hover:to-[#6D28D9] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(124,58,237,0.45)] hover:-translate-y-0.5 transition-all duration-200"
           >
             <span>Enquire Now</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
