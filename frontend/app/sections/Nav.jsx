@@ -147,15 +147,15 @@ const Navbar = ({ sticky = false }) => {
             href="/"
             className={`relative py-1 text-sm font-semibold transition-colors ${
               pathname === "/"
-                ? "text-[#7C3AED]"
-                : "text-[#0D133D] hover:text-[#7C3AED]"
+                ? "text-primary"
+                : "text-[#0D133D] hover:text-primary"
             }`}
           >
             <span>Home</span>
             {pathname === "/" && (
               <span
                 aria-hidden="true"
-                className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-[#7C3AED]"
+                className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-primary"
               />
             )}
           </Link>
@@ -164,8 +164,8 @@ const Navbar = ({ sticky = false }) => {
             href="/courses"
             className={`inline-flex items-center gap-1 py-1 text-sm font-semibold transition-colors ${
               pathname.startsWith("/courses")
-                ? "text-[#7C3AED]"
-                : "text-[#0D133D] hover:text-[#7C3AED]"
+                ? "text-primary"
+                : "text-[#0D133D] hover:text-primary"
             }`}
           >
             <span>Courses</span>
@@ -186,8 +186,8 @@ const Navbar = ({ sticky = false }) => {
               aria-controls="online-programs-menu"
               className={`inline-flex items-center gap-1 py-1 text-sm font-semibold transition-colors focus-visible:outline-none ${
                 programsOpen
-                  ? "text-[#7C3AED]"
-                  : "text-[#0D133D] hover:text-[#7C3AED]"
+                  ? "text-primary"
+                  : "text-[#0D133D] hover:text-primary"
               }`}
             >
               <span>Programs</span>
@@ -295,15 +295,15 @@ const Navbar = ({ sticky = false }) => {
                 aria-current={active ? "page" : undefined}
                 className={`relative py-1 text-sm font-semibold transition-colors ${
                   active
-                    ? "text-[#7C3AED]"
-                    : "text-[#0D133D] hover:text-[#7C3AED]"
+                    ? "text-primary"
+                    : "text-[#0D133D] hover:text-primary"
                 }`}
               >
                 <span>{item.name}</span>
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-[#7C3AED]"
+                    className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-primary"
                   />
                 )}
               </Link>
@@ -315,7 +315,7 @@ const Navbar = ({ sticky = false }) => {
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
             href="/admission"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-[#7C3AED] hover:from-primary hover:to-[#6D28D9] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(124,58,237,0.45)] hover:-translate-y-0.5 transition-all duration-200"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-[#0535C4] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(7,69,242,0.45)] hover:-translate-y-0.5 transition-all duration-200"
           >
             <span>Enquire Now</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
