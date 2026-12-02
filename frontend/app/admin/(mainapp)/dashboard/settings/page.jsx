@@ -914,106 +914,22 @@ const Settings = () => {
                   </div> */}
                 </div>
 
-                {/* Hero Banners Management */}
-                <div className="grid gap-3 pt-4 border-t">
+                {/* Hero Banners moved to dedicated section */}
+                <div className="p-4 rounded-lg border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
                     <Label className="text-sm font-semibold">Hero Slider Banners</Label>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Recommended dimensions: <span className="font-semibold text-foreground">1450 × 409 px</span> (16:5 widescreen ratio, JPG/PNG/WebP). Keeping this ratio prevents cropping or zooming on desktop and mobile.
+                      Banners and their custom action buttons are now managed in the dedicated Banners section.
                     </p>
                   </div>
-
-                  {/* Direct File Upload */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-lg border border-dashed bg-neutral-50/70">
-                    <div className="flex-1">
-                      <Input
-                        id="banner-upload"
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onChange={handleBannerFilesChange}
-                        className="cursor-pointer bg-white"
-                      />
-                    </div>
-                    <span className="text-[11px] text-muted-foreground shrink-0">
-                      1450 × 409 px · Click Save Basic Info after selecting
-                    </span>
-                  </div>
-
-                  {/* Pending Uploads Preview */}
-                  {bannerPreviews.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="text-xs font-medium text-blue-600">
-                        Ready to upload ({bannerPreviews.length}) — click &ldquo;Save Basic Info&rdquo; to publish:
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                        {bannerPreviews.map((item, idx) => (
-                          <div key={idx} className="relative rounded-lg overflow-hidden border border-blue-200 bg-blue-50/40 p-1">
-                            <img
-                              src={item.url}
-                              alt={item.name}
-                              className="w-full aspect-[16/5] object-cover rounded"
-                            />
-                            <div className="p-1 flex items-center justify-between text-xs">
-                              <span className="truncate max-w-[150px] text-[10px] text-muted-foreground">
-                                {item.name}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => removePendingBanner(idx)}
-                                className="text-red-500 hover:text-red-700 font-bold px-1.5 py-0.5 rounded text-xs"
-                              >
-                                Remove
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Optional Manual URL Input */}
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Or paste image URL (e.g. /images/banner1.png)"
-                      value={newBannerUrl}
-                      onChange={(e) => setNewBannerUrl(e.target.value)}
-                    />
-                    <Button type="button" onClick={addHeroBanner} variant="secondary">
-                      Add URL
-                    </Button>
-                  </div>
-
-                  {basicInfo.heroBanners && basicInfo.heroBanners.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-2">
-                      {basicInfo.heroBanners.map((bUrl, idx) => (
-                        <div key={idx} className="relative group rounded-lg overflow-hidden border bg-neutral-50 p-1">
-                          <img
-                            src={bUrl.startsWith("/images/") ? bUrl : getMediaUrl(bUrl)}
-                            alt={`Banner ${idx + 1}`}
-                            className="w-full aspect-[16/5] object-cover rounded"
-                          />
-                          <div className="p-1 flex items-center justify-between text-xs">
-                            <span className="truncate max-w-[150px] font-mono text-[10px] text-muted-foreground">
-                              {bUrl}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => removeHeroBanner(idx)}
-                              className="text-red-500 hover:text-red-700 font-bold px-1.5 py-0.5 rounded text-xs"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground italic">
-                      No custom banners added yet. The homepage will display default banners.
-                    </p>
-                  )}
+                  <a
+                    href="/admin/dashboard/banners"
+                    className="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0D133D] text-white hover:bg-[#1a2466] transition shrink-0"
+                  >
+                    Manage Banners
+                  </a>
                 </div>
+
 
                 <Button type="submit" disabled={basicSaving}>
                   {basicSaving ? "Saving..." : "Save Basic Info"}

@@ -6,6 +6,7 @@ router.use("/enrollment", require("./courseEntrollment.route")); // /api/user/lo
 router.use("/instructor", require("./instructor.route")); // /api/user/login
 router.use("/razorpay", require("./razorpay.route")); // /api/user/login
 router.use("/settings", require("./settings.route"));
+router.use("/banners", require("./banner.route"));
 router.use("/admin", require("./admins/index")); // /api/user/login
 router.use("/content", require("./admins/content.route")); //api/admin/content
 router.use("/feestructure", require("./admins/feeStructure.route"));

@@ -1,311 +1,267 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
-  Pause,
+  ArrowRight,
   Play,
-  Briefcase,
-  Users,
-  Layers,
-  Award,
+  Sparkles,
 } from "lucide-react";
+import axiosInstance from "@/app/utils/axiosinterceptor";
 import { getMediaUrl } from "@/app/utils/getAssetsUrl";
 
-const FALLBACK_BANNERS = ["/images/banner1.png"];
-
-const TRUST_HIGHLIGHTS = [
-  { icon: Briefcase, label: "350+ Hiring Partners" },
-  { icon: Users, label: "1:15 Live Mentorship" },
-  { icon: Layers, label: "Production Capstones" },
-  { icon: Award, label: "Career Placement Cell" },
+const FALLBACK_BANNERS = [
+  {
+    _id: "default-1",
+    badgeText: "",
+    title: "",
+    subtitle: "",
+    imageUrl: "/images/banner1.png",
+    buttons: [],
+  },
 ];
 
-export default function HeroSection({ displayBrand, settings }) {
-  const rawBanners =
-    settings?.heroBanners &&
-    Array.isArray(settings.heroBanners) &&
-    settings.heroBanners.length > 0
-      ? settings.heroBanners
-      : FALLBACK_BANNERS;
-
-  const totalSlides = rawBanners.length;
-  const trackRef = useRef(null);
-  const pendingTargetRef = useRef(null);
-  const lastSettledRef = useRef(0);
-  const userInitiatedRef = useRef(false);
-
+export default function HeroSection({ displayBrand, settings, onEnquire }) {
+  const [banners, setBanners] = useState([]);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hoverOrFocus, setHoverOrFocus] = useState(false);
-  const [liveMessage, setLiveMessage] = useState("");
 
-  const prefersReducedMotion = useCallback(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
-
-  const scrollToSlide = useCallback(
-    (index, { announce = false } = {}) => {
-      const track = trackRef.current;
-      if (!track || totalSlides <= 1) return;
-      const targetIndex = ((index % totalSlides) + totalSlides) % totalSlides;
-      pendingTargetRef.current = targetIndex;
-      userInitiatedRef.current = announce;
-      setActiveSlide(targetIndex);
-
-      track.scrollTo({
-        left: targetIndex * track.clientWidth,
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
-    },
-    [prefersReducedMotion, totalSlides]
-  );
-
-  // Sync active indicator on native swipe/scroll & settle status announcements
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track || totalSlides <= 1) return;
-
-    let rafId = null;
-    let settleTimer = null;
-
-    const handleSettle = () => {
-      const width = track.clientWidth || 1;
-      const settledIndex = Math.max(
-        0,
-        Math.min(totalSlides - 1, Math.round(track.scrollLeft / width))
-      );
-
-      if (
-        pendingTargetRef.current !== null &&
-        settledIndex !== pendingTargetRef.current
-      ) {
-        return;
+    let mounted = true;
+    const fetchBanners = async () => {
+      try {
+        const res = await axiosInstance.get("/banners");
+        if (
+          mounted &&
+          res.data?.success &&
+          Array.isArray(res.data.banners) &&
+          res.data.banners.length > 0
+        ) {
+          setBanners(res.data.banners);
+          return;
+        }
+      } catch {
+        // Fallback below
       }
-
-      pendingTargetRef.current = null;
-      setActiveSlide(settledIndex);
-
-      if (settledIndex !== lastSettledRef.current) {
-        lastSettledRef.current = settledIndex;
-        if (userInitiatedRef.current) {
-          setLiveMessage(`Slide ${settledIndex + 1} of ${totalSlides}`);
-          userInitiatedRef.current = false;
+      if (mounted) {
+        if (
+          Array.isArray(settings?.heroBanners) &&
+          settings.heroBanners.length > 0
+        ) {
+          setBanners(
+            settings.heroBanners.map((img, i) => ({
+              _id: `legacy-${i}`,
+              ...FALLBACK_BANNERS[0],
+              imageUrl: img,
+            }))
+          );
+        } else {
+          setBanners(FALLBACK_BANNERS);
         }
       }
     };
-
-    const onScroll = () => {
-      if (pendingTargetRef.current === null) {
-        if (!rafId) {
-          rafId = requestAnimationFrame(() => {
-            rafId = null;
-            const width = track.clientWidth || 1;
-            const nearest = Math.max(
-              0,
-              Math.min(totalSlides - 1, Math.round(track.scrollLeft / width))
-            );
-            setActiveSlide((prev) => (prev === nearest ? prev : nearest));
-          });
-        }
-      }
-
-      if (!("onscrollend" in window)) {
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(handleSettle, 120);
-      }
-    };
-
-    track.addEventListener("scroll", onScroll, { passive: true });
-    if ("onscrollend" in window) {
-      track.addEventListener("scrollend", handleSettle);
-    }
-
+    fetchBanners();
     return () => {
-      track.removeEventListener("scroll", onScroll);
-      if ("onscrollend" in window) {
-        track.removeEventListener("scrollend", handleSettle);
-      }
-      if (rafId) cancelAnimationFrame(rafId);
-      clearTimeout(settleTimer);
+      mounted = false;
     };
+  }, [settings?.heroBanners]);
+
+  const slides = banners.length > 0 ? banners : FALLBACK_BANNERS;
+  const totalSlides = slides.length;
+
+  const nextSlide = useCallback(() => {
+    setActiveSlide((prev) => (prev + 1) % totalSlides);
   }, [totalSlides]);
 
-  // Auto-advance when unpaused, not hovered/focused, and reduced motion is off
+  const prevSlide = useCallback(() => {
+    setActiveSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
+  }, [totalSlides]);
+
   useEffect(() => {
-    if (totalSlides <= 1 || paused || hoverOrFocus || prefersReducedMotion()) {
-      return;
-    }
-    const timer = setInterval(() => {
-      const baseIndex =
-        pendingTargetRef.current !== null ? pendingTargetRef.current : activeSlide;
-      scrollToSlide(baseIndex + 1, { announce: false });
-    }, 5500);
+    if (totalSlides <= 1) return;
+    const timer = setInterval(nextSlide, 6000);
     return () => clearInterval(timer);
-  }, [activeSlide, hoverOrFocus, paused, prefersReducedMotion, scrollToSlide, totalSlides]);
+  }, [totalSlides, nextSlide]);
 
-  const goPrev = () => {
-    const base =
-      pendingTargetRef.current !== null ? pendingTargetRef.current : activeSlide;
-    scrollToSlide(base - 1, { announce: true });
+  const current = slides[activeSlide] || slides[0];
+
+  const handleButtonClick = (e, btn) => {
+    if (btn.url === "#callback" && typeof onEnquire === "function") {
+      e.preventDefault();
+      onEnquire();
+    }
   };
 
-  const goNext = () => {
-    const base =
-      pendingTargetRef.current !== null ? pendingTargetRef.current : activeSlide;
-    scrollToSlide(base + 1, { announce: true });
+  const getButtonClasses = (variant) => {
+    if (variant === "secondary") {
+      return "bg-[#0D133D] text-white border border-white/40 shadow-xl ring-2 ring-white/60 hover:bg-[#1a2466]";
+    }
+    if (variant === "outline") {
+      return "bg-white/95 text-[#0D133D] border border-slate-300 shadow-xl hover:bg-white";
+    }
+    return "bg-[#FFB800] text-[#0D133D] hover:bg-[#e5a600] shadow-xl ring-2 ring-white/80";
   };
+
+  const positionClasses = {
+    "bottom-left": "items-end justify-start pb-14 sm:pb-16",
+    "bottom-center": "items-end justify-center pb-14 sm:pb-16 text-center",
+    "bottom-right": "items-end justify-end pb-14 sm:pb-16 text-right",
+    "center-left": "items-center justify-start",
+  }[current.buttonPosition || "bottom-left"];
 
   return (
-    <section
-      aria-roledescription={totalSlides > 1 ? "carousel" : undefined}
-      aria-label="Featured Banners"
-      onMouseEnter={() => setHoverOrFocus(true)}
-      onMouseLeave={() => setHoverOrFocus(false)}
-      onFocusCapture={() => setHoverOrFocus(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          setHoverOrFocus(false);
-        }
-      }}
-      className="relative w-full bg-[#F8FAFC] pb-6 sm:pb-8 group/hero"
-    >
-      {/* Full-Width Carousel Stage */}
-      <div className="relative w-full bg-white">
-        <div
-          ref={trackRef}
-          tabIndex={totalSlides > 1 ? 0 : undefined}
-          role="group"
-          aria-label="Banner Slides"
-          className="flex w-full overflow-x-auto snap-x snap-mandatory no-scrollbar overscroll-x-contain touch-pan-x motion-safe:scroll-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0745F2]"
-        >
-          {rawBanners.map((banner, idx) => {
-            const resolvedSrc = banner.startsWith("/images/")
-              ? banner
-              : getMediaUrl(banner);
-            const isFirst = idx === 0;
+    <section className="relative w-full h-[215px] sm:h-[340px] md:h-[420px] lg:h-[510px] xl:h-[540px] overflow-hidden bg-slate-100 text-white">
+      {/* Banner Image at original responsive heights */}
+      {current.bannerLinkUrl ? (
+        <Link href={current.bannerLinkUrl} className="block w-full h-full">
+          <img
+            src={getMediaUrl(current.imageUrl)}
+            alt={current.title || displayBrand || "Hero Banner"}
+            className="w-full h-full object-fill block select-none transition-all duration-700"
+            draggable={false}
+          />
+        </Link>
+      ) : (
+        <img
+          src={getMediaUrl(current.imageUrl)}
+          alt={current.title || displayBrand || "Hero Banner"}
+          className="w-full h-full object-fill block select-none transition-all duration-700"
+          draggable={false}
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0D133D]/70 via-[#0D133D]/30 to-transparent pointer-events-none" />
 
-            return (
-              <div
-                key={`${banner}-${idx}`}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${idx + 1} of ${totalSlides}`}
-                className="relative shrink-0 w-full snap-center h-[215px] sm:h-[340px] md:h-[420px] lg:h-[510px] xl:h-[540px] overflow-hidden bg-slate-100"
-              >
-                <img
-                  src={resolvedSrc}
-                  alt={`${displayBrand} Banner ${idx + 1}`}
-                  fetchPriority={isFirst ? "high" : "low"}
-                  loading={isFirst ? undefined : "lazy"}
-                  className="w-full h-full object-fill block select-none"
-                  draggable={false}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = "/images/banner1.png";
-                  }}
-                />
-              </div>
-            );
-          })}
-        </div>
+      {/* Optional Overlay Text & Buttons (only if configured on the banner) */}
+      {(current.badgeText ||
+        current.title ||
+        current.subtitle ||
+        (Array.isArray(current.buttons) && current.buttons.length > 0)) && (
+        <div className={`absolute inset-0 flex pointer-events-none ${positionClasses}`}>
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col">
+            <div
+              className={`max-w-xl space-y-3 pointer-events-auto ${
+                current.buttonPosition === "bottom-center"
+                  ? "mx-auto"
+                  : current.buttonPosition === "bottom-right"
+                  ? "ml-auto"
+                  : ""
+              }`}
+            >
+              {current.badgeText && (
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0D133D]/80 border border-white/20 backdrop-blur-sm text-xs sm:text-sm font-semibold text-[#FFB800]">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{current.badgeText}</span>
+                </div>
+              )}
 
-        {/* Sleek Glassmorphic Prev / Next Controls */}
-        {totalSlides > 1 && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-3 sm:px-6 z-10">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous banner"
-              className="pointer-events-auto touch-manipulation w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-[#0D133D] border border-slate-200/80 shadow-[0_10px_28px_rgba(13,19,61,0.22)] backdrop-blur-md flex items-center justify-center lg:opacity-0 lg:group-hover/hero:opacity-100 focus-visible:opacity-100 hover:scale-105 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2]"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next banner"
-              className="pointer-events-auto touch-manipulation w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-[#0D133D] border border-slate-200/80 shadow-[0_10px_28px_rgba(13,19,61,0.22)] backdrop-blur-md flex items-center justify-center lg:opacity-0 lg:group-hover/hero:opacity-100 focus-visible:opacity-100 hover:scale-105 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2]"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
+              {current.title && (
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-white drop-shadow">
+                  {current.title}
+                </h1>
+              )}
+
+              {current.subtitle && (
+                <p className="text-xs sm:text-base text-slate-100 max-w-xl leading-relaxed drop-shadow">
+                  {current.subtitle}
+                </p>
+              )}
+
+              {/* Dynamic Action Buttons */}
+              {Array.isArray(current.buttons) && current.buttons.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  {current.buttons.map((btn, idx) => {
+                    const isExternal =
+                      btn.openInNewTab ||
+                      btn.url.startsWith("http://") ||
+                      btn.url.startsWith("https://");
+
+                    if (isExternal) {
+                      return (
+                        <a
+                          key={idx}
+                          href={btn.url}
+                          target={btn.openInNewTab ? "_blank" : "_self"}
+                          rel={
+                            btn.openInNewTab ? "noopener noreferrer" : undefined
+                          }
+                          onClick={(e) => handleButtonClick(e, btn)}
+                          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition ${getButtonClasses(
+                            btn.variant
+                          )}`}
+                        >
+                          {btn.variant === "outline" && (
+                            <Play className="w-4 h-4 fill-current" />
+                          )}
+                          <span>{btn.label}</span>
+                          {btn.variant !== "outline" && (
+                            <ArrowRight className="w-4 h-4" />
+                          )}
+                        </a>
+                      );
+                    }
+
+                    return (
+                      <Link
+                        key={idx}
+                        href={btn.url}
+                        onClick={(e) => handleButtonClick(e, btn)}
+                        className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition ${getButtonClasses(
+                          btn.variant
+                        )}`}
+                      >
+                        {btn.variant === "outline" && (
+                          <Play className="w-4 h-4 fill-current" />
+                        )}
+                        <span>{btn.label}</span>
+                        {btn.variant !== "outline" && (
+                          <ArrowRight className="w-4 h-4" />
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Screen-reader live announcement */}
-      <p className="sr-only" role="status" aria-live="polite">
-        {liveMessage}
-      </p>
-
-      {/* Bottom Trust & Carousel Controls Dock (zero overlap with banner artwork) */}
-      <div className="w-full bg-white border-y border-slate-200/80 shadow-[0_6px_24px_-12px_rgba(13,19,61,0.08)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
-          {/* Institution Trust Strip */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            {TRUST_HIGHLIGHTS.map(({ icon: Icon, label }) => (
-              <div
-                key={label}
-                className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#0D133D]"
-              >
-                <span className="w-5 h-5 rounded-md bg-[#0745F2]/10 text-[#0745F2] flex items-center justify-center shrink-0">
-                  <Icon className="w-3 h-3" />
-                </span>
-                <span>{label}</span>
-              </div>
+      {/* Slider Controls */}
+      {totalSlides > 1 && (
+        <div className="absolute bottom-3 left-0 right-0 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between pointer-events-none">
+          <div className="flex items-center gap-2 pointer-events-auto">
+            {slides.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setActiveSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === activeSlide
+                    ? "w-8 bg-[#FFB800]"
+                    : "w-2 bg-white/60 hover:bg-white"
+                }`}
+              />
             ))}
           </div>
-
-          {/* Slide Navigation Controls */}
-          {totalSlides > 1 && (
-            <div className="flex items-center gap-2 ml-auto">
-              <nav aria-label="Choose a banner slide" className="flex items-center gap-1">
-                {rawBanners.map((_, idx) => {
-                  const isActive = idx === activeSlide;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => scrollToSlide(idx, { announce: true })}
-                      aria-label={`Go to banner ${idx + 1} of ${totalSlides}`}
-                      aria-current={isActive ? "true" : undefined}
-                      className="touch-manipulation p-1.5 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2]"
-                    >
-                      <span
-                        className={`block h-2 rounded-full transition-all duration-300 ${
-                          isActive
-                            ? "w-7 bg-[#0745F2]"
-                            : "w-2 bg-slate-300 hover:bg-slate-400"
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </nav>
-
-              <span className="font-[family-name:var(--font-mono)] text-[11px] font-semibold text-slate-500 tabular-nums px-1.5">
-                {String(activeSlide + 1).padStart(2, "0")}/
-                {String(totalSlides).padStart(2, "0")}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? "Play banner slideshow" : "Pause banner slideshow"}
-                className="touch-manipulation w-7 h-7 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[#0D133D] flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0745F2]"
-              >
-                {paused ? (
-                  <Play className="w-3 h-3 ml-0.5" />
-                ) : (
-                  <Pause className="w-3 h-3" />
-                )}
-              </button>
-            </div>
-          )}
+          <div className="flex items-center gap-2 pointer-events-auto">
+            <button
+              onClick={prevSlide}
+              aria-label="Previous slide"
+              className="p-2 rounded-full bg-[#0D133D]/60 hover:bg-[#0D133D]/80 border border-white/20 text-white transition cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={nextSlide}
+              aria-label="Next slide"
+              className="p-2 rounded-full bg-[#0D133D]/60 hover:bg-[#0D133D]/80 border border-white/20 text-white transition cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

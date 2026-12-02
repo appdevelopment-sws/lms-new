@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import Nav from "./sections/Nav";
 import Footer from "./sections/Footer";
 import HeroSection from "./sections/landing/HeroSection";
+import StatsAndCoursesSection from "./sections/landing/StatsAndCoursesSection";
 import HeroBridgeMarquee from "./sections/landing/HeroBridgeMarquee";
 import LandingChoreographer from "./sections/landing/LandingChoreographer";
 import MentorshipSpotlightSection from "./sections/landing/MentorshipSpotlightSection";
@@ -159,6 +160,12 @@ export default function Home() {
         <HeroSection
           displayBrand={displayBrand}
           settings={settings}
+          onEnquire={() => scrollToCallback()}
+        />
+        <StatsAndCoursesSection
+          displayBrand={displayBrand}
+          courses={courses}
+          onRegisterBatch={(program) => scrollToCallback(program)}
         />
         <MentorshipSpotlightSection
           onRequestCallback={(program) => scrollToCallback(program)}

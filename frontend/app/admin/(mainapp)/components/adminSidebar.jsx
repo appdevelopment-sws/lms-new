@@ -27,6 +27,7 @@ import {
   Briefcase,
   BookOpen,
   PhoneCall,
+  LayoutTemplate,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -67,6 +68,7 @@ const menuItems = [
   { name: "Support", icon: HeartHandshake, href: "/admin/dashboard/support" },
   { name: "Categories", icon: Coins, href: "/admin/dashboard/categories" },
   { name: "Blogs", icon: BookOpen, href: "/admin/dashboard/blogs" },
+  { name: "Banners", icon: LayoutTemplate, href: "/admin/dashboard/banners" },
   { name: "Settings", icon: Settings, href: "/admin/dashboard/settings" },
 
   // {<HeartHandshake />
