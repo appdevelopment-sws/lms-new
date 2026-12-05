@@ -57,6 +57,7 @@ export default function CourseEditorForm({
   const [whatYouWillLearn, setWhatYouWillLearn] = useState([""]);
   // media and content
   const [thumbnail, setThumbnail] = useState(null);
+  const [autoDayEnabled, setAutoDayEnabled] = useState(false);
   const [sections, setSections] = useState([
     {
       title: "",
@@ -65,7 +66,7 @@ export default function CourseEditorForm({
       lessons: [
         {
           title: "",
-          day: "Day 1",
+          day: "",
           videoUrl: "",
           videoFile: null,
           duration: "",
@@ -106,6 +107,12 @@ export default function CourseEditorForm({
     setRequirements(Array.isArray(currentCourse.requirements) && currentCourse.requirements.length ? currentCourse.requirements : [""]);
     setWhatYouWillLearn(Array.isArray(currentCourse.whatYouWillLearn) && currentCourse.whatYouWillLearn.length ? currentCourse.whatYouWillLearn : [""]);
     // prefill sections & summary quiz
+    const hasAnyDay =
+      Array.isArray(currentCourse.sections) &&
+      currentCourse.sections.some((s) =>
+        (s.lessons || []).some((l) => Boolean(l.day?.trim()))
+      );
+    setAutoDayEnabled(hasAnyDay);
     setSections(
       Array.isArray(currentCourse.sections) && currentCourse.sections.length
         ? currentCourse.sections.map((s, si) => ({
@@ -185,6 +192,24 @@ export default function CourseEditorForm({
     setWhatYouWillLearn(whatYouWillLearn.filter((_, idx) => idx !== i));
   };
 
+  const toggleAutoDay = (checked) => {
+    const enabled = Boolean(checked);
+    setAutoDayEnabled(enabled);
+    if (enabled) {
+      let counter = 1;
+      setSections((prev) =>
+        prev.map((sec) => ({
+          ...sec,
+          lessons: (sec.lessons || []).map((l) => {
+            const nextDay = l.day?.trim() ? l.day : `Day ${counter}`;
+            counter += 1;
+            return { ...l, day: nextDay };
+          }),
+        }))
+      );
+    }
+  };
+
   // Sections
   const addSection = () => {
     const totalLessons = sections.reduce(
@@ -200,7 +225,7 @@ export default function CourseEditorForm({
         lessons: [
           {
             title: "",
-            day: `Day ${totalLessons + 1}`,
+            day: autoDayEnabled ? `Day ${totalLessons + 1}` : "",
             videoUrl: "",
             videoFile: null,
             duration: "",
@@ -230,7 +255,7 @@ export default function CourseEditorForm({
     const totalLessons = ns.reduce((sum, s) => sum + (s.lessons?.length || 0), 0);
     ns[sectionIndex].lessons.push({
       title: "",
-      day: `Day ${totalLessons + 1}`,
+      day: autoDayEnabled ? `Day ${totalLessons + 1}` : "",
       videoUrl: "",
       videoFile: null,
       duration: "",
@@ -420,7 +445,7 @@ export default function CourseEditorForm({
       order: section.order,
       lessons: section.lessons.map((lesson, lIdx) => ({
         title: lesson.title,
-        day: lesson.day || "",
+        day: autoDayEnabled ? lesson.day || "" : "",
         videoUrl: lesson.videoUrl || "",
         hasUploadedVideo: Boolean(lesson.videoFile),
         duration: lesson.duration ? parseInt(lesson.duration) : 0,
@@ -670,9 +695,18 @@ export default function CourseEditorForm({
 
                 <Separator />
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
                   <h3 className="text-lg font-semibold">Sections & Lessons</h3>
-                  <Button type="button" onClick={addSection}><Plus className="h-4 w-4 mr-2" /> Add Section</Button>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <label className="inline-flex items-center gap-2 text-sm font-medium cursor-pointer border rounded-md px-3 py-1.5 bg-slate-50">
+                      <Switch
+                        checked={autoDayEnabled}
+                        onCheckedChange={toggleAutoDay}
+                      />
+                      <span>Auto Day Labels (Day 1, Day 2...)</span>
+                    </label>
+                    <Button type="button" onClick={addSection}><Plus className="h-4 w-4 mr-2" /> Add Section</Button>
+                  </div>
                 </div>
                 <div className="space-y-4">
                   {sections.map((section, sIdx) => (
@@ -700,8 +734,14 @@ export default function CourseEditorForm({
                           <div className="space-y-3">
                             {section.lessons.map((lesson, lIdx) => (
                               <div key={lIdx} className="border rounded p-3 space-y-2">
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                                  <Input placeholder={`Day ${lIdx + 1} (optional)`} value={lesson.day || ""} onChange={(e) => handleLessonChange(sIdx, lIdx, "day", e.target.value)} />
+                                <div
+                                  className={`grid grid-cols-1 ${
+                                    autoDayEnabled ? "md:grid-cols-3" : "md:grid-cols-2"
+                                  } gap-2`}
+                                >
+                                  {autoDayEnabled && (
+                                    <Input placeholder={`Day ${lIdx + 1} (optional)`} value={lesson.day || ""} onChange={(e) => handleLessonChange(sIdx, lIdx, "day", e.target.value)} />
+                                  )}
                                   <Input placeholder="Lesson title" value={lesson.title} onChange={(e) => handleLessonChange(sIdx, lIdx, "title", e.target.value)} />
                                   <Input placeholder="Video URL (optional)" value={lesson.videoUrl} onChange={(e) => handleLessonChange(sIdx, lIdx, "videoUrl", e.target.value)} />
                                 </div>

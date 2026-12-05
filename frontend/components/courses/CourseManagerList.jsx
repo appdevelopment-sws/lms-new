@@ -203,7 +203,11 @@ export default function CourseManagerList({
                       </div>
                     )}
                   </TableCell>
-                  <TableCell>{course.category || "—"}</TableCell>
+                  <TableCell>
+                    {typeof course.category === "object"
+                      ? course.category?.name || "—"
+                      : course.category || "—"}
+                  </TableCell>
                   <TableCell>
                     {course.isFree || course.price === 0
                       ? "Free"

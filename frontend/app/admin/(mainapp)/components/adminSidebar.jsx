@@ -130,7 +130,7 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside className="sticky top-0 h-screen shrink-0 flex text-gray-100 z-30">
+    <aside className="h-full shrink-0 flex text-gray-100 z-30">
       <div
         className={`${
           open ? "w-64" : "w-20"
@@ -154,7 +154,7 @@ export default function AdminSidebar() {
         </h1>
 
         {/* Menu Items */}
-        <ul className="flex-1 overflow-y-auto space-y-1.5 text-base pr-1">
+        <ul className="sidebar-scrollbar flex-1 overflow-y-auto space-y-1.5 text-base pr-1">
           {menuItems.map((item, idx) => (
             <li key={idx}>
               {item.isLogout ? (

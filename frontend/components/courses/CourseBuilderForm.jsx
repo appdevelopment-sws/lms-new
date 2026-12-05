@@ -99,6 +99,7 @@ export default function CourseBuilderForm({
   const [whatYouWillLearn, setWhatYouWillLearn] = useState([""]);
 
   // Sections and lessons
+  const [autoDayEnabled, setAutoDayEnabled] = useState(false);
   const [sections, setSections] = useState([
     {
       title: "",
@@ -107,7 +108,7 @@ export default function CourseBuilderForm({
       lessons: [
         {
           title: "",
-          day: "Day 1",
+          day: "",
           videoUrl: "",
           videoFile: null,
           duration: "",
@@ -233,6 +234,24 @@ export default function CourseBuilderForm({
     }
   };
 
+  const toggleAutoDay = (checked) => {
+    const enabled = Boolean(checked);
+    setAutoDayEnabled(enabled);
+    if (enabled) {
+      let counter = 1;
+      setSections((prev) =>
+        prev.map((sec) => ({
+          ...sec,
+          lessons: (sec.lessons || []).map((l) => {
+            const nextDay = l.day?.trim() ? l.day : `Day ${counter}`;
+            counter += 1;
+            return { ...l, day: nextDay };
+          }),
+        }))
+      );
+    }
+  };
+
   // Section management
   const addSection = () => {
     const totalLessons = sections.reduce(
@@ -248,7 +267,7 @@ export default function CourseBuilderForm({
         lessons: [
           {
             title: "",
-            day: `Day ${totalLessons + 1}`,
+            day: autoDayEnabled ? `Day ${totalLessons + 1}` : "",
             videoUrl: "",
             videoFile: null,
             duration: "",
@@ -284,7 +303,7 @@ export default function CourseBuilderForm({
     );
     newSections[sectionIndex].lessons.push({
       title: "",
-      day: `Day ${totalLessons + 1}`,
+      day: autoDayEnabled ? `Day ${totalLessons + 1}` : "",
       videoUrl: "",
       videoFile: null,
       duration: "",
@@ -710,7 +729,7 @@ export default function CourseBuilderForm({
       order: section.order,
       lessons: section.lessons.map((lesson) => ({
         title: lesson.title,
-        day: lesson.day || "",
+        day: autoDayEnabled ? lesson.day || "" : "",
         videoUrl: lesson.videoUrl || "",
         hasUploadedVideo: Boolean(lesson.videoFile),
         duration: lesson.duration ? parseInt(lesson.duration) : 0,
@@ -1301,14 +1320,23 @@ export default function CourseBuilderForm({
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold">Course Sections</h3>
-                    <Button
-                      type="button"
-                      onClick={addSection}
-                      variant="outline"
-                    >
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add Section
-                    </Button>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <label className="inline-flex items-center gap-2 text-sm font-medium cursor-pointer border rounded-md px-3 py-1.5 bg-slate-50">
+                        <Checkbox
+                          checked={autoDayEnabled}
+                          onCheckedChange={toggleAutoDay}
+                        />
+                        <span>Auto Day Labels (Day 1, Day 2...)</span>
+                      </label>
+                      <Button
+                        type="button"
+                        onClick={addSection}
+                        variant="outline"
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Section
+                      </Button>
+                    </div>
                   </div>
 
                   {sections.map((section, sIdx) => (
@@ -1400,22 +1428,28 @@ export default function CourseBuilderForm({
                                     </Button>
                                   </div>
 
-                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div className="space-y-2">
-                                      <Label>Day (Auto / Editable)</Label>
-                                      <Input
-                                        value={lesson.day || ""}
-                                        onChange={(e) =>
-                                          handleLessonChange(
-                                            sIdx,
-                                            lIdx,
-                                            "day",
-                                            e.target.value
-                                          )
-                                        }
-                                        placeholder={`Day ${lIdx + 1}`}
-                                      />
-                                    </div>
+                                  <div
+                                    className={`grid grid-cols-1 ${
+                                      autoDayEnabled ? "md:grid-cols-3" : "md:grid-cols-2"
+                                    } gap-4`}
+                                  >
+                                    {autoDayEnabled && (
+                                      <div className="space-y-2">
+                                        <Label>Day (Auto / Editable)</Label>
+                                        <Input
+                                          value={lesson.day || ""}
+                                          onChange={(e) =>
+                                            handleLessonChange(
+                                              sIdx,
+                                              lIdx,
+                                              "day",
+                                              e.target.value
+                                            )
+                                          }
+                                          placeholder={`Day ${lIdx + 1}`}
+                                        />
+                                      </div>
+                                    )}
                                     <div className="space-y-2">
                                       <Label>Lesson Title *</Label>
                                       <Input

@@ -200,6 +200,9 @@ export default function CourseDetailPage() {
 
   const [course, setCourse] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [myRating, setMyRating] = useState(5);
+  const [myComment, setMyComment] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [openSections, setOpenSections] = useState([]);
   const [previewVideoUrl, setPreviewVideoUrl] = useState("");
@@ -310,8 +313,8 @@ export default function CourseDetailPage() {
               totalResources,
               rating:
                 typeof backendDoc.rating === "object"
-                  ? backendDoc.rating?.average || 4.9
-                  : backendDoc.rating || 4.9,
+                  ? Number(backendDoc.rating?.average ?? 0)
+                  : Number(backendDoc.rating ?? 0),
               reviewsCount:
                 typeof backendDoc.rating === "object"
                   ? backendDoc.rating?.count || 0
@@ -789,10 +792,12 @@ export default function CourseDetailPage() {
                     <RatingStars rating={course.rating} tone="hero" />
                     <p className="mt-1 text-xs font-semibold text-white">
                       <span className="font-extrabold text-sm">
-                        {Number(course.rating || 4.9).toFixed(1)}
+                        {Number(course.rating || 0) > 0
+                          ? Number(course.rating).toFixed(1)
+                          : "0.0"}
                       </span>{" "}
                       <span className="text-blue-200/80 font-normal">
-                        ({course.reviewsCount})
+                        ({course.reviewsCount || 0})
                       </span>
                     </p>
                   </div>
@@ -803,7 +808,7 @@ export default function CourseDetailPage() {
                       <span>Learners</span>
                     </div>
                     <p className="mt-1 text-sm font-extrabold text-white">
-                      {course.enrolledCount > 0 ? `${course.enrolledCount}+` : "500+"} Enrolled
+                      {course.enrolledCount || 0} Enrolled
                     </p>
                   </div>
 
@@ -1165,24 +1170,40 @@ export default function CourseDetailPage() {
                   </h2>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#F8FAFC] border border-slate-200">
-                  <RatingStars rating={course.rating} />
+                  <RatingStars
+                    rating={
+                      reviews.length > 0
+                        ? reviews.reduce((s, r) => s + Number(r.rating || 0), 0) /
+                          reviews.length
+                        : Number(course.rating || 0)
+                    }
+                  />
                   <span className="text-sm font-black text-[#0D133D]">
-                    {Number(course.rating || 4.9).toFixed(1)} / 5.0
+                    {reviews.length > 0
+                      ? `${(
+                          reviews.reduce((s, r) => s + Number(r.rating || 0), 0) /
+                          reviews.length
+                        ).toFixed(1)} / 5.0`
+                      : Number(course.rating || 0) > 0
+                      ? `${Number(course.rating).toFixed(1)} / 5.0`
+                      : "No ratings yet"}
                   </span>
                 </div>
               </div>
 
               {reviews.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {reviews.slice(0, 4).map((rev, idx) => (
+                  {reviews.map((rev, idx) => (
                     <div
                       key={rev._id || idx}
                       className="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-2.5"
                     >
                       <RatingStars rating={rev.rating || 5} />
-                      <p className="text-sm text-slate-700 leading-relaxed">
-                        &ldquo;{rev.comment || rev.review}&rdquo;
-                      </p>
+                      {rev.comment || rev.review ? (
+                        <p className="text-sm text-slate-700 leading-relaxed">
+                          &ldquo;{rev.comment || rev.review}&rdquo;
+                        </p>
+                      ) : null}
                       <div className="text-xs font-extrabold text-[#0D133D]">
                         {rev.user?.name || "Verified Learner"}
                       </div>
@@ -1191,8 +1212,73 @@ export default function CourseDetailPage() {
                 </div>
               ) : (
                 <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 text-sm text-slate-600">
-                  Rated <strong className="text-[#0D133D]">{Number(course.rating || 4.9).toFixed(1)}/5</strong> by learners for hands-on projects, live mentorship, and placement readiness.
+                  No student reviews yet. Enrolled learners can share their feedback below.
                 </div>
+              )}
+
+              {isAuthenticated && course.isBackend && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      setSubmittingReview(true);
+                      await courseService.addOrUpdateReview(course._id, {
+                        rating: myRating,
+                        comment: myComment.trim(),
+                      });
+                      toast.success("Your review has been saved!");
+                      setMyComment("");
+                      const revRes = await courseService.getCourseReviews(course._id);
+                      if (revRes?.reviews) setReviews(revRes.reviews);
+                    } catch (err) {
+                      toast.error(
+                        err?.response?.data?.message ||
+                          "Only enrolled learners can submit a review."
+                      );
+                    } finally {
+                      setSubmittingReview(false);
+                    }
+                  }}
+                  className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-[#0D133D]">
+                      Leave a Review
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setMyRating(star)}
+                          className="p-1 cursor-pointer"
+                        >
+                          <Star
+                            className={`w-4 h-4 ${
+                              star <= myRating
+                                ? "fill-amber-400 text-amber-400"
+                                : "text-slate-300"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={myComment}
+                    onChange={(e) => setMyComment(e.target.value)}
+                    placeholder="Share your experience with this course..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0745F2]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="px-4 py-2 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                  >
+                    {submittingReview ? "Submitting..." : "Submit Review"}
+                  </button>
+                </form>
               )}
             </div>
           </div>
