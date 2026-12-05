@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/career/layout,_N_T_/career/page,_N_T_/career"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/6b63c3b604eea1726b306db37d7c702fb041f38bc63f3eac4b9bc972b7ae9337/$/career",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/career/page"
+    },
+    "isFallback": false
+  }
+}
