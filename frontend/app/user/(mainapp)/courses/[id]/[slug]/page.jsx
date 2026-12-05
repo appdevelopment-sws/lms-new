@@ -540,19 +540,27 @@ const CourseById = () => {
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
                   {currentCourse.title}
                 </h1>
-                <p className="mt-4 text-base sm:text-lg text-blue-100/90 font-normal leading-relaxed max-w-2xl">
+                <p className="mt-4 text-base sm:text-lg text-blue-100/90 font-normal leading-relaxed max-w-2xl line-clamp-3">
                   {currentCourse.description}
                 </p>
+                {currentCourse.description && currentCourse.description.length > 180 && (
+                  <a
+                    href="#overview"
+                    className="inline-block mt-1.5 text-xs font-bold text-[#FFE066] hover:underline"
+                  >
+                    Read full description &darr;
+                  </a>
+                )}
               </div>
 
               {/* Course Metrics Ribbon */}
               <div className="flex flex-wrap items-center gap-6 pt-4 text-sm text-blue-100 border-t border-white/15">
                 <div className="flex items-center gap-2">
                   <div className="flex items-center">
-                    {renderStars(currentCourse?.rating?.average || 5, "hero")}
+                    {renderStars(currentCourse?.rating?.average || 0, "hero")}
                   </div>
                   <span className="font-bold text-white text-base">
-                    {(currentCourse?.rating?.average || 5.0).toFixed(1)}
+                    {Number(currentCourse?.rating?.average || 0).toFixed(1)}
                   </span>
                   <span className="text-blue-200/80">
                     ({currentCourse?.rating?.count || 0})
@@ -765,6 +773,12 @@ const CourseById = () => {
                   {whatYouWillLearn.length} Core Objectives
                 </span>
               </div>
+
+              {currentCourse.description && (
+                <p className="mb-6 text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                  {currentCourse.description}
+                </p>
+              )}
 
               {whatYouWillLearn.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
