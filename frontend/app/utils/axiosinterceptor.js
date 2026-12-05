@@ -60,7 +60,27 @@ instance.interceptors.response.use(
         return instance(originalRequest);
       } catch (refreshError) {
         console.error("Token refresh failed:", refreshError);
-        window.location.href = "/user/login";
+        const publicPages = [
+          "/",
+          "/user/login",
+          "/user/register",
+          "/courses",
+          "/gallery",
+          "/blog",
+          "/about",
+          "/contact",
+          "/career",
+          "/admission",
+          "/admission/registered",
+        ];
+        const currentPath =
+          typeof window !== "undefined" ? window.location.pathname : "";
+        const isPublic =
+          publicPages.includes(currentPath) ||
+          currentPath.startsWith("/courses");
+        if (!isPublic) {
+          window.location.href = "/user/login";
+        }
       }
     }
 

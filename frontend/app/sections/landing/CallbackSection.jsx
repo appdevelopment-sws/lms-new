@@ -114,7 +114,7 @@ const CallbackSection = forwardRef(function CallbackSection(
               <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
                 <div>
                   <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-extrabold text-[#0D133D]">
-                    Schedule Your Advisor Call
+                    Schedule Your Call
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                     Fill in your contact details and preferred program below.

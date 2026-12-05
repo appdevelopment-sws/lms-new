@@ -83,15 +83,9 @@ export default function Home() {
 
   useEffect(() => {
     if (callbackSubmitted) return;
-    if (typeof window !== "undefined" && sessionStorage.getItem("callbackPopupShown")) {
-      return;
-    }
     const timer = setTimeout(() => {
       setShowCallbackModal(true);
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("callbackPopupShown", "1");
-      }
-    }, 15000);
+    }, 5000);
     return () => clearTimeout(timer);
   }, [callbackSubmitted]);
   const [formData, setFormData] = useState({

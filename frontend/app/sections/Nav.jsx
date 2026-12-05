@@ -3,16 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
 import {
   Menu,
   X,
   ChevronDown,
   Sparkles,
   LogIn,
+  LayoutDashboard,
   ArrowRight,
   Phone,
   BookOpen,
 } from "lucide-react";
+import { getUserDetails } from "@/lib/store/features/authSlice";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import {  
   usePublicCatalog,
@@ -30,9 +33,24 @@ const Navbar = ({ sticky = false }) => {
   const hoverTimerRef = useRef(null);
   const coursesHoverTimerRef = useRef(null);
   const pathname = usePathname();
+  const dispatch = useDispatch();
+  const { isAuthenticated, user, status } = useSelector((state) => state.auth);
   const settings = usePlatformSettings();
   const { courses, categories, isLoading: catalogLoading } = usePublicCatalog();
   const displayBrand = settings.platformName || brandName;
+
+  const dashboardPaths = {
+    admin: "/admin/dashboard",
+    instructor: "/instructor/dashboard",
+    user: "/user/dashboard",
+  };
+  const dashboardHref = dashboardPaths[user?.role?.name] || "/user/dashboard";
+
+  useEffect(() => {
+    if (!isAuthenticated && !user && status === "idle") {
+      dispatch(getUserDetails());
+    }
+  }, [dispatch, isAuthenticated, user, status]);
 
   const navPrograms =
     courses.length > 0
@@ -417,18 +435,23 @@ const Navbar = ({ sticky = false }) => {
             <span>Enquire Now</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              
-                window.location.href = "/?enquire=1";
-              
-            }}
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-[#0535C4] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(7,69,242,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-          >
-            <span>Login</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-          </button>
+          {isAuthenticated ? (
+            <Link
+              href={dashboardHref}
+              className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 text-[#0D133D] hover:text-primary hover:border-[#0745F2]/40 text-xs sm:text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition-all duration-200"
+            >
+              <LayoutDashboard className="w-4 h-4 text-primary" />
+              <span>Dashboard</span>
+            </Link>
+          ) : (
+            <Link
+              href="/user/login"
+              className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 text-[#0D133D] hover:text-primary hover:border-[#0745F2]/40 text-xs sm:text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition-all duration-200"
+            >
+              <LogIn className="w-4 h-4 text-primary group-hover:translate-x-0.5 transition-transform" />
+              <span>Login</span>
+            </Link>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -481,11 +504,21 @@ const Navbar = ({ sticky = false }) => {
             })}
             <div className="pt-3 mt-2 border-t border-slate-200/80 grid grid-cols-2 gap-2.5">
               <Link
-                href="/user/login"
+                href={isAuthenticated ? dashboardHref : "/user/login"}
                 onClick={() => setOpen(false)}
-                className="text-center py-2.5 rounded-xl border border-slate-200 bg-white text-[#0D133D] text-sm font-semibold"
+                className="text-center py-2.5 rounded-xl border border-slate-200 bg-white text-[#0D133D] text-sm font-semibold inline-flex items-center justify-center gap-1.5"
               >
-                Student Login
+                {isAuthenticated ? (
+                  <>
+                    <LayoutDashboard className="w-4 h-4 text-primary" />
+                    <span>Dashboard</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-4 h-4 text-primary" />
+                    <span>Login</span>
+                  </>
+                )}
               </Link>
               <Link
                 href="/admission"
