@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/user/layout,_N_T_/user/register/layout,_N_T_/user/register/page,_N_T_/user/register"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/946f38a60addc04ce0bff1bcfc0dd2dfe29ee6c8d6e9319d0a77d392ee6cc700/$/user/register",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/user/register/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admission/layout,_N_T_/admission/registered/layout,_N_T_/admission/registered/page,_N_T_/admission/registered"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/15cf57d72d7dba4c57baaa69201e3896d09e3bc424064b82ebebd2d379a9dc72/$/admission/registered",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admission/registered/page"
+    },
+    "isFallback": false
+  }
+}

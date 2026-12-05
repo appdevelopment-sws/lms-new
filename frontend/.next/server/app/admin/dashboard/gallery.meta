@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(mainapp)/layout,_N_T_/admin/(mainapp)/dashboard/layout,_N_T_/admin/(mainapp)/dashboard/gallery/layout,_N_T_/admin/(mainapp)/dashboard/gallery/page,_N_T_/admin/dashboard/gallery"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/9c58c51e55e79a8205ef6356c71b8fb8c19af1ef776ecf4b007e88cb29ae2dc5/$/admin/dashboard/gallery",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(mainapp)/dashboard/gallery/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(mainapp)/layout,_N_T_/admin/(mainapp)/dashboard/layout,_N_T_/admin/(mainapp)/dashboard/careers/layout,_N_T_/admin/(mainapp)/dashboard/careers/page,_N_T_/admin/dashboard/careers"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/01f5281e5beef01e84c14edf37648a08209ce3bcc335bd409bd51ba8ee342095/$/admin/dashboard/careers",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(mainapp)/dashboard/careers/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/instructor/layout,_N_T_/instructor/(mainapp)/layout,_N_T_/instructor/(mainapp)/dashboard/layout,_N_T_/instructor/(mainapp)/dashboard/page,_N_T_/instructor/dashboard"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/af55a5888cb8f8943a6751faa549d30a9d7d32a60c5bc78f18ef7a3b630f194d/$/instructor/dashboard",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/instructor/(mainapp)/dashboard/page"
+    },
+    "isFallback": false
+  }
+}

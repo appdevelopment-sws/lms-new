@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/(mainapp)/layout,_N_T_/admin/(mainapp)/dashboard/layout,_N_T_/admin/(mainapp)/dashboard/callbacks/layout,_N_T_/admin/(mainapp)/dashboard/callbacks/page,_N_T_/admin/dashboard/callbacks"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f1deab898e4d248af7eb27eb85761a1328433dc65aefa2c820e231a5663cc026/$/admin/dashboard/callbacks",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/(mainapp)/dashboard/callbacks/page"
+    },
+    "isFallback": false
+  }
+}

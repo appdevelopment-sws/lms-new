@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/user/layout,_N_T_/user/(mainapp)/layout,_N_T_/user/(mainapp)/courses/layout,_N_T_/user/(mainapp)/courses/page,_N_T_/user/courses"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/a56f3df6e3d15fee98877985792e3ce2d4544a3935370582ec2ed3698326f2a4/$/user/courses",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/user/(mainapp)/courses/page"
+    },
+    "isFallback": false
+  }
+}
