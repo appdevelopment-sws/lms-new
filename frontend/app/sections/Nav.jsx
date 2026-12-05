@@ -417,6 +417,18 @@ const Navbar = ({ sticky = false }) => {
             <span>Enquire Now</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              
+                window.location.href = "/?enquire=1";
+              
+            }}
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-[#0535C4] text-white text-xs sm:text-sm font-bold shadow-[0_6px_18px_-4px_rgba(7,69,242,0.45)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+          >
+            <span>Login</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+          </button>
         </div>
 
         {/* Mobile Menu Button */}
