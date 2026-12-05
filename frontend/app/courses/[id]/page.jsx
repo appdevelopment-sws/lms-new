@@ -760,9 +760,17 @@ export default function CourseDetailPage() {
                   <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.08] text-balance">
                     {course.title}
                   </h1>
-                  <p className="mt-4 text-sm sm:text-lg text-blue-100/90 leading-relaxed max-w-2xl">
+                  <p className="mt-4 text-sm sm:text-lg text-blue-100/90 leading-relaxed max-w-2xl line-clamp-3">
                     {course.description}
                   </p>
+                  {course.description && course.description.length > 180 && (
+                    <a
+                      href="#overview"
+                      className="inline-block mt-1.5 text-xs font-bold text-[#FFE066] hover:underline"
+                    >
+                      Read full description &darr;
+                    </a>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -947,6 +955,11 @@ export default function CourseDetailPage() {
                 <h2 className="text-2xl sm:text-3xl font-black text-[#0D133D] tracking-tight mt-1">
                   What You&apos;ll Master
                 </h2>
+                {course.description && (
+                  <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+                    {course.description}
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
