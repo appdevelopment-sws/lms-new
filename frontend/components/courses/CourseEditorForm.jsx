@@ -65,6 +65,7 @@ export default function CourseEditorForm({
       lessons: [
         {
           title: "",
+          day: "Day 1",
           videoUrl: "",
           videoFile: null,
           duration: "",
@@ -113,6 +114,7 @@ export default function CourseEditorForm({
             order: typeof s.order === "number" ? s.order : si,
             lessons: (s.lessons || []).map((l, li) => ({
               title: l.title || "",
+              day: l.day || "",
               videoUrl: l.videoUrl || "",
               videoFile: null,
               duration: l.duration ? String(l.duration) : "",
@@ -185,6 +187,10 @@ export default function CourseEditorForm({
 
   // Sections
   const addSection = () => {
+    const totalLessons = sections.reduce(
+      (sum, s) => sum + (s.lessons?.length || 0),
+      0
+    );
     setSections([
       ...sections,
       {
@@ -194,6 +200,7 @@ export default function CourseEditorForm({
         lessons: [
           {
             title: "",
+            day: `Day ${totalLessons + 1}`,
             videoUrl: "",
             videoFile: null,
             duration: "",
@@ -220,8 +227,10 @@ export default function CourseEditorForm({
   // Lessons
   const addLesson = (sectionIndex) => {
     const ns = [...sections];
+    const totalLessons = ns.reduce((sum, s) => sum + (s.lessons?.length || 0), 0);
     ns[sectionIndex].lessons.push({
       title: "",
+      day: `Day ${totalLessons + 1}`,
       videoUrl: "",
       videoFile: null,
       duration: "",
@@ -411,7 +420,9 @@ export default function CourseEditorForm({
       order: section.order,
       lessons: section.lessons.map((lesson, lIdx) => ({
         title: lesson.title,
-        videoUrl: lesson.videoUrl, // backend will fill if file provided
+        day: lesson.day || "",
+        videoUrl: lesson.videoUrl || "",
+        hasUploadedVideo: Boolean(lesson.videoFile),
         duration: lesson.duration ? parseInt(lesson.duration) : 0,
         description: lesson.description,
         isFree: !!lesson.isFree,
@@ -689,7 +700,8 @@ export default function CourseEditorForm({
                           <div className="space-y-3">
                             {section.lessons.map((lesson, lIdx) => (
                               <div key={lIdx} className="border rounded p-3 space-y-2">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                  <Input placeholder={`Day ${lIdx + 1} (optional)`} value={lesson.day || ""} onChange={(e) => handleLessonChange(sIdx, lIdx, "day", e.target.value)} />
                                   <Input placeholder="Lesson title" value={lesson.title} onChange={(e) => handleLessonChange(sIdx, lIdx, "title", e.target.value)} />
                                   <Input placeholder="Video URL (optional)" value={lesson.videoUrl} onChange={(e) => handleLessonChange(sIdx, lIdx, "videoUrl", e.target.value)} />
                                 </div>

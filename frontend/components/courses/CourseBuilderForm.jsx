@@ -107,6 +107,7 @@ export default function CourseBuilderForm({
       lessons: [
         {
           title: "",
+          day: "Day 1",
           videoUrl: "",
           videoFile: null,
           duration: "",
@@ -234,6 +235,10 @@ export default function CourseBuilderForm({
 
   // Section management
   const addSection = () => {
+    const totalLessons = sections.reduce(
+      (sum, s) => sum + (s.lessons?.length || 0),
+      0
+    );
     setSections([
       ...sections,
       {
@@ -243,6 +248,7 @@ export default function CourseBuilderForm({
         lessons: [
           {
             title: "",
+            day: `Day ${totalLessons + 1}`,
             videoUrl: "",
             videoFile: null,
             duration: "",
@@ -272,8 +278,13 @@ export default function CourseBuilderForm({
   // Lesson management
   const addLesson = (sectionIndex) => {
     const newSections = [...sections];
+    const totalLessons = newSections.reduce(
+      (sum, s) => sum + (s.lessons?.length || 0),
+      0
+    );
     newSections[sectionIndex].lessons.push({
       title: "",
+      day: `Day ${totalLessons + 1}`,
       videoUrl: "",
       videoFile: null,
       duration: "",
@@ -631,13 +642,6 @@ export default function CourseBuilderForm({
           setActiveTab("content");
           return;
         }
-        if (!lesson.videoUrl?.trim() && !lesson.videoFile) {
-          toast.error(
-            `Please add a video URL or upload a video file for "${lesson.title}"`
-          );
-          setActiveTab("content");
-          return;
-        }
       }
 
       activeSections.push({ ...section, lessons: nonEmptyLessons });
@@ -706,7 +710,9 @@ export default function CourseBuilderForm({
       order: section.order,
       lessons: section.lessons.map((lesson) => ({
         title: lesson.title,
-        videoUrl: lesson.videoUrl,
+        day: lesson.day || "",
+        videoUrl: lesson.videoUrl || "",
+        hasUploadedVideo: Boolean(lesson.videoFile),
         duration: lesson.duration ? parseInt(lesson.duration) : 0,
         description: lesson.description,
         isFree: lesson.isFree,
@@ -1394,7 +1400,22 @@ export default function CourseBuilderForm({
                                     </Button>
                                   </div>
 
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="space-y-2">
+                                      <Label>Day (Auto / Editable)</Label>
+                                      <Input
+                                        value={lesson.day || ""}
+                                        onChange={(e) =>
+                                          handleLessonChange(
+                                            sIdx,
+                                            lIdx,
+                                            "day",
+                                            e.target.value
+                                          )
+                                        }
+                                        placeholder={`Day ${lIdx + 1}`}
+                                      />
+                                    </div>
                                     <div className="space-y-2">
                                       <Label>Lesson Title *</Label>
                                       <Input
@@ -1448,7 +1469,7 @@ export default function CourseBuilderForm({
                                   </div>
 
                                   <div className="space-y-2">
-                                    <Label>Video URL</Label>
+                                    <Label>Video URL (Optional)</Label>
                                     <Input
                                       value={lesson.videoUrl}
                                       onChange={(e) =>
@@ -1459,12 +1480,12 @@ export default function CourseBuilderForm({
                                           e.target.value
                                         )
                                       }
-                                      placeholder="https://youtube.com/..."
+                                      placeholder="https://youtube.com/... (leave empty for syllabus-only)"
                                     />
                                   </div>
 
                                   <div className="space-y-2">
-                                    <Label>Or Upload Video File</Label>
+                                    <Label>Or Upload Video File (Optional)</Label>
                                     <div className="flex items-center space-x-2">
                                       <input
                                         type="file"

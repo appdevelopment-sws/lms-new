@@ -76,9 +76,15 @@ const lessonSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  day: {
+    type: String,
+    default: "",
+    trim: true,
+  },
   videoUrl: {
     type: String,
-    required: true,
+    required: false,
+    default: "",
   },
   duration: Number, // in minutes
   description: String,

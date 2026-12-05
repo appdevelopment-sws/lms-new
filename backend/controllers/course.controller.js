@@ -294,11 +294,14 @@ const updateCourse = async (req, res) => {
     if (Array.isArray(sectionsData)) {
       processedSections = sectionsData.map((section) => {
         const lessons = (section.lessons || []).map((lesson) => {
-          // If no videoUrl provided, use next uploaded file
-          if (!lesson.videoUrl && uploadedVideos[videoIndex]) {
+          const shouldAttachUpload =
+            lesson.hasUploadedVideo === true ||
+            (lesson.hasUploadedVideo === undefined && !lesson.videoUrl);
+          if (shouldAttachUpload && uploadedVideos[videoIndex]) {
             lesson.videoUrl = `/uploads/${uploadedVideos[videoIndex].filename}`;
             videoIndex++;
           }
+          delete lesson.hasUploadedVideo;
           // Normalize numbers/booleans
           lesson.duration = lesson.duration ? parseInt(lesson.duration) : 0;
           lesson.isFree = !!lesson.isFree;
@@ -542,10 +545,14 @@ const createCourse = async (req, res) => {
     const processedSections = sectionsData.map((section) => {
       // Process lessons with video files
       const lessons = (section.lessons || []).map((lesson) => {
-        if (!lesson.videoUrl && uploadedVideos[videoIndex]) {
+        const shouldAttachUpload =
+          lesson.hasUploadedVideo === true ||
+          (lesson.hasUploadedVideo === undefined && !lesson.videoUrl);
+        if (shouldAttachUpload && uploadedVideos[videoIndex]) {
           lesson.videoUrl = `/uploads/${uploadedVideos[videoIndex].filename}`;
           videoIndex++;
         }
+        delete lesson.hasUploadedVideo;
         return lesson;
       });
 

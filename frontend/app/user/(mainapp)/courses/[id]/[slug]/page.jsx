@@ -242,6 +242,10 @@ const CourseById = () => {
   };
 
   const handleLessonClick = (lesson) => {
+    if (!lesson.videoUrl?.trim()) {
+      toast.info(lesson.description || `${lesson.day ? `${lesson.day}: ` : ""}${lesson.title} (Syllabus topic)`);
+      return;
+    }
     if (lesson.isFree || courseAccess?.hasAccess) {
       setPreviewVideoUrl(lesson.videoUrl);
       setActivePreviewTitle(lesson.title);
@@ -857,10 +861,11 @@ const CourseById = () => {
 
                       <AccordionContent className="px-5 pt-2 pb-4 bg-white divide-y divide-slate-100">
                         {sectionLessons.map((lesson, lIdx) => {
+                          const hasVideo = Boolean(lesson.videoUrl?.trim());
                           const isAccessible =
                             lesson.isFree || courseAccess?.hasAccess;
                           const isSelected =
-                            previewVideoUrl && previewVideoUrl === lesson.videoUrl;
+                            hasVideo && previewVideoUrl && previewVideoUrl === lesson.videoUrl;
 
                           return (
                             <div
@@ -874,17 +879,21 @@ const CourseById = () => {
                                   : "hover:bg-slate-50 cursor-not-allowed opacity-65 text-slate-500"
                               }`}
                             >
-                              <div className="flex items-center gap-3 min-w-0 pr-4">
+                              <div className="flex items-start gap-3 min-w-0 pr-4">
                                 <div
-                                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                                     isSelected
                                       ? "bg-white text-[#0745F2]"
+                                      : !hasVideo
+                                      ? "bg-amber-50 text-amber-600"
                                       : isAccessible
                                       ? "bg-blue-50 text-[#0745F2]"
                                       : "bg-slate-100 text-slate-400"
                                   }`}
                                 >
-                                  {isAccessible ? (
+                                  {!hasVideo ? (
+                                    <FileText className="h-3.5 w-3.5" />
+                                  ) : isAccessible ? (
                                     <PlayCircle className="h-4 w-4" />
                                   ) : (
                                     <Lock className="h-3.5 w-3.5" />
@@ -892,31 +901,60 @@ const CourseById = () => {
                                 </div>
 
                                 <div className="min-w-0">
-                                  <span
-                                    className={`text-sm truncate block ${
-                                      isSelected
-                                        ? "font-bold text-white"
-                                        : "font-semibold text-[#0D133D]"
-                                    }`}
-                                  >
-                                    {lesson.title}
-                                  </span>
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    {lesson.day && (
+                                      <span
+                                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                                          isSelected
+                                            ? "bg-white/20 text-white"
+                                            : "bg-blue-50 text-[#0745F2] border border-blue-200/70"
+                                        }`}
+                                      >
+                                        {lesson.day}
+                                      </span>
+                                    )}
+                                    <span
+                                      className={`text-sm ${
+                                        isSelected
+                                          ? "font-bold text-white"
+                                          : "font-semibold text-[#0D133D]"
+                                      }`}
+                                    >
+                                      {lesson.title}
+                                    </span>
+                                  </div>
+                                  {lesson.description && (
+                                    <p
+                                      className={`text-xs mt-1 line-clamp-2 ${
+                                        isSelected ? "text-blue-100" : "text-slate-500"
+                                      }`}
+                                    >
+                                      {lesson.description}
+                                    </p>
+                                  )}
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-3 shrink-0">
-                                {lesson.isFree && !courseAccess?.hasAccess && (
+                                {!hasVideo && (
+                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                    Syllabus
+                                  </span>
+                                )}
+                                {hasVideo && lesson.isFree && !courseAccess?.hasAccess && (
                                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     Free Preview
                                   </span>
                                 )}
-                                <span
-                                  className={`text-xs font-medium ${
-                                    isSelected ? "text-blue-100" : "text-slate-500"
-                                  }`}
-                                >
-                                  {formatDuration(lesson.duration || 0)}
-                                </span>
+                                {lesson.duration > 0 && (
+                                  <span
+                                    className={`text-xs font-medium ${
+                                      isSelected ? "text-blue-100" : "text-slate-500"
+                                    }`}
+                                  >
+                                    {formatDuration(lesson.duration)}
+                                  </span>
+                                )}
                               </div>
                             </div>
                           );
