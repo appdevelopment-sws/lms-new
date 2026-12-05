@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import RichTextEditor from "@/components/richTextEditor";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -53,7 +54,7 @@ export default function AdminBlogsPage() {
     category: "Education",
     excerpt: "",
     content: "",
-    author: "Academic Editorial Team",
+    author: "Pramil Academy",
     readTime: "5 min read",
     thumbnail: "/images/blog1.png",
     isPublished: true,
@@ -87,7 +88,7 @@ export default function AdminBlogsPage() {
       category: "Education",
       excerpt: "",
       content: "",
-      author: "Academic Editorial Team",
+      author: "Pramil Academy",
       readTime: "5 min read",
       thumbnail: "/images/blog1.png",
       isPublished: true,
@@ -97,6 +98,14 @@ export default function AdminBlogsPage() {
     setDialogOpen(true);
   };
 
+  const resolveThumb = (url) => {
+    if (!url) return "";
+    if (url.startsWith("http") || url.startsWith("/images/") || url.startsWith("data:")) {
+      return url;
+    }
+    return getMediaUrl(url);
+  };
+
   const handleOpenEdit = (blog) => {
     setEditingBlog(blog);
     setFormData({
@@ -104,13 +113,13 @@ export default function AdminBlogsPage() {
       category: blog.category || "Education",
       excerpt: blog.excerpt || "",
       content: blog.content || "",
-      author: blog.author || "Academic Editorial Team",
+      author: blog.author || "Pramil Academy",
       readTime: blog.readTime || "5 min read",
       thumbnail: blog.thumbnail || "",
       isPublished: blog.isPublished ?? true,
     });
     setThumbnailFile(null);
-    setPreviewUrl(blog.thumbnail || "");
+    setPreviewUrl(resolveThumb(blog.thumbnail || ""));
     setDialogOpen(true);
   };
 
@@ -222,11 +231,7 @@ export default function AdminBlogsPage() {
               <div>
                 <div className="aspect-[16/10] bg-neutral-100 overflow-hidden relative">
                   <img
-                    src={
-                      b.thumbnail?.startsWith("http") || b.thumbnail?.startsWith("/")
-                        ? b.thumbnail
-                        : getMediaUrl(b.thumbnail)
-                    }
+                    src={resolveThumb(b.thumbnail) || "/images/blog1.png"}
                     alt={b.title}
                     className="w-full h-full object-cover"
                     onError={(e) => {
@@ -263,7 +268,8 @@ export default function AdminBlogsPage() {
                   </h3>
 
                   <p className="text-xs text-neutral-600 line-clamp-3 leading-relaxed">
-                    {b.excerpt || b.content.substring(0, 120) + "..."}
+                    {b.excerpt ||
+                      (b.content || "").replace(/<[^>]*>/g, "").substring(0, 120) + "..."}
                   </p>
                 </CardContent>
               </div>
@@ -300,7 +306,10 @@ export default function AdminBlogsPage() {
 
       {/* Create / Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent
+          onInteractOutside={(e) => e.preventDefault()}
+          className="w-[95vw] sm:max-w-5xl max-h-[92vh] overflow-y-auto"
+        >
           <DialogHeader>
             <DialogTitle className="text-xl font-black text-[#0D133D]">
               {editingBlog ? "Edit Blog Article" : "Create New Blog Article"}
@@ -374,17 +383,14 @@ export default function AdminBlogsPage() {
             </div>
 
             <div>
-              <Label htmlFor="content">Full Article Content *</Label>
-              <Textarea
-                id="content"
-                rows={6}
-                required
-                placeholder="Write the full article content here. You can include paragraphs, milestones, and details..."
+              <Label htmlFor="content" className="mb-1.5 block">
+                Full Article Content *
+              </Label>
+              <RichTextEditor
                 value={formData.content}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, content: e.target.value }))
+                onChange={(html) =>
+                  setFormData((prev) => ({ ...prev, content: html }))
                 }
-                className="mt-1 text-sm font-sans"
               />
             </div>
 

@@ -79,8 +79,6 @@ export default function Blog() {
 
   const [blogs, setBlogs] = useState(fallbackBlogs);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [activeArticle, setActiveArticle] = useState(null);
-  const [articleDialogOpen, setArticleDialogOpen] = useState(false);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -106,6 +104,14 @@ export default function Blog() {
             b.category?.toLowerCase() === selectedCategory.toLowerCase() ||
             b.tags?.some((t) => t.toLowerCase() === selectedCategory.toLowerCase())
         );
+
+  const resolveThumb = (url) => {
+    if (!url) return "/images/blog1.png";
+    if (url.startsWith("http") || url.startsWith("/images/") || url.startsWith("data:")) {
+      return url;
+    }
+    return getMediaUrl(url);
+  };
 
   const openArticle = (blog) => {
     setActiveArticle(blog);
@@ -158,10 +164,8 @@ export default function Blog() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredBlogs.map((item) => {
             const blogThumb = item.thumbnail || item.img || "/images/blog1.png";
-            const thumbUrl =
-              blogThumb.startsWith("http") || blogThumb.startsWith("/")
-                ? blogThumb
-                : getMediaUrl(blogThumb);
+            const thumbUrl = resolveThumb(blogThumb);
+            const articleHref = `/blog/${encodeURIComponent(item.slug || item._id || item.id)}`;
             const dateStr = item.createdAt
               ? new Date(item.createdAt).toLocaleDateString("en-GB", {
                   day: "2-digit",
@@ -171,10 +175,12 @@ export default function Blog() {
               : item.date || "Recent";
 
             return (
-              <Card
+              <Link
                 key={item._id || item.id}
-                className="rounded-2xl border-neutral-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+                href={articleHref}
+                className="block group"
               >
+                <Card className="h-full rounded-2xl border-neutral-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer">
                 <div>
                   <div className="aspect-[16/10] overflow-hidden bg-neutral-100 border-b border-neutral-200">
                     <img
@@ -204,68 +210,27 @@ export default function Blog() {
                     </h3>
 
                     <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed mb-4 line-clamp-3">
-                      {item.excerpt || (item.content ? item.content.substring(0, 140) + "..." : "")}
+                      {item.excerpt ||
+                        (item.content
+                          ? item.content.replace(/<[^>]*>/g, "").substring(0, 140) + "..."
+                          : "")}
                     </p>
                   </CardContent>
                 </div>
 
                 <div className="px-6 pb-6 pt-0 border-t border-neutral-100 flex items-center justify-between mt-2">
                   <span className="text-xs text-neutral-500 font-medium">{dateStr}</span>
-                  <button
-                    onClick={() => openArticle(item)}
-                    className="inline-flex items-center gap-1 text-xs font-black text-[#0D133D] hover:underline"
-                  >
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-[#0D133D] group-hover:underline">
                     <span>Read Article</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#F59E0B]" />
-                  </button>
+                  </span>
                 </div>
               </Card>
+              </Link>
             );
           })}
         </div>
       </section>
-
-      {/* ================= ARTICLE READER DIALOG ================= */}
-      <Dialog open={articleDialogOpen} onOpenChange={setArticleDialogOpen}>
-        {activeArticle && (
-          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <div className="flex items-center gap-2 mb-2">
-                <Badge className="bg-[#FFB800] text-[#0D133D] font-black uppercase text-[10px]">
-                  {activeArticle.category || "Education"}
-                </Badge>
-                <span className="text-xs text-muted-foreground">
-                  {activeArticle.readTime || "5 min read"}
-                </span>
-              </div>
-              <DialogTitle className="text-2xl sm:text-3xl font-black text-[#0D133D] leading-snug">
-                {activeArticle.title}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground pt-1">
-                Published by {activeArticle.author || "Academic Editorial Team"}
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="py-4 space-y-4">
-              <div className="aspect-[16/9] rounded-xl overflow-hidden bg-neutral-100">
-                <img
-                  src={
-                    activeArticle.thumbnail?.startsWith("http") || activeArticle.thumbnail?.startsWith("/")
-                      ? activeArticle.thumbnail
-                      : getMediaUrl(activeArticle.thumbnail || "/images/blog1.png")
-                  }
-                  alt={activeArticle.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <div className="text-sm leading-relaxed text-neutral-800 whitespace-pre-line pt-2">
-                {activeArticle.content}
-              </div>
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
 
       <Footer />
     </main>

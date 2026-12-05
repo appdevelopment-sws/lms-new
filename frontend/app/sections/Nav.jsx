@@ -131,7 +131,7 @@ const Navbar = ({ sticky = false }) => {
      { name: "Gallery", path: "/gallery" }, 
      
      {name: "About Us", path: "/about" },
-         { name: "Blogs", path: "/blogs" },
+    { name: "Blogs", path: "/blog" },
     { name: "Contact Us", path: "/contact" },
   ];
 

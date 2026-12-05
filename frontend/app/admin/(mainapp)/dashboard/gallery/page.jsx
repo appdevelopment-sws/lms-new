@@ -338,10 +338,7 @@ export default function AdminGalleryPage() {
 
       {/* Add / Edit Modal */}
       {modalOpen && (
-        <div
-          onClick={() => setModalOpen(false)}
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
@@ -409,17 +406,19 @@ export default function AdminGalleryPage() {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Category
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    list="gallery-category-suggestions"
                     value={form.category}
                     onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0745F2]"
-                  >
+                    placeholder="e.g. Campus Life, Workshops..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0745F2]"
+                  />
+                  <datalist id="gallery-category-suggestions">
                     {CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
+                      <option key={cat} value={cat} />
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -466,6 +465,32 @@ export default function AdminGalleryPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0745F2]"
                 />
               </div>
+
+              {(mediaFile || form.mediaUrl) && (
+                <div className="rounded-xl border border-slate-200 overflow-hidden bg-slate-100 aspect-video max-h-48 w-full">
+                  {form.mediaType === "video" ? (
+                    <video
+                      src={
+                        mediaFile
+                          ? URL.createObjectURL(mediaFile)
+                          : getMediaUrl(form.mediaUrl)
+                      }
+                      controls
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={
+                        mediaFile
+                          ? URL.createObjectURL(mediaFile)
+                          : getMediaUrl(form.mediaUrl)
+                      }
+                      alt={form.title || "Preview"}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                </div>
+              )}
 
               {form.mediaType === "video" && (
                 <div>

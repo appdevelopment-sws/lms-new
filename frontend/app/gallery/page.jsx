@@ -150,9 +150,11 @@ export default function GalleryPage() {
       if (dist < 85) return;
       lastSpawnPos.current = { x, y };
 
-      const imagePool = items.filter((i) => i.mediaType !== "video" || i.thumbnailUrl);
-      const pool = imagePool.length > 0 ? imagePool : items;
-      const randomItem = pool[Math.floor(Math.random() * pool.length)];
+      const imagePool = items.filter(
+        (i) => (i.mediaType === "image" && i.mediaUrl) || i.thumbnailUrl
+      );
+      if (imagePool.length === 0) return;
+      const randomItem = imagePool[Math.floor(Math.random() * imagePool.length)];
       const src =
         randomItem.mediaType === "video" && randomItem.thumbnailUrl
           ? resolveSrc(randomItem.thumbnailUrl)
@@ -187,7 +189,7 @@ export default function GalleryPage() {
       <section
         ref={heroRef}
         onMouseMove={handleHeroMouseMove}
-        className="relative overflow-hidden bg-gradient-to-br from-[#0D133D] via-[#131C5A] to-[#0745F2] text-white py-16 sm:py-24 select-none"
+        className="relative overflow-hidden min-h-[65vh] sm:min-h-[75vh] flex items-center justify-center bg-gradient-to-br from-[#0D133D] via-[#131C5A] to-[#0745F2] text-white py-24 sm:py-32 select-none"
       >
         <CardPatternOverlay />
 

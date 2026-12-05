@@ -34,7 +34,7 @@ exports.createBlog = async (req, res) => {
       content,
       excerpt: excerpt || content.substring(0, 160).replace(/<[^>]*>?/gm, "") + "...",
       category: category || "Education",
-      author: author || "Academic Editorial Team",
+      author: author || "Pramil Academy",
       readTime: readTime || "5 min read",
       thumbnail,
       isPublished: isPublished !== undefined ? isPublished === "true" || isPublished === true : true,

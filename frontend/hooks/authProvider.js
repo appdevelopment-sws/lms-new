@@ -25,7 +25,11 @@ export default function AuthProvider({ children }) {
       "/admission",
       "/admission/registered",
     ];
-    return publicPages.includes(path) || path.startsWith("/courses");
+    return (
+      publicPages.includes(path) ||
+      path.startsWith("/courses") ||
+      path.startsWith("/blog")
+    );
   };
 
   // Check authentication on app load

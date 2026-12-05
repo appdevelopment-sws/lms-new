@@ -36,7 +36,7 @@ const blogSchema = new mongoose.Schema(
     },
     author: {
       type: String,
-      default: "Academic Editorial Team",
+      default: "Pramil Academy",
       trim: true,
     },
     readTime: {

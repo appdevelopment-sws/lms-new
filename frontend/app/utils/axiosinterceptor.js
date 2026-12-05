@@ -77,7 +77,8 @@ instance.interceptors.response.use(
           typeof window !== "undefined" ? window.location.pathname : "";
         const isPublic =
           publicPages.includes(currentPath) ||
-          currentPath.startsWith("/courses");
+          currentPath.startsWith("/courses") ||
+          currentPath.startsWith("/blog");
         if (!isPublic) {
           window.location.href = "/user/login";
         }
