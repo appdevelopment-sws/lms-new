@@ -17,6 +17,7 @@ router.use("/contact", require("./contactUs.route"));
 router.use("/admission", require("./admission.route"));
 router.use("/career", require("./career.routes"));
 router.use("/blogs", require("./blog.route"));
+router.use("/gallery", require("./gallery.route"));
 
 // router.use("/instructor", require("./instructor/auth.route")); // /api/instructor/login
 // router.use("/admin", require("./admin/dashboard.route")); // /api/admin/...

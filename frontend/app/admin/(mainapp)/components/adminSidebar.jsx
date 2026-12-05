@@ -69,6 +69,7 @@ const menuItems = [
   { name: "Categories", icon: Coins, href: "/admin/dashboard/categories" },
   { name: "Blogs", icon: BookOpen, href: "/admin/dashboard/blogs" },
   { name: "Banners", icon: LayoutTemplate, href: "/admin/dashboard/banners" },
+  { name: "Gallery", icon: Camera, href: "/admin/dashboard/gallery" },
   { name: "Settings", icon: Settings, href: "/admin/dashboard/settings" },
 
   // {<HeartHandshake />
@@ -115,7 +116,7 @@ export default function AdminSidebar() {
       <div
         className={`${
           open ? "w-64" : "w-20"
-        } bg-cyan-900 p-4 pt-6 relative duration-300`}
+        } bg-primary p-4 pt-6 relative duration-300`}
       >
         {/* Toggle Sidebar */}
         <button

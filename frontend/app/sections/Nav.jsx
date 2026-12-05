@@ -523,13 +523,20 @@ const Navbar = ({ sticky = false }) => {
                   </>
                 )}
               </Link>
-              <Link
-                href="/admission"
-                onClick={() => setOpen(false)}
-                className="text-center py-2.5 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-sm font-semibold shadow-sm"
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  if (pathname === "/") {
+                    window.dispatchEvent(new CustomEvent("open-enquire-modal"));
+                  } else {
+                    window.location.href = "/?enquire=1";
+                  }
+                }}
+                className="text-center py-2.5 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-sm font-semibold shadow-sm cursor-pointer"
               >
-                Apply Now
-              </Link>
+                Enquire Now
+              </button>
             </div>
             {settings.supportPhone && (
               <a

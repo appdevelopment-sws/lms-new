@@ -1,593 +1,485 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Sparkles,
   ArrowRight,
-  MapPin,
   Eye,
   X,
   ChevronLeft,
   ChevronRight,
   PhoneCall,
-  Layers,
+  Image as ImageIcon,
+  Video,
+  Play,
+  Loader2,
 } from "lucide-react";
 import TopBar from "../sections/TopBar";
 import Nav from "../sections/Nav";
 import Footer from "../sections/Footer";
 import CardPatternOverlay from "../sections/landing/CardPatternOverlay";
+import axiosInstance from "../utils/axiosinterceptor";
+import { getMediaUrl } from "../utils/getAssetsUrl";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { brandName } from "../contants";
 
-const GALLERY_ITEMS = [
+const FALLBACK_GALLERY_ITEMS = [
   {
-    id: 1,
+    _id: "fallback-1",
     category: "Classrooms & Labs",
-    img: "/images/class.png",
+    mediaType: "image",
+    mediaUrl: "/images/class.png",
     title: "Interactive Classrooms",
     description:
       "Engaging classroom environments designed to encourage active participation, live discussions, and collaborative learning.",
   },
   {
-    id: 2,
+    _id: "fallback-2",
     category: "Workshops & Mentors",
-    img: "/images/workshops.png",
+    mediaType: "image",
+    mediaUrl: "/images/workshops.png",
     title: "Hands-on Workshops",
     description:
       "Practical weekend workshops that help students apply theoretical concepts to real-world case studies and tools.",
   },
   {
-    id: 3,
+    _id: "fallback-3",
     category: "Classrooms & Labs",
-    img: "/images/smartLearning.png",
+    mediaType: "image",
+    mediaUrl: "/images/smartLearning.png",
     title: "Smart Learning Studio",
     description:
       "Audio-visual digital classrooms and interactive smart boards engineered for deeper conceptual clarity.",
   },
   {
-    id: 4,
+    _id: "fallback-4",
     category: "Workshops & Mentors",
-    img: "/images/instructor.png",
+    mediaType: "image",
+    mediaUrl: "/images/instructor.png",
     title: "Expert Faculty & Mentors",
     description:
       "Learn directly from experienced educators and industry practitioners dedicated to small-batch mentorship.",
   },
   {
-    id: 5,
+    _id: "fallback-5",
     category: "Career & Events",
-    img: "/images/team.png",
+    mediaType: "image",
+    mediaUrl: "/images/team.png",
     title: "Team Collaboration",
     description:
       "Encouraging peer teamwork, hackathons, and group projects to build communication and leadership skills.",
   },
   {
-    id: 6,
+    _id: "fallback-6",
     category: "Career & Events",
-    img: "/images/projects.png",
+    mediaType: "image",
+    mediaUrl: "/images/projects.png",
     title: "Practical Capstones",
     description:
       "Build portfolio-ready applications, dashboards, and assessments that demonstrate real skill mastery.",
   },
-  {
-    id: 7,
-    category: "Classrooms & Labs",
-    img: "/images/modernLab.png",
-    title: "Modern Computer & Science Labs",
-    description:
-      "State-of-the-art laboratories equipped with modern workstations and guided lab sessions.",
-  },
-  {
-    id: 8,
-    category: "Career & Events",
-    img: "/images/stsuccess.png",
-    title: "Student Achievements",
-    description:
-      "Celebrating learner milestones, board toppers, competitive selections, and successful career transitions.",
-  },
-  {
-    id: 9,
-    category: "Workshops & Mentors",
-    img: "/images/livesession.png",
-    title: "Live Doubt & Q&A Clinics",
-    description:
-      "Dedicated interactive sessions with real-time doubt resolution so no learner falls behind.",
-  },
-  {
-    id: 10,
-    category: "Career & Events",
-    img: "/images/career.png",
-    title: "Career & Placement Readiness",
-    description:
-      "Structured career guidance, mock interviews, and portfolio reviews to help learners succeed.",
-  },
-];
-
-const GALLERY_CATEGORIES = [
-  "All Spaces",
-  "Classrooms & Labs",
-  "Workshops & Mentors",
-  "Career & Events",
 ];
 
 export default function GalleryPage() {
   const settings = usePlatformSettings();
   const displayBrand = settings.platformName || brandName;
 
-  const pageRef = useRef(null);
-  const progressRef = useRef(null);
-
-  const [selectedCategory, setSelectedCategory] = useState("All Spaces");
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [mediaFilter, setMediaFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("All");
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
+  // Mouse-trail state for the Hero Stage
+  const heroRef = useRef(null);
+  const lastSpawnPos = useRef({ x: 0, y: 0 });
+  const trailCounter = useRef(0);
+  const [trailImages, setTrailImages] = useState([]);
+
+  useEffect(() => {
+    const fetchGallery = async () => {
+      try {
+        setLoading(true);
+        const res = await axiosInstance.get("/gallery");
+        if (res.data?.success && Array.isArray(res.data.items) && res.data.items.length > 0) {
+          setItems(res.data.items);
+        } else {
+          setItems(FALLBACK_GALLERY_ITEMS);
+        }
+      } catch {
+        setItems(FALLBACK_GALLERY_ITEMS);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchGallery();
+  }, []);
+
+  const resolveSrc = useCallback((url) => {
+    if (!url) return "/images/class.png";
+    if (url.startsWith("/images/")) return url;
+    return getMediaUrl(url);
+  }, []);
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(items.map((i) => i.category).filter(Boolean)));
+    return ["All", ...unique];
+  }, [items]);
+
   const filteredItems = useMemo(() => {
-    if (selectedCategory === "All Spaces") return GALLERY_ITEMS;
-    return GALLERY_ITEMS.filter((item) => item.category === selectedCategory);
-  }, [selectedCategory]);
+    return items.filter((item) => {
+      const matchesType = mediaFilter === "all" || item.mediaType === mediaFilter;
+      const matchesCat = categoryFilter === "All" || item.category === categoryFilter;
+      return matchesType && matchesCat;
+    });
+  }, [items, mediaFilter, categoryFilter]);
 
-  // GSAP scroll progress & section choreography
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const handleHeroMouseMove = useCallback(
+    (e) => {
+      if (!heroRef.current || items.length === 0) return;
+      const rect = heroRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
 
-    gsap.registerPlugin(ScrollTrigger);
+      const dx = x - lastSpawnPos.current.x;
+      const dy = y - lastSpawnPos.current.y;
+      const dist = Math.hypot(dx, dy);
 
-    const ctx = gsap.context(() => {
-      const root = pageRef.current;
-      if (!root) return;
+      if (dist < 85) return;
+      lastSpawnPos.current = { x, y };
 
-      if (progressRef.current) {
-        gsap.to(progressRef.current, {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: root,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.15,
-          },
-        });
-      }
+      const imagePool = items.filter((i) => i.mediaType !== "video" || i.thumbnailUrl);
+      const pool = imagePool.length > 0 ? imagePool : items;
+      const randomItem = pool[Math.floor(Math.random() * pool.length)];
+      const src =
+        randomItem.mediaType === "video" && randomItem.thumbnailUrl
+          ? resolveSrc(randomItem.thumbnailUrl)
+          : resolveSrc(randomItem.mediaUrl);
 
-      const revealCards = root.querySelectorAll("[data-gallery-reveal]");
-      revealCards.forEach((el) => {
-        gsap.from(el, {
-          y: 28,
-          opacity: 0,
-          duration: 0.7,
-          ease: "power3.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 92%",
-            once: true,
-          },
-        });
-      });
+      const id = ++trailCounter.current;
+      const rotation = (Math.random() - 0.5) * 18;
 
-      requestAnimationFrame(() => ScrollTrigger.refresh());
-    }, pageRef);
+      setTrailImages((prev) => [
+        ...prev.slice(-7),
+        { id, x, y, src, title: randomItem.title, rotation },
+      ]);
 
-    const root = pageRef.current;
-    let rafId = null;
-    const scheduleRefresh = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
-    };
-    const ro =
-      typeof ResizeObserver !== "undefined" && root
-        ? new ResizeObserver(scheduleRefresh)
-        : null;
-    if (ro && root) ro.observe(root);
+      setTimeout(() => {
+        setTrailImages((prev) => prev.filter((t) => t.id !== id));
+      }, 900);
+    },
+    [items, resolveSrc]
+  );
 
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      ro?.disconnect();
-      ctx.revert();
-    };
-  }, [selectedCategory]);
-
-  // Lightbox keyboard navigation
-  useEffect(() => {
-    if (lightboxIndex === null) return;
-    const handleKey = (e) => {
-      if (e.key === "Escape") setLightboxIndex(null);
-      if (e.key === "ArrowRight") {
-        setLightboxIndex((prev) =>
-          prev === null ? 0 : (prev + 1) % GALLERY_ITEMS.length
-        );
-      }
-      if (e.key === "ArrowLeft") {
-        setLightboxIndex((prev) =>
-          prev === null
-            ? 0
-            : (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
-        );
-      }
-    };
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [lightboxIndex]);
-
-  const activeLightboxItem =
-    lightboxIndex !== null ? GALLERY_ITEMS[lightboxIndex] : null;
+  const activeItem =
+    lightboxIndex !== null && filteredItems[lightboxIndex]
+      ? filteredItems[lightboxIndex]
+      : null;
 
   return (
-    <div
-      ref={pageRef}
-      className="min-h-screen bg-[#F8FAFC] text-[#0D133D] font-sans antialiased overflow-x-clip selection:bg-[#0745F2] selection:text-white"
-    >
-      {/* Top Scroll Progress Hairline */}
-      <div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-[60] h-[3px] pointer-events-none bg-transparent"
-      >
-        <div
-          ref={progressRef}
-          className="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-[#0745F2] via-[#38BDF8] to-[#FFB800]"
-        />
-      </div>
-
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0D133D] flex flex-col">
       <TopBar />
       <Nav sticky />
 
-      <main>
-        {/* ================= ROYAL-BLUE HERO & COLLAGE ================= */}
-        <section className="relative pt-14 pb-20 sm:pt-16 sm:pb-24 bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:44px_44px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full bg-[#38BDF8]/20 blur-3xl"
-          />
+      {/* Hero Section with Interactive Mouse-Trail Animation */}
+      <section
+        ref={heroRef}
+        onMouseMove={handleHeroMouseMove}
+        className="relative overflow-hidden bg-gradient-to-br from-[#0D133D] via-[#131C5A] to-[#0745F2] text-white py-16 sm:py-24 select-none"
+      >
+        <CardPatternOverlay />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {/* Heading */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-              className="text-center max-w-3xl mx-auto mb-12 sm:mb-14"
-            >
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.14em] bg-white/12 border border-white/20 text-blue-100 backdrop-blur-md mb-5">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFE066]" />
-                <span>On-Campus &amp; Learning Life • {displayBrand}</span>
-              </span>
+        {/* Mouse-Trail Floating Images */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <AnimatePresence>
+            {trailImages.map((trail) => (
+              <motion.div
+                key={trail.id}
+                initial={{ opacity: 0, scale: 0.55, rotate: trail.rotation }}
+                animate={{ opacity: 0.92, scale: 1, rotate: trail.rotation }}
+                exit={{ opacity: 0, scale: 0.75, y: 18 }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  left: trail.x - 100,
+                  top: trail.y - 70,
+                }}
+                className="absolute w-[200px] h-[140px] rounded-2xl overflow-hidden border border-white/25 shadow-[0_24px_60px_rgba(0,0,0,0.55)] bg-slate-900"
+              >
+                <img
+                  src={trail.src}
+                  alt={trail.title}
+                  className="w-full h-full object-cover"
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
 
-              <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.1] mb-5">
-                Our Learning{" "}
-                <span className="text-[#FFE066]">Environment</span>
-              </h1>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pointer-events-none">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold tracking-wide uppercase mb-5">
+            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+            <span>Life at {displayBrand}</span>
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-3xl mx-auto">
+            Campus, Classrooms &amp; Student Moments
+          </h1>
+          <p className="mt-4 text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed">
+            Explore our interactive learning studios, hands-on workshops, mentor sessions,
+            and student achievements in photos and videos.
+          </p>
+        </div>
+      </section>
 
-              <p className="text-blue-100/90 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl mx-auto">
-                Explore moments from our smart classrooms, practical workshops, computer labs, and student achievements.
-              </p>
-            </motion.div>
-
-            {/* Mobile Horizontal Collage */}
-            <div className="md:hidden overflow-x-auto no-scrollbar pb-2">
-              <div className="flex gap-4 w-max px-1">
-                {GALLERY_ITEMS.slice(0, 8).map((item, i) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setLightboxIndex(i)}
-                    className={`group relative flex-shrink-0 rounded-2xl overflow-hidden shadow-2xl border border-white/20 text-left cursor-pointer ${
-                      i % 3 === 0
-                        ? "w-[170px] h-[220px]"
-                        : i % 3 === 1
-                        ? "w-[150px] h-[190px] mt-5"
-                        : "w-[140px] h-[175px]"
-                    }`}
-                  >
-                    <img
-                      src={item.img}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0D133D]/85 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-2.5 right-2.5 text-[11px] font-bold text-white truncate">
-                      {item.title}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Desktop Bento Collage */}
-            <div className="hidden md:grid md:grid-cols-4 gap-4 lg:gap-5 auto-rows-[165px]">
-              {GALLERY_ITEMS.slice(0, 8).map((item, i) => (
-                <motion.button
-                  key={item.id}
+      {/* Filters */}
+      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+          {/* Media Type Filter */}
+          <div className="flex items-center gap-2">
+            {[
+              { key: "all", label: "All Media", icon: Sparkles },
+              { key: "image", label: "Photos", icon: ImageIcon },
+              { key: "video", label: "Videos", icon: Video },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = mediaFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
                   type="button"
-                  onClick={() => setLightboxIndex(i)}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.5, delay: i * 0.05 }}
-                  className={`group relative overflow-hidden rounded-3xl border border-white/20 bg-[#0D133D] shadow-[0_20px_50px_-15px_rgba(2,10,45,0.55)] text-left cursor-pointer ${
-                    i === 0 || i === 5 ? "col-span-2 row-span-2" : ""
+                  onClick={() => setMediaFilter(tab.key)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#0745F2] text-white shadow-sm"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
                   }`}
                 >
-                  <img
-                    src={item.img}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0D133D]/85 via-[#0D133D]/15 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
-                  <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Eye className="w-4 h-4" />
-                  </div>
-                  <div className="absolute bottom-3.5 left-4 right-4">
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#FFE066] mb-0.5">
-                      {item.category}
-                    </span>
-                    <p className="font-[family-name:var(--font-display)] text-sm sm:text-base font-extrabold text-white truncate">
-                      {item.title}
-                    </p>
-                  </div>
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= FILTER BAR ================= */}
-        <section className="sticky top-[62px] sm:top-[65px] z-30 bg-white/95 backdrop-blur-xl border-y border-slate-200/80 shadow-[0_8px_24px_-12px_rgba(13,19,61,0.08)]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {GALLERY_CATEGORIES.map((cat) => {
-                const active = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
-                      active
-                        ? "bg-[#0745F2] text-white border-[#0745F2] shadow-[0_8px_20px_-6px_rgba(7,69,242,0.5)]"
-                        : "bg-slate-100/80 text-slate-700 border-slate-200/80 hover:bg-[#0745F2]/[0.08] hover:text-[#0745F2]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-
-            <span className="text-xs font-semibold text-slate-500 inline-flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#0745F2]" />
-              <span>
-                Showing <strong className="text-[#0D133D]">{filteredItems.length}</strong> highlights
-              </span>
-            </span>
-          </div>
-        </section>
-
-        {/* ================= ALTERNATING GALLERY STORIES ================= */}
-        <section className="relative py-16 sm:py-24 bg-[#F8FAFC]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(7,69,242,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(7,69,242,0.03)_1px,transparent_1px)] [background-size:48px_48px]"
-          />
-
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16">
-            {filteredItems.map((item, index) => {
-              const globalIndex = GALLERY_ITEMS.findIndex((g) => g.id === item.id);
-              const reverse = index % 2 !== 0;
-
-              return (
-                <div
-                  key={item.id}
-                  data-gallery-reveal
-                  className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-white via-[#F6F9FF] to-[#EBF2FF] border border-blue-200/75 shadow-[0_24px_60px_-20px_rgba(13,19,61,0.16)] p-4 sm:p-6 lg:p-8"
-                >
-                  <CardPatternOverlay variant="showcase" accent="blue" />
-
-                  <div className="relative z-10 grid md:grid-cols-12 gap-7 lg:gap-10 items-center">
-                    {/* Image Side */}
-                    <button
-                      type="button"
-                      onClick={() => setLightboxIndex(globalIndex)}
-                      className={`md:col-span-6 relative group overflow-hidden rounded-2xl bg-[#0D133D] text-left cursor-pointer ${
-                        reverse ? "md:order-2" : ""
-                      }`}
-                    >
-                      <img
-                        src={item.img}
-                        alt={item.title}
-                        loading="lazy"
-                        className="w-full h-[260px] sm:h-[340px] object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D133D]/70 via-transparent to-transparent" />
-                      <span className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 text-[#0D133D] text-xs font-bold shadow-md opacity-90 group-hover:opacity-100 transition">
-                        <Eye className="w-3.5 h-3.5 text-[#0745F2]" />
-                        <span>Preview</span>
-                      </span>
-                    </button>
-
-                    {/* Text Side */}
-                    <div
-                      className={`md:col-span-6 space-y-5 px-1 sm:px-3 ${
-                        reverse ? "md:order-1" : ""
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="font-[family-name:var(--font-mono)] text-xs font-bold px-2.5 py-1 rounded-lg bg-[#0745F2]/10 text-[#0745F2] border border-[#0745F2]/20">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                          {item.category}
-                        </span>
-                      </div>
-
-                      <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0D133D] tracking-tight leading-tight">
-                        {item.title}
-                      </h2>
-
-                      <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                        {item.description}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-3 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setLightboxIndex(globalIndex)}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0745F2] hover:bg-[#0535C4] text-white text-xs sm:text-sm font-bold shadow-[0_10px_24px_-8px_rgba(7,69,242,0.55)] transition-all hover:-translate-y-0.5 cursor-pointer"
-                        >
-                          <Eye className="w-4 h-4" />
-                          <span>View Full Photo</span>
-                        </button>
-
-                        <Link
-                          href="/courses"
-                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#0D133D] text-xs sm:text-sm font-bold border border-blue-200/80 transition-all"
-                        >
-                          <span>Explore Courses</span>
-                          <ArrowRight className="w-4 h-4 text-[#0745F2]" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                </button>
               );
             })}
           </div>
-        </section>
 
-        {/* ================= CAMPUS VISIT CTA ================= */}
-        <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white border-t border-slate-200/80">
-          <div className="max-w-6xl mx-auto rounded-[28px] sm:rounded-[36px] bg-gradient-to-br from-[#021982] via-[#0428AE] to-[#0745F2] text-white p-8 sm:p-14 shadow-[0_30px_70px_-20px_rgba(2,25,130,0.45)] relative overflow-hidden border border-white/15">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:40px_40px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -bottom-16 w-80 h-80 bg-[#38BDF8]/20 rounded-full blur-3xl"
-            />
-
-            <div className="relative z-10 max-w-2xl space-y-5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] uppercase font-bold tracking-[0.14em] text-[#FFE066]">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Visit Our Campus</span>
-              </span>
-
-              <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold leading-tight">
-                Experience {displayBrand} In Person
-              </h2>
-
-              <p className="text-blue-100/90 text-sm sm:text-base leading-relaxed">
-                {settings.address
-                  ? `Visit us at ${settings.address} to tour our smart classrooms, labs, and meet our academic counselors.`
-                  : `Book a guided campus visit to explore our smart classrooms, labs, and meet our academic counselors.`}
-              </p>
-
-              <div className="flex flex-wrap gap-3.5 pt-2">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-bold bg-[#FFB800] hover:bg-[#F59E0B] text-[#0D133D] text-sm transition-all shadow-lg shadow-black/20 hover:-translate-y-0.5"
-                >
-                  <PhoneCall className="w-4 h-4" />
-                  <span>Book Campus Visit</span>
-                </Link>
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-bold border border-white/40 bg-white/[0.08] hover:bg-white/15 text-white text-sm transition-all backdrop-blur-sm"
-                >
-                  <span>Browse Courses</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
+          {/* Category Filter */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  categoryFilter === cat
+                    ? "bg-[#0D133D] text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
+
+      {/* Gallery Grid */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {loading ? (
+          <div className="flex items-center justify-center py-24 text-slate-500">
+            <Loader2 className="w-6 h-6 animate-spin mr-2 text-[#0745F2]" />
+            <span>Loading gallery...</span>
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-14 text-center">
+            <ImageIcon className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+            <p className="text-lg font-bold text-slate-800">No items match this filter</p>
+            <p className="text-sm text-slate-500 mt-1">
+              Try switching between Photos, Videos, or All categories.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredItems.map((item, idx) => {
+              const src = resolveSrc(item.mediaUrl);
+              const thumb = item.thumbnailUrl ? resolveSrc(item.thumbnailUrl) : "";
+              return (
+                <motion.div
+                  key={item._id || idx}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.3) }}
+                  onClick={() => setLightboxIndex(idx)}
+                  className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
+                >
+                  <div className="relative aspect-[16/10] bg-slate-900 overflow-hidden">
+                    {item.mediaType === "video" ? (
+                      <>
+                        <video
+                          src={src}
+                          poster={thumb || undefined}
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-slate-900/30 flex items-center justify-center">
+                          <div className="w-14 h-14 rounded-full bg-white/95 text-[#0745F2] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                            <Play className="w-6 h-6 fill-current ml-0.5" />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <img
+                          src={src}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-4">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-[#0D133D] text-xs font-semibold shadow">
+                            <Eye className="w-3.5 h-3.5 text-[#0745F2]" />
+                            View
+                          </span>
+                        </div>
+                      </>
+                    )}
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-[#0D133D] backdrop-blur-sm shadow-sm">
+                      {item.category}
+                    </span>
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col">
+                    <h3 className="text-base font-bold text-[#0D133D] group-hover:text-[#0745F2] transition-colors">
+                      {item.title}
+                    </h3>
+                    {item.description && (
+                      <p className="mt-1.5 text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </main>
 
-      <Footer />
+      {/* CTA Banner */}
+      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="rounded-3xl bg-gradient-to-r from-[#0D133D] to-[#0745F2] p-8 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold">
+              Want to experience our campus in person?
+            </h2>
+            <p className="mt-2 text-sm text-slate-200 max-w-xl">
+              Book a free counseling session or visit our nearest center to meet our mentors.
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              href="/?enquire=1"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-[#0D133D] font-bold text-sm hover:bg-slate-100 transition-colors"
+            >
+              <span>Enquire Now</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition-colors"
+            >
+              <PhoneCall className="w-4 h-4" />
+              <span>Contact Us</span>
+            </Link>
+          </div>
+        </div>
+      </section>
 
-      {/* Interactive Photo Lightbox Modal */}
+      {/* Lightbox Modal */}
       <AnimatePresence>
-        {activeLightboxItem && (
+        {activeItem && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxIndex(null)}
-            className="fixed inset-0 z-[70] bg-[#09123B]/90 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4"
           >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
+            <div
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-4xl w-full rounded-3xl overflow-hidden bg-[#0D133D] border border-white/20 shadow-2xl text-white"
+              className="relative max-w-4xl w-full bg-slate-900 rounded-2xl overflow-hidden border border-white/10 shadow-2xl"
             >
               <button
                 type="button"
-                aria-label="Close photo preview"
                 onClick={() => setLightboxIndex(null)}
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 border border-white/20 flex items-center justify-center cursor-pointer"
+                className="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-black/80 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="relative bg-black/40">
-                <img
-                  src={activeLightboxItem.img}
-                  alt={activeLightboxItem.title}
-                  className="w-full max-h-[68vh] object-contain mx-auto"
-                />
-                <button
-                  type="button"
-                  aria-label="Previous photo"
-                  onClick={() =>
-                    setLightboxIndex(
-                      (lightboxIndex - 1 + GALLERY_ITEMS.length) %
-                        GALLERY_ITEMS.length
-                    )
-                  }
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#0D133D] flex items-center justify-center shadow-lg cursor-pointer"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next photo"
-                  onClick={() =>
-                    setLightboxIndex((lightboxIndex + 1) % GALLERY_ITEMS.length)
-                  }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#0D133D] flex items-center justify-center shadow-lg cursor-pointer"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
+              <div className="relative bg-black flex items-center justify-center max-h-[72vh]">
+                {activeItem.mediaType === "video" ? (
+                  <video
+                    src={resolveSrc(activeItem.mediaUrl)}
+                    poster={
+                      activeItem.thumbnailUrl
+                        ? resolveSrc(activeItem.thumbnailUrl)
+                        : undefined
+                    }
+                    controls
+                    autoPlay
+                    className="w-full max-h-[72vh] object-contain"
+                  />
+                ) : (
+                  <img
+                    src={resolveSrc(activeItem.mediaUrl)}
+                    alt={activeItem.title}
+                    className="w-full max-h-[72vh] object-contain"
+                  />
+                )}
+
+                {filteredItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIndex((prev) =>
+                          prev === 0 ? filteredItems.length - 1 : prev - 1
+                        )
+                      }
+                      className="absolute left-3 p-2.5 rounded-full bg-black/50 text-white hover:bg-black/80 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIndex((prev) =>
+                          prev === filteredItems.length - 1 ? 0 : prev + 1
+                        )
+                      }
+                      className="absolute right-3 p-2.5 rounded-full bg-black/50 text-white hover:bg-black/80 cursor-pointer"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
               </div>
 
-              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#FFE066]">
-                    {activeLightboxItem.category}
-                  </span>
-                  <h3 className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-extrabold mt-0.5">
-                    {activeLightboxItem.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-blue-100/85 mt-1">
-                    {activeLightboxItem.description}
-                  </p>
-                </div>
-                <span className="font-[family-name:var(--font-mono)] text-xs text-blue-200 shrink-0">
-                  {String(lightboxIndex + 1).padStart(2, "0")} /{" "}
-                  {String(GALLERY_ITEMS.length).padStart(2, "0")}
+              <div className="p-5 text-white">
+                <span className="text-xs font-semibold uppercase tracking-wider text-blue-400">
+                  {activeItem.category}
                 </span>
+                <h3 className="text-lg font-bold mt-0.5">{activeItem.title}</h3>
+                {activeItem.description && (
+                  <p className="text-sm text-slate-300 mt-1">{activeItem.description}</p>
+                )}
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <Footer />
     </div>
   );
 }
