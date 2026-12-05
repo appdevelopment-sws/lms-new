@@ -127,8 +127,11 @@ const Navbar = ({ sticky = false }) => {
   };
 
   const links = [
-    // { name: "Placement", path: "/career" },
-    { name: "About Us", path: "/about" },
+    // { name: "Placement", path: "/career" },    
+     { name: "Gallery", path: "/gallery" }, 
+     
+     {name: "About Us", path: "/about" },
+         { name: "Blogs", path: "/blogs" },
     { name: "Contact Us", path: "/contact" },
   ];
 

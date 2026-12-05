@@ -154,6 +154,7 @@ export default function Home() {
       });
       toast.success("Callback requested! Our program advisor will reach out shortly.");
       setCallbackSubmitted(true);
+      setShowCallbackModal(false);
       setFormData({
         name: "",
         mobile: "",
